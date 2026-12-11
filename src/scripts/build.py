@@ -103,6 +103,15 @@ def main():
     html = html.replace('__BUILD__', ver)
     with open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(html)
+    # البنك الكامل كملف منفصل — آخر خطوة بعد ما app.js اتكتب.
+    # بيتكتب في جذر النشر جنب index.html، والتطبيق بيجيبه بعد أول رسم.
+    import json as _json
+    bank_src = os.path.join(SRC, 'js', 'data', 'lines-bank.js')
+    with open(bank_src, encoding='utf-8') as bf:
+        raw = bf.read()
+    bank = _json.loads(raw[raw.index('export const BANK = ') + len('export const BANK = '):].rstrip().rstrip(';'))
+    with open(os.path.join(DIST, 'lines.json'), 'w', encoding='utf-8') as lf:
+        _json.dump(bank, lf, ensure_ascii=False, separators=(',', ':'))
     # بصمة النسخة في ملف صغير: التطبيق بيقارنها بنفسه عشان مايفضلش على نسخة قديمة من الكاش
     with open(os.path.join(DIST, 'version.txt'), 'w') as vf:
         vf.write('v-' + ver)

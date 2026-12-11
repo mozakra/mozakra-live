@@ -9,11 +9,21 @@
  * - الجمل مؤلَّفة بالعربي المصري، فمش بتتعرض في الواجهة الإنجليزية.
  */
 import { esc } from '../ui/dom.js';
-import { BANK } from '../data/lines-bank.js';
+import { MIN_BANK } from '../data/lines-min.js';
 import { weightedPick, pickFromMoment } from './lines-pick.js';
 import { store } from './store.js';
 
 const LAST = 'sesh.line.last';
+
+// البنك الكامل بييجي من lines.json بعد أول رسم (lines-load.js). لحد ما يوصل، المصغّر هو الشغال.
+let BANK = MIN_BANK.slice();
+
+/** تبديل البنك بالكامل (من lines.json) — بيتشال الكاش بتاع اللحظات المختارة */
+export function setBank(rows) {
+  if (!rows || !rows.length) return;
+  BANK = rows;
+  Object.keys(shown).forEach(function (k) { delete shown[k]; });
+}
 // الغرفة بتعيد الرسم كل ثانية: الجملة بتتختار مرة واحدة لكل مفتاح وبتفضل زي ما هي
 const shown = {};
 

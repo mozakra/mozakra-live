@@ -21,6 +21,7 @@ import { hardRefresh } from './lib/reset.js';
 import { authHtml, loading, netError, setup } from './lib/boot-screens.js';
 import { tabbar, railNav } from './ui/tabbar.js';
 import { watchVersion } from './lib/version-check.js';
+import { loadLines } from './lib/lines-load.js';
 import { watchErrors, reportError } from './lib/errors.js';
 import { watchOffline } from './lib/offline.js';
 
@@ -351,6 +352,7 @@ async function boot() {
   watchErrors();    // أي خطأ أو promise مرفوض بيتسجل بدل ما يختفي
   applyUi();
   watchVersion();   // لو في نسخة أحدث على السيرفر، بنحدّث مرة واحدة
+  loadLines();      // البنك الكامل بعد أول رسم — مش blocking، ولو مجاش بنكمل بالمصغّر
   window.addEventListener('hashchange', render);
   window.addEventListener('mozakra:render', render);
   // أي تغيير في المنهج: بنفضى كاش الشجرة والملفات والجلسات وبعدين نرسم
