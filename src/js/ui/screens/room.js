@@ -756,8 +756,8 @@ function mount(root, ctx, sessionId, member, closed) {
     };
     try {
       await requestJoin(sessionId, joinForm.note.value);
+      // الحالة الثابتة كفاية — مفيش toast بيطير ويقول نفس الكلام
       showPending();
-      toast(t('session.pending'));
       ctx.reload();
     } catch (err) {
       const msg = String((err && err.message) || '');
