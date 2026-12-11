@@ -294,5 +294,11 @@ body.has-newver .page { padding-top: calc(var(--newver-h, 40px) + 16px); }
 /* ===== الغرفة المقفولة: زرار «افتح فترة كمان» في آخر الشاشة =====
    كان جوه المحتوى فبيسيب ~380 بكسل فراغ تحته على 390 و~420 على 1280. */
 .page--plain.has-cta { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-/* جوه الغرفة مفيش تاب بار، فالزرار يقعد على آخر الشاشة */
-body.in-room .ctabar { bottom: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+/* جوه الغرفة مفيش تاب بار، والزرار بيتثبت على آخر الشاشة على كل المقاسات
+   (sticky مش بتنفع مع صفحة قصيرة مفيش فيها سكرول) */
+body.in-room .page--plain.has-cta .ctabar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  padding: 8px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--bg) 65%, rgba(250, 249, 244, 0));
+}
+body.in-room .page--plain.has-cta .cta-btn { max-width: 592px; margin-inline: auto; height: 48px; }
