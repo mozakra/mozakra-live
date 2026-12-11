@@ -130,6 +130,13 @@ export async function closeSession(id) {
  */
 export async function startNow(id) {
   const sb = requireDb();
+  // البدء بدري = تقديم starts_at، وترigger الحماية بيرفض التقديم على حساب عادي.
+  // الدالة start_session_now (security definer، للصاحب بس) هي الطريق الصح؛
+  // لو لسه ما نزلتش على الداتابيز بنرجع للتحديث المباشر.
+  const viaRpc = await sb.rpc('start_session_now', { sid: id });
+  if (!viaRpc.error) { cache.clear(); return; }
+  const missing = /PGRST202|does not exist|Could not find the function/i.test(String(viaRpc.error.message || ''));
+  if (!missing) throw new Error(humanError(viaRpc.error));
   const { error } = await sb.from('sessions').update({ starts_at: new Date().toISOString() }).eq('id', id);
   if (error) throw new Error(humanError(error));
   cache.clear();

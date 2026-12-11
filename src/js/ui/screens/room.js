@@ -607,6 +607,23 @@ function softPatch(root, ctx, sessionId, closed, member) {
 
 /** ربط الأحداث: تايمر حي، طلبات، إغلاق، دخول، وانضمام */
 function mount(root, ctx, sessionId, member, closed) {
+  // شريط «ابدأ» الثابت كان بيغطي كومبوزر الشات في حالة الانتظار (الجلسة لسه ما بدأتش):
+  // الكومبوزر جوه المحتوى والشريط ثابت فوقه، فمكان الكتابة كان مدفون تحته بالكامل.
+  // بنحجز مساحة بقدر ارتفاع الشريط + الكومبوزر، وبنعيد الحساب لو المقاس اتغير.
+  const abar = qs('.actionbar-fixed', root);
+  if (abar) {
+    const reserve = function () {
+      const page = qs('.page', root);
+      if (!page) return;
+      const bh = Math.ceil(abar.getBoundingClientRect().height) || 0;
+      const form = qs('#chat-form', root);
+      const ch = form ? Math.ceil(form.getBoundingClientRect().height) : 48;
+      page.style.paddingBottom = (bh + ch + 28) + 'px';
+    };
+    reserve();
+    window.addEventListener('resize', reserve);
+    ctx.onLeave(function () { window.removeEventListener('resize', reserve); });
+  }
   // الغرفة لايف: ستارت من صاحب الجلسة، طلب انضمام جديد، عضو اتقبل، أو الجلسة اتقفلت
   const soft = softPatch(root, ctx, sessionId, closed, member);
   // أول ما الروم يفتح: الأعضاء والطلبات من الداتابيز فورًا (مش مستنيين أي حدث)

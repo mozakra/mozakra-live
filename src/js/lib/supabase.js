@@ -180,6 +180,7 @@ export function humanError(err) {
   if (/exceeded the maximum allowed size|payload too large/i.test(m)) {
     return 'الملف أكبر من الحد المسموح على السيرفر.';
   }
+  if (/cannot move a session earlier/i.test(m)) return 'مش مسموح نبدأ الجلسة بدري دلوقتي. استنى ميعادها أو ابدأ جلسة جديدة.';
   if (/duplicate key/i.test(m)) return 'الحاجة دي موجودة بالفعل';
   if (/Failed to fetch|NetworkError|network|timeout/i.test(m)) return 'مشكلة في الاتصال، جرب تاني';
   // أي رسالة فيها URL أو UUID أو كود قاعدة بيانات متعرضة للمستخدم: بنستبدلها بكلام مفهوم
