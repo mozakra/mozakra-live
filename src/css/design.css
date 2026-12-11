@@ -54,7 +54,7 @@ body { color: var(--ink); }
 }
 .actionbar .ab-txt { text-align: right; flex: 1; min-width: 0; }
 .actionbar-t { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
-.actionbar-h { display: block; font-size: 12px; opacity: .72; margin-top: 2px; font-weight: 600; }
+.actionbar-h { display: block; font-size: 12px; opacity: .72; margin-top: 2px; font-weight: 700; }
 .actionbar-i { flex: 0 0 auto; font-size: 28px; font-weight: 700; line-height: 1; }
 .actionbar-side { font-size: 12px; font-weight: 800; text-decoration: underline; opacity: .8; flex: 0 0 auto; }
 
@@ -75,9 +75,9 @@ body { color: var(--ink); }
 :root {
   --t1: 28px; --t1-lh: 34px;
   --t2: 20px; --t2-lh: 26px;
-  --t3: 16px; --t3-lh: 26px;
-  --t4: 13px; --t4-lh: 21px;
-  --t5: 11px; --t5-lh: 18px;
+  --t3: 20px; --t3-lh: 26px;
+  --t4: 15px; --t4-lh: 21px;
+  --t5: 13px; --t5-lh: 18px;
   --err: #E08B72;
 }
 body, .page, p, span, div, a, button, input, select, textarea { letter-spacing: 0; }

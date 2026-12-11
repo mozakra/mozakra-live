@@ -153,7 +153,7 @@
   /* الساعة + الشيب في سطر، والاسم تحتهم بالعرض الكامل: الصف كان 179px
      لأن الشيب (104px) كان واقف جنب الاسم فياخده لـ150px بس. */
   .srow2 { flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 0 0; }
-  .srow2-clock { order: 1; font-size: 13px; line-height: 1.2; color: var(--muted2); font-weight: 600; }
+  .srow2-clock { order: 1; font-size: 13px; line-height: 1.2; color: var(--muted2); font-weight: 700; }
   .srow2 > .chipst { order: 2; }
   .srow2-b { order: 3; flex: 1 1 100%; gap: 3px; }
   .srow2-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1;
