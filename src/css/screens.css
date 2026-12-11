@@ -317,3 +317,20 @@ body.in-room .page--plain.has-cta .cta-btn { max-width: 592px; margin-inline: au
 }
 
 /* build marker: auto-update test 1 */
+
+/* ===== الروم: ارتفاع الشاشة بالظبط، والصفحة نفسها ما بتسكرولش ===== */
+body.in-room { height: 100dvh; overflow: hidden; }
+body.in-room .page { height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  padding-bottom: 0; }
+body.in-room .page > * { flex: 0 0 auto; min-height: 0; }
+body.in-room #chat-box.chat-list { flex: 1 1 auto; min-height: 120px; max-height: none;
+  overflow-y: auto; overscroll-behavior: contain; }
+/* مربع الكتابة آخر عنصر في الـflex، مش ثابت فوق المحتوى */
+body.in-room .composer { position: static; inset-inline: auto; width: 100%; margin: 8px 0 0;
+  padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+/* «تفاصيل»: مطوي افتراضيًا، ولو اتفتح بيسكرول جواه عشان مايزحمش الشات */
+body.in-room .room-more { margin: 6px 0 0; }
+body.in-room .room-more > summary { cursor: pointer; font-size: 13px; font-weight: 700;
+  color: var(--muted2); padding: 8px 0; list-style: none; }
+body.in-room .room-more > summary::-webkit-details-marker { display: none; }
+body.in-room .room-more[open] { max-height: 42vh; overflow-y: auto; }

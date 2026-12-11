@@ -230,7 +230,7 @@ function liveBody(ctx, sessionId) {
   // لحظة الجملة: في الراحة / أول عشر دقايق / وسط الجلسة
   const elapsedMin = (serverNow() - new Date(ctx.session.starts_at).getTime()) / 60000;
   const moment = st.inBreak ? 'break' : (elapsedMin < 10 ? 'session_start' : 'mid_session');
-  return goalCard(ctx.session) +
+  return (
     '<div class="timer' + (st.inBreak ? ' is-break' : '') + '" data-timer>' +
       esc(timerText(st.remain)) + '</div>' +
     '<div class="tbar" aria-hidden="true"><i style="width:' + progressPct(ctx.session, st) + '%"></i></div>' +
@@ -249,12 +249,16 @@ function liveBody(ctx, sessionId) {
           '</span>' + (st.total > 1 && st.index < st.total
             ? '<span>' + esc(t('d.breakNext', { n: num(ctx.session.break_minutes || 0) })) + '</span>'
             : '<span>' + esc(t('d.endsAfter')) + '</span>') + '</div>') +
-    lineHtml(moment, ctx.me && ctx.me.full_name, sessionId + ':' + moment) +
-    membersBlock(ctx, false) +
-    (f && f.title ? '<div class="outline-card"><div><div class="oc-t">' + esc(f.title) + '</div>' +
-      '<div class="oc-m">' + esc(t('d.details')) + '</div></div>' +
-      '<a class="link-v" href="#/file/' + esc(ctx.session.file_id) + '">' + esc(t('d.open')) + '</a></div>' : '') +
-    chatBlock(ctx, sessionId);
+    // الهدف والاقتباس والأعضاء والملف: مطويين في «تفاصيل» عشان الشات ياخد مساحة الشاشة
+    '<details class="room-more"><summary>' + esc(t('d.details')) + '</summary>' +
+      goalCard(ctx.session) +
+      lineHtml(moment, ctx.me && ctx.me.full_name, sessionId + ':' + moment) +
+      membersBlock(ctx, false) +
+      (f && f.title ? '<div class="outline-card"><div><div class="oc-t">' + esc(f.title) + '</div>' +
+        '<div class="oc-m">' + esc(t('d.open')) + '</div></div>' +
+        '<a class="link-v" href="#/file/' + esc(ctx.session.file_id) + '">' + esc(t('d.open')) + '</a></div>' : '') +
+    '</details>' +
+    chatBlock(ctx, sessionId));
 }
 
 /**
