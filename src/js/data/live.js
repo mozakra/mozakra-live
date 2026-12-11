@@ -78,15 +78,29 @@ export function subscribeAll(onChange, tables, sessionId, onChat, debounceMs) {
   // أي إعادة اتصال بعد انقطاع بس هي اللي بنجيب فيها البيانات من جديد،
   // وإلا كل رندر بيعمل اشتراك جديد → SUBSCRIBED → رندر تاني… حلقة مالهاش آخر.
   let wasDown = false;
-  ch.subscribe(function (status) {
+  let tries = 0;
+  let retryTimer = null;
+  // القناة بتموت بعد فترة (سيرفر، شبكة، تاب في الخلفية) وكانت بتفضل ميتة:
+  // مفيش أي تحديث بيوصل والغرفة بتبان ساكتة. بنعيد الاشتراك بـbackoff،
+  // وأول ما ترجع بنقرا البيانات مرة واحدة عشان اللي فاتنا.
+  function watch(status) {
     if (status === 'SUBSCRIBED') {
+      tries = 0;
       if (wasDown) { wasDown = false; ping({ table: null, resync: true }); }
       return;
     }
-    if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') wasDown = true;
-  });
+    if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+      wasDown = true;
+      clearTimeout(retryTimer);
+      const wait = Math.min(15000, 2000 * Math.pow(2, tries));
+      tries += 1;
+      retryTimer = setTimeout(function () { try { ch.subscribe(watch); } catch (e) {} }, wait);
+    }
+  }
+  ch.subscribe(watch);
   return function () {
     clearTimeout(timer);
+    clearTimeout(retryTimer);
     try { sb.removeChannel(ch); } catch (e) {}
   };
 }

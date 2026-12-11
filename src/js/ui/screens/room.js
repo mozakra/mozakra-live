@@ -593,6 +593,18 @@ function mount(root, ctx, sessionId, member, closed) {
   // تتعملها reload. قراءة تانية بعد ثانية ونص بتغطي الفجوة (soft آمنة ومبتعملش رندر كامل).
   const settle = setTimeout(function () { soft(); }, 1500);
   ctx.onLeave(function () { clearTimeout(settle); });
+  // شبكة أمان: قراءة كل 30 ثانية طول ما الغرفة ظاهرة. لو الاشتراك مات لأي سبب
+  // (سيرفر، شبكة، التاب في الخلفية) الشاشة بتفضل تتحدّث. واقرأ فورًا لما التاب يرجع ظاهر.
+  const sweep = setInterval(function () {
+    if (document.visibilityState !== 'visible') return;
+    soft();
+  }, 30000);
+  const onVisible = function () { if (document.visibilityState === 'visible') soft(); };
+  document.addEventListener('visibilitychange', onVisible);
+  ctx.onLeave(function () {
+    clearInterval(sweep);
+    document.removeEventListener('visibilitychange', onVisible);
+  });
   // الشات على نفس قناة الغرفة (قناة واحدة لكل غرفة بدل اتنين)
   let chatApi = null;
   ctx.onLeave(subscribeAll(function (info) {
