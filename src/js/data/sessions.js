@@ -29,10 +29,12 @@ export function listUpcoming() {
     // لو الدالة مش موجودة على الداتابيز (نسخة قديمة) بنرجع للاستعلام المباشر.
     try {
       const b = await getBundle();
-      return b.upcoming;
+      // الجلسة المقفولة بقت صف باقي في الداتابيز (closed_at) — مش بتظهر كجلسة شغالة
+      return (b.upcoming || []).filter(function (x) { return !x.closed_at; });
     } catch (e) { /* بنكمل على الاستعلام القديم */ }
     const sb = requireDb();
     const { data, error } = await sb.from('sessions').select(ROW)
+      .is('closed_at', null)
       .gte('starts_at', new Date(Date.now() - 3 * 3600 * 1000).toISOString())
       .order('starts_at').limit(50);
     if (error) throw new Error(humanError(error));

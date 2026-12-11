@@ -717,8 +717,10 @@ function mount(root, ctx, sessionId, member, closed) {
     busy(closeBtn, true);
     try {
       const mins = await closeSession(sessionId);
-      toast(t('session.closedGone', { n: mins }));
-      location.hash = '#/sessions';      // الغرفة مبقتش موجودة بعد الحذف
+      // الجلسة بقت بتتقفل بـclosed_at والصف بيفضل: بنعرض الملخص في نفس المكان.
+      // 0 معناها إنها كانت مقفولة قبل كده — مش خطأ ومفيش دقايق تتضاف
+      if (mins > 0) toast(t('session.closedGone', { n: mins }));
+      ctx.reload();
     } catch (e) {
       toast(safeMsg(e));
       busy(closeBtn, false);
