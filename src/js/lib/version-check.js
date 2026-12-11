@@ -126,5 +126,3 @@ export function watchVersion() {
   // فحص كل دقيقة: التحديث التلقائي مايستناش 10 دقايق (الطلب صغير: version.txt)
   setInterval(check, 60000);
 }
-
-// probe: build عشان نختبر منع الريفريش جوّه الروم

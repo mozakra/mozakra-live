@@ -12,7 +12,8 @@ import { lineHtml, lineById } from '../../lib/lines.js';
 import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
-  listMembers, listRequests, pauseSession, resumeSession, addPeriod, skipPeriod, restartPeriod } from '../../data/sessions.js';
+  listMembers, listRequests, pauseSession, resumeSession, addPeriod, skipPeriod, restartPeriod,
+  memberCount } from '../../data/sessions.js';
 import { isLive, endsAt } from './home.js';
 import { chatBlock, mountChat } from './chat.js';
 import { mountShare, shareIcon } from '../share.js';
@@ -79,7 +80,8 @@ function roomHead(ctx, closed) {
   const st = periodState(s);
   const subj = (s.subjects && s.subjects.name) || '';
   // صاحب الجلسة مش في جدول الأعضاء، لكنه حاضر: العدّاد مبيقلش عن 1 طول ما هو في الغرفة
-  const list = ctx.members || [];
+  // الصامتين مش بيتعرضوا ولا بيتعدّوا: العدد لازم يطابق القايمة اللي بتتفتح
+  const list = (ctx.members || []).filter(function (m) { return !m.silent; });
   const ownerIn = list.some(function (m) { return m.user_id === s.owner_id; });
   const n = Math.max(1, list.length + (ownerIn ? 0 : 1));
   // جلسة لوحده: مفيش «1 حاضر» — العدّاد بيظهر بس لما يبقى في حد تاني
@@ -95,6 +97,7 @@ function roomHead(ctx, closed) {
       '<div class="rhead-t" title="' + esc(s.title) + '">' + esc(s.title) + '</div>' +
       '<div class="rhead-m">' + meta + (closed ? ' · ' + esc(t('d.locked')) : '') + '</div>' +
     '</div>' +
+    '<div class="rhead-mini" data-hdr-timer></div>' +
     '<div class="rhead-side">' + xButton(ctx, closed) + '</div>' +
   '</div><div class="rhead-line"></div>';
 }
@@ -112,7 +115,7 @@ function xButton(ctx, closed) {
 
 /** صفوف الأعضاء: HOST للقوست و IN للباقي (وLEFT بعد القفل) */
 function memberRows(ctx, closed) {
-  const list = ctx.members.filter(function (m) { return !m.silent || m.user_id === ctx.me.id; });
+  const list = ctx.members.filter(function (m) { return !m.silent; });
   const shown = list.slice(0, 3);
   const rest = list.length - shown.length;
   return shown.map(function (m, i) {
@@ -273,7 +276,7 @@ function liveBody(ctx, sessionId) {
  * شيت الأعضاء: بيتفتح من عدد الحاضرين، بيتقفل بالضغط بره أو بالزرار.
  */
 function membersSheet(ctx) {
-  const list = (ctx.members || []).filter(function (m) { return !m.silent || m.user_id === ctx.me.id; });
+  const list = (ctx.members || []).filter(function (m) { return !m.silent; });
   const rows = list.map(function (m) {
     const p = m.profiles || {};
     const pic = thumbUrl(avatarUrl(p.avatar_path), 48);
@@ -523,6 +526,48 @@ function mount(root, ctx, sessionId, member, closed) {
     } catch (e) { toast(safeMsg(e)); busy(skipBtn, false); }
   });
 
+  // عدد الحاضرين من السيرفر: بيشتغل لغير العضو كمان (اللي مش بيوصله أي صفوف).
+  // لو الدالة مش موجودة، بنسيب العدّ المحلي زي ما هو ومفيش أي رسالة خطأ.
+  memberCount(sessionId).then(function (n) {
+    if (n === null || n < 1) return;
+    const m = qs('.rhead-m', root);
+    if (!m) return;
+    const label = esc(t('d.attendeesN', { n: num(n) }));
+    const btn = m.querySelector('[data-members-open]');
+    if (btn) {
+      // بنحدّث النص بس: استبدال الزرار بيفقد المستمع اللي اتـربط تحت
+      const last = btn.lastChild;
+      if (last && last.nodeType === 3) last.textContent = label;
+      return;
+    }
+    if (n < 2) return;
+    const sep = m.textContent.trim() ? ' · ' : '';
+    // العضو بياخد زرار يفتح القايمة، وغير العضو العدد بس (الأسماء مش بتيجي له أصلاً)
+    m.insertAdjacentHTML('beforeend', sep + (member
+      ? '<button type="button" class="rhead-count" data-members-open="1">' +
+          '<span class="rc-dot" aria-hidden="true"></span>' + label + '</button>'
+      : '<span class="rhead-count"><span class="rc-dot" aria-hidden="true"></span>' + label + '</span>'));
+  }).catch(function () {});
+
+  // طي الهيدر: بالسكرول بتاع المستخدم بس — عجلة الماوس، سحب الإصبع، أو أسهم الكيبورد.
+  // أي نزول تلقائي (رسالة جديدة) أو re-render مش بيطوي ولا بيفرد.
+  document.body.classList.remove('hdr-min');
+  const chatBox = qs('#chat-box', root);
+  if (chatBox) {
+    let userAt = 0;
+    ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
+      chatBox.addEventListener(ev, function () { userAt = Date.now(); }, { passive: true });
+    });
+    chatBox.addEventListener('scroll', function () {
+      if (Date.now() - userAt > 700) return;
+      const min = chatBox.scrollTop > 24;
+      if (min !== document.body.classList.contains('hdr-min')) {
+        document.body.classList.toggle('hdr-min', min);
+      }
+    }, { passive: true });
+    ctx.onLeave(function () { document.body.classList.remove('hdr-min'); });
+  }
+
   // قايمة الأعضاء: تفتح من عدد الحاضرين، وتقفل بالضغط بره أو بالزرار
   const sheet = qs('#members-sheet', root);
   const openSheet = function (on) {
@@ -591,6 +636,8 @@ function mount(root, ctx, sessionId, member, closed) {
     const id = setInterval(function () {
       const st = periodState(ctx.session);
       timer.textContent = timerText(st.remain);
+      const mini = qs('[data-hdr-timer]', root);
+      if (mini) mini.textContent = timerText(st.remain);
       // عدّاد «موقوف من X دقيقة» بيتحرك مع التيك، والتنبيه بيظهر بعد 30 دقيقة
       const since = qs('[data-paused-since]', root);
       if (since && ctx.session.paused_at) {

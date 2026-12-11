@@ -342,7 +342,19 @@ body.in-room .room-more[open] { max-height: 42vh; overflow-y: auto; }
 }
 /* الاقتباس: ظاهر دايمًا، ومسافاته مضغوطة عشان ياخد سطرين بالكتير */
 /* ارتفاع محجوز لسطرين: الجملة القصيرة والطويلة ميعملوش أي قفزة في الشكل */
-body.in-room .room-quote { margin: 6px 0 0; min-height: 60px; }
+body.in-room .room-quote { margin: 6px 0 0; min-height: 60px; max-height: 200px;
+  transition: max-height 200ms ease, opacity 160ms ease, margin 200ms ease, min-height 200ms ease; }
+/* ===== الهيدر المطوي (وانت بتنزل في الشات) ===== */
+.rhead-mini { display: none; }
+body.hdr-min .rhead { align-items: center; }
+body.hdr-min .rhead-t { font-size: 15px; line-height: 1.3; }
+body.hdr-min .rhead-m { font-size: 11px; margin-top: 3px; }
+body.hdr-min .rhead-mini { display: block; align-self: center; flex: 0 0 auto;
+  font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--lemon);
+  font-variant-numeric: tabular-nums; }
+body.hdr-min .rhead-line { margin-top: 8px; }
+body.hdr-min .timer, body.hdr-min .tbar { display: none; }
+body.hdr-min .room-quote { max-height: 0; min-height: 0; opacity: 0; margin-top: 0; }
 /* الجملة الجديدة بتظهر بهدوء (fade قصير) من غير أي حركة في المكان */
 @keyframes lnFade { from { opacity: 0; } to { opacity: 1; } }
 body.in-room .room-quote .line-card { animation: lnFade 260ms ease-out both; }

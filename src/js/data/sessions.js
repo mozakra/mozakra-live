@@ -146,6 +146,19 @@ export async function listMembers(sessionId) {
   return data || [];
 }
 
+/**
+ * عدد الحاضرين من السيرفر: بيرجع رقم بس (مفيش أسماء ولا صفوف)، وبيشتغل لغير العضو كمان.
+ * لو الدالة مش موجودة أو رجّعت خطأ، بنرجع null والواجهة بتكمل بالعدّ المحلي.
+ */
+export async function memberCount(sessionId) {
+  try {
+    const { data, error } = await requireDb().rpc('session_member_count', { sid: sessionId });
+    if (error) return null;
+    const n = Number(data);
+    return Number.isFinite(n) ? n : null;
+  } catch (e) { return null; }
+}
+
 /** طلبات الانضمام المعلّقة (تظهر لصاحب الجلسة) */
 export async function listRequests(sessionId) {
   const sb = requireDb();
