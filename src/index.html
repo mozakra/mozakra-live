@@ -45,10 +45,11 @@
         var app = document.getElementById('app');
         return !!app && app.getAttribute('data-shell') === '1';
       }
-      function fatal(msg) {
+      function fatal(msg, soft) {
         if (shown) return;
         if (document.body && !shellStillThere()) return;
-        shown = true;
+        // soft: رسالة مؤقتة (زي التايمر) مابتقفلش الطريق على خطأ حقيقي بعدها
+        if (!soft) shown = true;
         function draw() {
           if (!document.body) return;
           var card = document.createElement('div');
@@ -186,7 +187,7 @@
         if (!app || app.getAttribute('data-shell') !== '1') { clearInterval(t); return; }
         if (tries < 6) return;               // 24 ثانية قبل ما نقول إن فيه مشكلة
         clearInterval(t);
-        if (window.mozakraFatal) { window.mozakraFatal('التطبيق ما اشتغلش في الوقت المتوقع'); return; }
+        if (window.mozakraFatal) { window.mozakraFatal('التطبيق ما اشتغلش في الوقت المتوقع', true); return; }
         app.innerHTML = '<div class="boot-wrap"><div class="boot-card">' +
           '<div class="boot-logo">Sesh</div>' +
           '<div class="boot-msg">الصفحة ما حملتش</div>' +

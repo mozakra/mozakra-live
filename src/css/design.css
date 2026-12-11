@@ -32,12 +32,12 @@ body { color: var(--ink); }
 .head .kicker { display: block; margin-bottom: 7px; }
 
 /* الرقم الضخم الليموني */
-.bignum { font-family: var(--mono); font-weight: 700; font-size: 74px; line-height: .9; color: var(--lemon);
-  text-shadow: 0 0 34px rgba(216, 255, 62, .38); }
+.bignum { font-family: var(--font); font-variant-numeric: tabular-nums; font-weight: 700;
+  font-size: 74px; line-height: 1; color: var(--lemon); }
 .bignum.sm { font-size: 54px; }
 /* رقم مكتوب بالكلام (ساعة ودقيقة): مش 74px، وإلا بيكسر السطر */
 .bignum.txt { font-size: 26px; line-height: 1.35; letter-spacing: 0; }
-.bignum-l { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; color: var(--muted2); margin-top: 12px; }
+.bignum-l { font-family: var(--font); font-variant-numeric: tabular-nums; letter-spacing: 0; font-size: 10.5px; color: var(--muted2); margin-top: 12px; }
 
 /* صف العنوان: رقم على جنب + عنوان على الجنب التاني */
 .headrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 4px 0 24px; }

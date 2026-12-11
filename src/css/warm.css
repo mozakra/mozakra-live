@@ -61,8 +61,11 @@ html[data-skin="tea"] .pickbox {
   transition: background-color var(--ease), color var(--ease);
 }
 .tabbar a.on { background: rgba(217, 160, 91, .10); }
+/* الداكن مابيقبلش بني: نفس الأخضر بتاع الفاتح */
+html[data-skin="dark"] .tabbar a.on { background: rgba(74,222,128,.10); color: #4ade80; }
 html[data-skin="tea"] .tabbar a.on { background: rgba(138, 85, 39, .10); }
 .rail-link.on { background: rgba(217, 160, 91, .10); border-radius: var(--r-btn); }
+html[data-skin="dark"] .rail-link.on { background: rgba(74,222,128,.10); color: #4ade80; }
 html[data-skin="tea"] .rail-link.on { background: rgba(138, 85, 39, .10); }
 
 /* الحاويات الكبيرة: مفيش زوايا حادة */

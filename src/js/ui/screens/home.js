@@ -15,7 +15,9 @@ import { fileIcon, downloadIcon } from '../fileicon.js';
 function greeting(ctx) {
   const h = new Date().getHours();
   const nm = String((ctx.me && ctx.me.full_name) || '').trim();
-  const base = t(h >= 5 && h < 12 ? 'd.goodMorning' : 'd.goodEvening');
+  // قبل 12 صباح، 12-17 نهار، بعد 17 مساء
+  const key = h >= 5 && h < 12 ? 'd.goodMorning' : (h < 17 ? 'd.goodAfternoon' : 'd.goodEvening');
+  const base = t(key);
   return nm ? base + ' يا ' + nm : base;
 }
 

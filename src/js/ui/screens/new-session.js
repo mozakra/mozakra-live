@@ -109,13 +109,22 @@ export function newView(ctx) {
         const goalEl = qs('#ns-goal', root);
         // الإجباري: هدف الجلسة + طريقة البداية. القسم/السنة/الترم/المادة اختياريين
         // الإجباري الوحيد: هدف الجلسة. طريقة البداية ليها افتراضي («لما أدوس ابدأ»)
-        const ready = Boolean(goalEl && goalEl.value.trim());
+        const val = function (n) {
+          const el = qs('[data-nf-inp="' + n + '"]', root);
+          return el ? Number(el.value) || 0 : 0;
+        };
+        // نفس سقف الداتابيز (480 دقيقة): الفورم مايقبلش خطة السيرفر بيرفضها
+        const pds = val('periods'), mins = val('minutes'), brk = val('breakMin');
+        const totalMin = pds * mins + Math.max(pds - 1, 0) * brk;
+        const over = totalMin > 480;
+        const ready = Boolean(goalEl && goalEl.value.trim()) && !over;
         const btn = qs('[data-create]', root);
         if (!btn) return;
         btn.disabled = !ready;
         btn.setAttribute('aria-disabled', ready ? 'false' : 'true');
         // الزرار المقفول بيقول المطلوب بالاسم، مش «ناقص: ...»
-        btn.textContent = ready ? t('d.startSession') : t('d.writeGoal');
+        btn.textContent = over ? t('d.maxSession')
+          : (ready ? t('d.startSession') : t('d.writeGoal'));
       }
 
       function refresh() {
