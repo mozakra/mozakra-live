@@ -17,6 +17,8 @@ const LAST = 'sesh.line.last';
 
 // البنك الكامل بييجي من lines.json بعد أول رسم (lines-load.js). لحد ما يوصل، المصغّر هو الشغال.
 let BANK = MIN_BANK.slice();
+// البنك الكامل وصل؟ الدور المحفوظ مابيتلمسش قبل كده (المصغّر مش بنحفظ عليه دورة)
+let bankReady = false;
 
 const bankListeners = [];
 
@@ -25,12 +27,10 @@ export function setBank(rows) {
   if (!rows || !rows.length) return;
   BANK = rows;
   Object.keys(shown).forEach(function (k) { delete shown[k]; });
-  // الدورات اللي اتعملت على المصغّر مابقتش صالحة
-  try {
-    Object.keys(sessionStorage).forEach(function (k) {
-      if (k.indexOf(DECK) === 0) sessionStorage.removeItem(k);
-    });
-  } catch (e) { /* التخزين مقفول */ }
+  // ملاحظة: مابنمسحش الدورات المحفوظة هنا. الدورة اللي اتعملت على المصغّر
+  // بتبان غلط في nextLine (الـids مش موجودة في البنك الكامل) وبتتعاد لوحدها،
+  // أما دورة البنك الكامل فلازم تفضل عشان الوضع يتحفظ بين الـrefresh.
+  bankReady = true;
   bankListeners.forEach(function (cb) { try { cb(); } catch (e) { /* مش هنكسر الرسم */ } });
 }
 
@@ -106,6 +106,12 @@ function deckBuild(moment, avoidId) {
 export function nextLine(moment) {
   const pool = poolOf(moment);
   if (!pool.length) return null;
+  // قبل ما البنك الكامل يوصل: سحب مؤقت من المصغّر من غير ما نحفظ دورة،
+  // عشان موضع الدور الحقيقي مايتلغبطش كل مرة الصفحة تتحمّل.
+  if (!bankReady) {
+    const tmp = pool.filter(function (l) { return l.id !== lastId(); });
+    return weightedPick(tmp.length ? tmp : pool);
+  }
   const idset = {};
   pool.forEach(function (l) { idset[l.id] = 1; });
   let d = deckRead(moment);
