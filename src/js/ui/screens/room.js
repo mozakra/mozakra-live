@@ -107,8 +107,9 @@ function xButton(ctx, closed) {
   const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
     'stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const label = esc(t('session.close'));
-  // المقفولة كان فيها مخرج واحد بس (افتح فترة كمان) فاللي مش عايز فترة كمان كان محتجز
-  if (closed) return '<button type="button" class="rhead-x" data-exit="1" aria-label="' + label + '">' + icon + '</button>';
+  // الحالة المقفولة مفيهاش × خالص: مفيش قفل تاني ولا خروج من هنا،
+  // والخروج بيحصل تلقائي لصفحة الجلسات على تاب «خلصت»
+  if (closed) return '';
   if (ctx.session.owner_id !== ctx.me.id) return '';
   return '<button type="button" class="rhead-x" data-close="1" aria-label="' + label + '">' + icon + '</button>';
 }
@@ -135,11 +136,24 @@ function membersBlock(ctx, closed) {
 }
 
 /** بلوك الجلسة المقفولة */
+/** الدقايق المحسوبة للجلسة دي — بتتخزن لحظة الإغلاق (close_session بيرجّعها) */
+function closedMins(id) {
+  try {
+    const v = Number(sessionStorage.getItem('sesh.closedMins:' + id));
+    return isFinite(v) && v > 0 ? v : 0;
+  } catch (e) { return 0; }
+}
+
 function lockedBody(ctx) {
   const st = periodState(ctx.session);
+  // الوقت الفاضل مش رقم محسوب: لو عرضناه بخط كبير الطالب هيقراه «درست 14 دقيقة ونص».
+  // بنعرض الدقايق اللي اتسجلت فعلًا (لو معروفين)، وإلا الجملة النصية بس.
+  const mins = closedMins(ctx.session.id);
+  const meta = [mins ? t('d.minutesShort', { n: mins }) : '',
+    t('d.lockedDone', { n: countOf(st.total, 'period') })].filter(Boolean).join(' · ');
   return '<div class="state-icon">' + lockIcon() + '</div>' +
     '<div class="state-t">' + esc(t('d.lockedTitle')) + '</div>' +
-    '<div class="state-meta">' + esc(t('d.lockedMeta', { time: clockOf(st.remain), n: countOf(st.total, 'period') })) + '</div>' +
+    '<div class="state-meta">' + esc(meta) + '</div>' +
     lineHtml('session_end', ctx.me && ctx.me.full_name, ctx.session.id + ':end') +
     membersBlock(ctx, true) +
     '<div class="state-note">' + esc(t('d.lockedNote')) + '</div>' +
@@ -726,6 +740,8 @@ function mount(root, ctx, sessionId, member, closed) {
       // الجلسة بقت بتتقفل بـclosed_at والصف بيفضل: بنعرض الملخص في نفس المكان.
       // 0 معناها إنها كانت مقفولة قبل كده — مش خطأ ومفيش دقايق تتضاف
       if (mins > 0) toast(t('session.closedGone', { n: mins }));
+      // شاشة القفلة بتعرض الدقايق المحسوبة — بنحتفظ بيها للرسمة اللي بعد الإغلاق
+      try { sessionStorage.setItem('sesh.closedMins:' + sessionId, String(mins || 0)); } catch (e) {}
       ctx.reload();
       // وبعد لحظة نطلع لصفحة الجلسات على تاب «خلصت» عشان يشوف جلسته اتسجلت
       setTimeout(function () {
