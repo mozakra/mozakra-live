@@ -92,10 +92,12 @@ function roomHead(ctx, closed) {
         esc(t('d.attendeesN', { n: num(n) })) + '</button>'
     : '';
   const meta = [esc(subj), countBtn].filter(Boolean).join(' · ');
+  // السطر كان بيطلع «· قفلت» بنقطة معلّقة لما مفيش مادة ولا عدد
+  const metaLine = [meta, closed ? esc(t('d.locked')) : ''].filter(Boolean).join(' · ');
   return '<div class="rhead">' +
     '<div class="rhead-main">' +
       '<div class="rhead-t" title="' + esc(s.title) + '">' + esc(s.title) + '</div>' +
-      '<div class="rhead-m">' + meta + (closed ? ' · ' + esc(t('d.locked')) : '') + '</div>' +
+      '<div class="rhead-m">' + metaLine + '</div>' +
     '</div>' +
     '<div class="rhead-mini" data-hdr-timer></div>' +
     '<div class="rhead-side">' + refreshButton(closed) + xButton(ctx, closed) + '</div>' +

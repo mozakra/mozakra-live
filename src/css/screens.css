@@ -259,7 +259,9 @@ body.in-room .sysbar { position: static; inset-inline: auto; z-index: auto;
   overflow-wrap: anywhere; word-break: break-word; }
 .rhead-m { font-size: 12px; color: var(--muted2); margin-top: 8px; white-space: normal;
   overflow: hidden; text-overflow: ellipsis; }
-.rhead-side { flex: 0 0 auto; text-align: end; }
+/* زرارين الرأس (تحديث + إغلاق) جنب بعض في سطر واحد — كانوا متكدّسين فوق بعض،
+   فالإغلاق كان بينزل سطر لوحده تحت العنوان */
+.rhead-side { flex: 0 0 auto; text-align: end; display: flex; align-items: center; gap: 8px; }
 .rhead-time { display: block; font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--lemon); }
 .rhead-of { display: block; font-size: 12px; color: var(--muted2); margin-top: 4px; white-space: nowrap; }
 .rhead-line { height: 1px; background: var(--hair); margin: 12px 0 0; }

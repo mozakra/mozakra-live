@@ -93,6 +93,8 @@ function paint(html) {
   app.removeAttribute('data-shell');
   app.removeAttribute('data-busy');
   netErrorShown = false;
+  loadingShown = false;
+  clearTimeout(bootWatch);
   app.innerHTML = html;
   painted = true;
   paintRail(activeTab());
@@ -186,9 +188,26 @@ function authMode(r) {
 }
 
 /** شاشة تحميل */
+// حارس البداية: لو شاشة «بيفتح» فضلت مكانها (نداء علّق أو حلقة)، بنطلّع شاشة خطأ بزر
+// بدل ما الشاشة تفضل معلّقة للأبد. أي رسم تاني بيلغي الحارس.
+let loadingShown = false;
+let bootWatch = null;
+const BOOT_WATCH_MS = 20000;
+
+function armBootWatch() {
+  clearTimeout(bootWatch);
+  bootWatch = setTimeout(function () {
+    if (!loadingShown) return;
+    console.error('[sesh] boot watchdog: loading screen stuck for ' + BOOT_WATCH_MS + 'ms');
+    showNetError();
+  }, BOOT_WATCH_MS);
+}
+
 function showLoading() {
   teardown();
   paint(loading());
+  loadingShown = true;
+  armBootWatch();
 }
 
 // شاشة الخطأ معروضة دلوقتي؟ بنستخدمها عشان أي حدث مصادقة ناجح (تجديد توكن مثلًا)

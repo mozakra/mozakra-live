@@ -63,6 +63,18 @@ function showBar() {
 /** اتحجز تحديث مستني الطالب يخرج من الروم */
 let pendingRoom = false;
 
+// سقف صريح للتحديث التلقائي في نفس التاب: Pages ممكن يقدّم version.txt جديد
+// وindex.html قديم، فكل reload بيرجع نفس النسخة القديمة. بعد محاولتين بنعرض
+// شريط «فيه نسخة جديدة» بدل ما الصفحة تفضل بتعمل reload في حلقة.
+const MAX_RELOADS = 2;
+function reloadsDone() {
+  try { return Number(sessionStorage.getItem('sesh-ver-reloads') || '0') || 0; }
+  catch (e) { return MAX_RELOADS; }   // التخزين مقفول: مفيش تحديث تلقائي
+}
+function noteReload() {
+  try { sessionStorage.setItem('sesh-ver-reloads', String(reloadsDone() + 1)); } catch (e) {}
+}
+
 /** يفتح نفس الصفحة بلينك جديد بيكسر الكاش، مع الحفاظ على الهاش */
 function hardReload() {
   // ممنوع أي reload وانت جوّه الروم: الجلسة بتتقفل/العدّاد بيتمسح.
@@ -70,6 +82,7 @@ function hardReload() {
   if (inRoom()) { pendingRoom = true; return; }
   const hash = location.hash || '';
   const url = location.pathname + '?v=' + Date.now() + hash;
+  noteReload();
   location.replace(url);
 }
 
@@ -88,6 +101,8 @@ async function check() {
   try { sessionStorage.setItem(KEY, v + '|' + Date.now()); } catch (e) {}
   // تحديث تلقائي من غير أي تدخل — إلا لو الطالب بيكتب في الشات
   if (typingInChat()) { pendingReload = true; return; }
+  // خلصنا سقف المحاولات؟ الشريط بدل اللوب
+  if (reloadsDone() >= MAX_RELOADS) { showBar(); return; }
   hardReload();
 }
 
