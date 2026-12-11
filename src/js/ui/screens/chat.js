@@ -55,7 +55,7 @@ export function mountChat(root, ctx, sessionId, opts) {
   function toBottom() {
     window.scrollTo(0, document.body.scrollHeight);
     unseen = 0;
-    if (jumpN) jumpN.textContent = '0';
+    if (jumpN) jumpN.textContent = '';
     if (jump) jump.hidden = true;
   }
 
@@ -63,6 +63,7 @@ export function mountChat(root, ctx, sessionId, opts) {
   function afterAppend(wasAtBottom) {
     if (wasAtBottom) { toBottom(); return; }
     unseen += 1;
+    if (unseen < 1) return;
     if (jumpN) jumpN.textContent = String(unseen);
     if (jump) jump.hidden = false;
   }

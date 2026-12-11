@@ -215,9 +215,10 @@ export function newView(ctx) {
         if (sumEl) sumEl.textContent = line;
         const totEl = qs('#ns-tot', root);
         if (totEl) {
-          totEl.textContent = t('d.totalIs', {
+          // فترة واحدة: الشريط والملخص كفاية، مفيش سطر «المجموع» يكرر نفس الرقم
+          totEl.textContent = state.periods > 1 ? t('d.totalIs', {
             d: durText(totalMinutes(state.periods, state.minutes, state.breakMin))
-          });
+          }) : '';
         }
         // الشريط العلوي بيعرض نفس الاختيار الحالي مش قيمة ثابتة
         const bandEl = qs('#ns-band', root);

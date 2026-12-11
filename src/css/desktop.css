@@ -121,3 +121,7 @@
 @media (min-width: 1600px) {
   .composer { max-width: min(1040px, calc(100vw - 200px)); }
 }
+
+/* الكومبوزر: 12px فوق حد الشاشة + مساحة الـhome indicator على الآيفون */
+.composer { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.has-actionbar .composer { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
