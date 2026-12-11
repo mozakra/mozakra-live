@@ -147,6 +147,6 @@ export const AR = {
     'common.cancel': 'إلغاء',
     'common.delete': 'حذف',
     'common.setupTitle': 'الإعدادات ناقصة',
-    'common.setupBody': 'املا SUPABASE_URL و SUPABASE_ANON_KEY في js/lib/config.js الأول.',
+    'common.setupBody': 'التطبيق مش متظبط على السيرفر. جرّب تاني بعد شوية، ولو المشكلة فضلت كلّم الدعم.',
     'err.required': 'املا الحقول المطلوبة'
 };

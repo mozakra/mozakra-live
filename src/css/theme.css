@@ -285,3 +285,20 @@ html[data-skin="dark"] {
   --gray-2: #B3B3B3;
   color-scheme: dark;
 }
+
+/* ===== الداكن: تباين مقاس بالأرقام ===== */
+/* البانر الأخضر كان ألمع حاجة على الشاشة (10.94:1) — بقى 10% شفاف */
+html[data-skin="dark"] .topband {
+  background: rgba(74,222,128,.10); color: #4ade80;
+  border: 1px solid rgba(74,222,128,.25);
+}
+html[data-skin="dark"] .topband .sep { opacity: .55; }
+/* الزرار الرئيسي: نص أبيض على ‎#2d7e4a = 5.01:1 (كان أسود = 4.19:1) */
+html[data-skin="dark"] .btn-lemon { color: #ffffff; background: #2d7e4a; }
+html[data-skin="dark"] .btn-lemon:disabled { color: #ffffff; opacity: .45; }
+/* أزرار «حسابي» كانت بلوكات رمادية فاتحة (rgb(159,159,159)) = ألمع من الصفحة */
+html[data-skin="dark"] .link-v,
+html[data-skin="dark"] .btn-line {
+  background: rgba(255,255,255,.06); color: #e5e5e5;
+  border: 1px solid rgba(255,255,255,.12);
+}

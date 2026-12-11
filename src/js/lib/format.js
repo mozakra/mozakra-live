@@ -94,8 +94,9 @@ export function durText(minutes) {
     if (h && r) return h + 'h ' + r + 'm';
     return h ? h + 'h' : r + 'm';
   }
-  const hp = h === 2 ? 'ساعتين' : h + ' ساعة';
-  const mp = r === 2 ? 'دقيقتين' : r + ' دقيقة';
+  // «ساعة و30 دقيقة» مش «1 ساعة»، و«3 ساعات» مش «3 ساعة»
+  const hp = h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h + ' ساعات';
+  const mp = r === 1 ? 'دقيقة' : r === 2 ? 'دقيقتين' : (r >= 3 && r <= 10 ? r + ' دقايق' : r + ' دقيقة');
   if (h && r) return hp + ' و' + mp;
   if (h) return hp;
   return r ? mp : '0 دقيقة';

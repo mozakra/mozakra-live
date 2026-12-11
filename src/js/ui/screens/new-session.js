@@ -52,7 +52,7 @@ export function newView(ctx) {
   let loading = '';       // الترم اللي بيتحمّل دلوقتي
 
   const html = '<div class="page">' +
-    '<div class="topband"><span>' + esc(t('d.newSession')) + '</span><span class="sep">·</span>' +
+    '<div class="topband"><span>' + esc(t('d.newSession')) + '</span><span class="sep">،</span>' +
       '<span id="ns-band"></span></div>' +
     head('', t('d.newSession')) +
     '<div style="margin-top:22px">' +
@@ -196,9 +196,20 @@ export function newView(ctx) {
        */
       function paintSummary() {
         const brk = Math.max(state.periods - 1, 0);
-        // صيغة جمع واحدة لكل عدد: فترتين / فترات / فترة، وراحة واحدة / راحتين، ودقيقتين / دقايق
-        const line = countOf(state.periods, 'period') + ' × ' + countOf(state.minutes, 'minute') +
-          (brk ? ' + ' + countOf(brk, 'break') + ' × ' + countOf(state.breakMin, 'minute') : '');
+        // العربي: «فترتين، كل واحدة 40 دقيقة، وراحة 10 دقايق» — الرقم بيتشال مع فترتين
+        const ar = document.documentElement.lang === 'ar';
+        const per = countOf(state.minutes, 'minute');
+        const tail = brk ? (ar ? '، وراحة ' : ' + ') + countOf(state.breakMin, 'minute') : '';
+        let line;
+        if (!ar) {
+          line = countOf(state.periods, 'period') + ' × ' + per + (brk ? ' + ' + countOf(brk, 'break') + ' × ' + countOf(state.breakMin, 'minute') : '');
+        } else if (state.periods === 1) {
+          line = 'فترة واحدة، ' + per + tail;
+        } else if (state.periods === 2) {
+          line = 'فترتين، كل واحدة ' + per + tail;
+        } else {
+          line = countOf(state.periods, 'period') + '، كل واحدة ' + per + tail;
+        }
         const sumEl = qs('#ns-sum', root);
         if (sumEl) sumEl.textContent = line;
         const totEl = qs('#ns-tot', root);

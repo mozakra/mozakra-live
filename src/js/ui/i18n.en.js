@@ -143,6 +143,6 @@ export const EN = {
     'common.cancel': 'Cancel',
     'common.delete': 'Delete',
     'common.setupTitle': 'Setup incomplete',
-    'common.setupBody': 'Fill SUPABASE_URL and SUPABASE_ANON_KEY in js/lib/config.js first.',
+    'common.setupBody': 'The app is not set up on the server yet. Try again shortly, and contact support if it keeps happening.',
     'err.required': 'Fill the required fields'
 };

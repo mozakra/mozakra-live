@@ -139,7 +139,7 @@ export const DESIGN_AR = {
   'd.now': 'دلوقتي',
   'd.in10': 'بعد 10 دقايق',
   'd.inHour': 'بعد ساعة',
-  'd.endsAt': 'تخلص {time}',
+  'd.endsAt': 'هتخلص {time}',
   'd.startSession': 'ابدأ الجلسة',
   'd.startSessionHint': 'هيتعمل شات وملف للجلسة على طول',
   'd.nameAndPhoto': 'الاسم والصورة',
