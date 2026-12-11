@@ -185,7 +185,9 @@ a.drow, a.drow:hover { color: inherit; }
 .srow2-clock { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--lemon);
   line-height: 1.1; flex: 0 0 auto; padding-top: 4px; }
 .srow2-b { flex: 1; min-width: 0; text-align: right; display: flex; flex-direction: column; gap: 8px; }
-.srow2-t { font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
+/* العنوان لازم يقدر ينكمش جوه الـflex وإلا بيطلع بره الكارت (min-width: 0) */
+.srow2-t { font-size: 20px; font-weight: 800; letter-spacing: -.2px;
+  min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
 .srow2-m { font-size: 13px; color: var(--muted2); line-height: 1.5; }
 .srow2-who { font-size: 13px; color: var(--muted2); }
 .chipst { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800;

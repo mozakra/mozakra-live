@@ -4,7 +4,7 @@
 :root {
   /* الألوان مصدرها واحد: base.css (الافتراضي) وtheme.css (الأشكال) */
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --pad: 18px;
+  --pad: 16px;   /* نفس محور الروم والزرار (16px) — كان 18 فالكروت والزرار مش على نفس الخط */
   --bar-h: 88px;
 }
 html, body { background: var(--bg); }
