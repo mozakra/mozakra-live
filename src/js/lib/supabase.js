@@ -183,6 +183,11 @@ export function humanError(err) {
   if (/cannot move a session earlier/i.test(m)) return 'مش مسموح نبدأ الجلسة بدري دلوقتي. استنى ميعادها أو ابدأ جلسة جديدة.';
   if (/duplicate key/i.test(m)) return 'الحاجة دي موجودة بالفعل';
   if (/Failed to fetch|NetworkError|network|timeout/i.test(m)) return 'مشكلة في الاتصال، جرب تاني';
+  // رسايل الداتابيز المكتوبة عربي جاهزة للمستخدم (raise exception ... 'كلام عربي'):
+  // بنعرضها زي ما هي بدل «حصل خطأ غير متوقع». الكود P0001 هو اللي بتبعته الدالة.
+  // شرط: عربي فعلاً، ومفيهاش لينك — عشان مايبقاش باب لتسريب تفاصيل تقنية.
+  const pgCode = String((err && (err.code || err.error_code)) || '');
+  if (pgCode === 'P0001' && /[\u0600-\u06FF]/.test(m) && !/https?:\/\//i.test(m)) return m;
   // أي رسالة فيها URL أو UUID أو كود قاعدة بيانات متعرضة للمستخدم: بنستبدلها بكلام مفهوم
   if (/https?:\/\/|PGRST|JWT|uuid|row-level|column .* does not exist|relation .* does not exist/i.test(m)) {
     logRaw('masked', err);
