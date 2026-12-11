@@ -231,13 +231,28 @@ export async function rejectRequest(request) {
   if (error) throw new Error(humanError(error));
 }
 
-/** خروجي من جلسة (كعضو) */
+/**
+ * خروجي من جلسة (كعضو) عبر leave_session.
+ * بترجع 1 = خرج، 0 = كان خارج أصلًا (مش خطأ)، وأي خطأ بيرجع برسالة عربي من الداتابيز.
+ */
 export async function leaveSession(sessionId) {
+  const { data, error } = await requireDb().rpc('leave_session', { sid: sessionId });
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+  return Number(data) || 0;
+}
+
+/**
+ * صف عضويتي في الجلسة (أي left_at) — بتُستخدم لصلاحية صفحة القراءة:
+ * اللي خرج لسه من حقه يقرا جلسته المقفولة من سجله.
+ */
+export async function myMembership(sessionId) {
   const sb = requireDb();
   const { data: auth } = await getAuthUser();
-  const { error } = await sb.from('session_members').delete()
-    .eq('session_id', sessionId).eq('user_id', auth.user.id);
-  if (error) throw new Error(humanError(error));
+  if (!auth || !auth.user) return null;
+  const { data } = await sb.from('session_members')
+    .select('user_id, left_at').eq('session_id', sessionId).eq('user_id', auth.user.id).maybeSingle();
+  return data || null;
 }
 
 /** آخر نسخة محفوظة من الغرفة (جلسة + أعضاء + طلبات) عشان تفتح فوراً */

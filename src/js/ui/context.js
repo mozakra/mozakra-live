@@ -2,7 +2,7 @@
  * تجهيز بيانات كل شاشة: بتحمّل اللي الشاشة محتاجاه من طبقة الداتا،
  * وبترجع سياق واحد { data + view + reload }.
  */
-import { listUpcoming, listClosures, getSession, listMembers, listRequests, myRequest, cachedRoom, saveRoom } from '../data/sessions.js';
+import { listUpcoming, listClosures, getSession, listMembers, listRequests, myRequest, cachedRoom, saveRoom, myMembership } from '../data/sessions.js';
 import { listFiles, getFile, ratingOf, listRecordings } from '../data/library.js';
 import { myStats } from '../data/stats.js';
 import * as home from './screens/home.js';
@@ -121,8 +121,14 @@ export async function buildCtx(r, me, tree) {
       return c;
     }
     const ms = await listMembers(r.id).catch(function () { return []; });
-    // القراءة مسموحة لصاحب الجلسة وللي حضر بس
-    if (hs.owner_id !== me.id && !(ms || []).some(function (x) { return x.user_id === me.id; })) {
+    // القراءة مسموحة لصاحب الجلسة، ولأي حد ليه صف عضوية — حتى لو خرج (left_at)،
+    // لأن التطبيق بيوعده إن الجلسة بقت في سجله.
+    let wasMember = (ms || []).some(function (x) { return x.user_id === me.id; });
+    if (!wasMember && hs.owner_id !== me.id) {
+      const own = await myMembership(r.id).catch(function () { return null; });
+      wasMember = Boolean(own);
+    }
+    if (hs.owner_id !== me.id && !wasMember) {
       const c = baseCtx(me, {});
       c.view = missingView('d.sessionMissing', 'd.sessionMissingNote', '#/sessions?tab=done', t('nav.sessions'));
       return c;
