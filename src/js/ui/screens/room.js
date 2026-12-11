@@ -746,7 +746,25 @@ function mount(root, ctx, sessionId, member, closed) {
     e.preventDefault();
     const btn = qs('button', joinForm);
     busy(btn, true);
-    try { await requestJoin(sessionId, joinForm.note.value); toast(t('session.pending')); ctx.reload(); }
-    catch (err) { toast(safeMsg(err)); busy(btn, false); }
+    // بعد الإرسال الزرار ميتسابش شغال: الفورم بيتحول لحالة «طلبك مستني» على طول
+    const showPending = function () {
+      const box = document.createElement('div');
+      box.className = 'state-note';
+      box.setAttribute('data-join-pending', '1');
+      box.textContent = t('session.pending');
+      joinForm.replaceWith(box);
+    };
+    try {
+      await requestJoin(sessionId, joinForm.note.value);
+      showPending();
+      toast(t('session.pending'));
+      ctx.reload();
+    } catch (err) {
+      const msg = String((err && err.message) || '');
+      // طلب مكرر (409/23505): الحقيقة إن الطلب موجود أصلًا → نعرض حالته بدل خطأ غامض
+      if (/موجود|duplicate|23505|409/i.test(msg)) { showPending(); return; }
+      toast(safeMsg(err));
+      busy(btn, false);
+    }
   });
 }
