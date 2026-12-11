@@ -195,7 +195,9 @@ export function mountChat(root, ctx, sessionId, opts) {
   // سجل الرسايل: مرة واحدة عند فتح الغرفة
   listMessages(sessionId).then(function (rows) {
     if (!rows.length) {
-      box.innerHTML = '<div class="state-note">' + esc(t('d.chatEmpty')) + '</div>';
+      // جلسة مقفولة: سطر «الشات مقفول بعد نهاية الجلسة» تحت كفاية،
+      // و«الشات مفتوح لو حبيت» بيتناقض معاه
+      box.innerHTML = ctx.closed ? '' : '<div class="state-note">' + esc(t('d.chatEmpty')) + '</div>';
       return;
     }
     const frag = document.createDocumentFragment();
