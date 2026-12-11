@@ -259,7 +259,7 @@ function liveBody(ctx, sessionId) {
             ? '<span>' + esc(t('d.breakNext', { n: num(ctx.session.break_minutes || 0) })) + '</span>'
             : '<span>' + esc(t('d.endsAfter')) + '</span>') + '</div>') +
     // الاقتباس قلب الروم: ظاهر دايمًا تحت الأزرار وفوق الشات، مش جوه أي حاجة مطوية
-    '<div class="room-quote">' + lineHtml(moment, ctx.me && ctx.me.full_name, sessionId + ':' + moment) + '</div>' +
+    '<div class="room-quote">' + lineHtml(moment, ctx.me && ctx.me.full_name, moment + ':' + Math.floor(serverNow() / 180000)) + '</div>' +
     // الهدف والأعضاء والملف بس هما اللي بيتطووا
     '<details class="room-more"><summary>' + esc(t('d.details')) + '</summary>' +
       goalCard(ctx.session) +
@@ -566,6 +566,26 @@ function mount(root, ctx, sessionId, member, closed) {
       }
     }, { passive: true });
     ctx.onLeave(function () { document.body.classList.remove('hdr-min'); });
+  }
+
+  // الجملة بتتبدل كل 3 دقايق في مكانها بالـfade — من غير أي re-render للروم.
+  // نفس الـseed على كل الأجهزة (مشتق من ساعة السيرفر)، فالكل بيشوف نفس الجملة.
+  const quoteBox = qs('.room-quote', root);
+  if (quoteBox && !closed) {
+    const swapQuote = function () {
+      const st2 = periodState(ctx.session);
+      const mins = (serverNow() - new Date(ctx.session.starts_at).getTime()) / 60000;
+      const mom = st2.inBreak ? 'break' : (mins < 10 ? 'session_start' : 'mid_session');
+      const html = lineHtml(mom, ctx.me && ctx.me.full_name, mom + ':' + Math.floor(serverNow() / 180000));
+      if (!html) return;
+      quoteBox.style.opacity = '0';
+      setTimeout(function () {
+        quoteBox.innerHTML = html;
+        quoteBox.style.opacity = '1';
+      }, 200);
+    };
+    const qId = setInterval(swapQuote, 180000);
+    ctx.onLeave(function () { clearInterval(qId); });
   }
 
   // قايمة الأعضاء: تفتح من عدد الحاضرين، وتقفل بالضغط بره أو بالزرار

@@ -343,7 +343,7 @@ body.in-room .room-more[open] { max-height: 42vh; overflow-y: auto; }
 /* الاقتباس: ظاهر دايمًا، ومسافاته مضغوطة عشان ياخد سطرين بالكتير */
 /* ارتفاع محجوز لسطرين: الجملة القصيرة والطويلة ميعملوش أي قفزة في الشكل */
 body.in-room .room-quote { margin: 6px 0 0; min-height: 60px; max-height: 200px;
-  transition: max-height 200ms ease, opacity 160ms ease, margin 200ms ease, min-height 200ms ease; }
+  transition: max-height 200ms ease, opacity 200ms ease, margin 200ms ease, min-height 200ms ease; }
 /* ===== الهيدر المطوي (وانت بتنزل في الشات) ===== */
 .rhead-mini { display: none; }
 body.hdr-min .rhead { align-items: center; }
