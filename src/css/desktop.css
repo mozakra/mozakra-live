@@ -115,6 +115,9 @@
   body.in-room #app { grid-column: 1; }
   body.in-room .actionbar { inset-inline-start: 0; inset-inline-end: 0; }
 }
+@media (min-width: 1180px) {
+  .composer { max-width: 780px; }
+}
 @media (min-width: 1600px) {
   .composer { max-width: min(1040px, calc(100vw - 200px)); }
 }
