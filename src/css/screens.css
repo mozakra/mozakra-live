@@ -418,3 +418,7 @@ body.msheet-open { overflow: hidden; }
 
 /* الشات: مانع تثبيت المكان بتاع المتصفح عشان مفيش رعشة وقت الطي */
 #chat-box { overflow-anchor: none; }
+
+/* أول بلوك في الرئيسية كان لازق في حد الشاشة من فوق (y=0) على 390 —
+   مسافة 16px زي مسافة الجنب بالظبط */
+.page.home > :first-child { margin-top: 16px; }
