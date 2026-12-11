@@ -133,7 +133,9 @@ export async function buildCtx(r, me, tree) {
     const rest = await Promise.all([
       listMembers(r.id),
       myRequest(r.id),
-      s.owner_id === me.id ? listRequests(r.id) : Promise.resolve([])
+      // الطلبات بتتجاب لكل حد؛ الـRLS هي اللي بترجع [] لغير المسموح له.
+      // الشرط القديم (المالك بس) كان بيخفي الطلبات عن الأدمن اللي داخل كعضو.
+      listRequests(r.id)
     ]);
     const ctx = baseCtx(me, {
       session: s, members: rest[0], myRequest: rest[1], requests: rest[2],

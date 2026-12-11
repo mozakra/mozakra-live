@@ -2,9 +2,9 @@
  * شاشة الدخول والتسجيل واسترجاع الباسورد.
  * كل العمليات بتروح لـ js/data/auth.js، والشاشة بتعرض النتيجة بس.
  */
-import { esc, qs, busy, safeMsg } from '../dom.js';
+import { esc, qs, busy } from '../dom.js';
 import { t } from '../i18n.js';
-import { warmSession, signIn, signUp, resetPassword, updatePassword, normalizePhone, phoneValid, whatsappTaken } from '../../data/auth.js';
+import { signIn, signUp, resetPassword, updatePassword, normalizePhone, phoneValid, whatsappTaken } from '../../data/auth.js';
 
 /** الشاشة: mode = signin | signup | reset | recover */
 export function view(mode) {
@@ -38,11 +38,7 @@ function titleFor(mode) {
 }
 
 /** بعد الدخول: نرجع للينك الجلسة اللي المستخدم كان فاتحه، أو الرئيسية */
-async function goAfterAuth() {
-  // علامة إن المستخدم لسه داخل: أول راوت بياخد ميزانية وقت أطول (السيرفر بيرد بطيء بعد الدخول)
-  try { window.__seshSignedInAt = Date.now(); } catch (e) {}
-  // العميل يقرا التوكن الأول، وبعدين نروح للراوت — عشان أول راوت ما يفشلش
-  try { await warmSession(); } catch (e) {}
+function goAfterAuth() {
   let back = '';
   try { back = sessionStorage.getItem('sesh:returnTo') || ''; sessionStorage.removeItem('sesh:returnTo'); } catch (e) {}
   window.location.hash = back || '#/home';
@@ -137,7 +133,7 @@ async function submit(mode, root) {
       return;
     }
   } catch (err) {
-    msg.innerHTML = '<div class="form-err">' + esc(safeMsg(err)) + '</div>';
+    msg.innerHTML = '<div class="form-err">' + esc(err.message) + '</div>';
     busy(btn, false);
     return;
   }

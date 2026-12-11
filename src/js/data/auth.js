@@ -55,20 +55,6 @@ export async function signIn(email, password) {
   return data;
 }
 
-
-/**
- * تجهيز جلسة العميل قبل أي راوت: أول نداء بعد الدخول كان بيتبني قبل ما العميل
- * يقرا التوكن من التخزين، فبيستنى ريفريش على الشبكة ويفشل بالـtimeout أول مرة.
- * النداء ده محلي (من غير شبكة) إلا لو التوكن منتهي فعلًا.
- */
-export async function warmSession() {
-  try {
-    const sb = requireDb();
-    if (!sb || !sb.auth || !sb.auth.getSession) return;
-    await sb.auth.getSession();
-  } catch (e) { /* الراوتر هيكمل ويلاقي التوكن من التخزين */ }
-}
-
 /** خروج */
 export async function signOut() {
   const sb = requireDb();

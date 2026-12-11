@@ -37,10 +37,9 @@ function periodState(s) {
   return { index: index, total: total, done: done, remain: inBreak ? cycle - within : pLen - within, inBreak: inBreak };
 }
 
-/** العدّاد: دقايق بس، والثواني بتظهر في آخر دقيقة فقط (مش وميض كل ثانية) */
+/** العدّاد: MM:SS دايمًا — التقريب لأقرب دقيقة كان بيجمّد الرقم (24:00 / 23:00) */
 function timerText(ms) {
-  const left = Math.max(0, ms);
-  return clockOf(left > 60000 ? Math.ceil(left / 60000) * 60000 : left);
+  return clockOf(Math.max(0, ms));
 }
 
 /** نسبة ما مضى من الفترة الحالية */
@@ -288,7 +287,10 @@ export function view(ctx, sessionId) {
 
   const waiting = !closed && notStarted(s);
   const bar = actionBar(ctx, closed);
-  const reqBar = requestsBlock(ctx);
+  // شريط الطلبات (قبول/رفض) للمالك أو الأدمن بس — غير كده اللي بعت الطلب
+  // هيشوف زراير على طلبه هو (الـRLS بتسمحله يقرا صفه)
+  const canSeeReqs = mine || ctx.me.role === 'admin';
+  const reqBar = canSeeReqs ? requestsBlock(ctx) : '';
   const body = '<div class="page page--plain' + (bar ? ' has-actionbar' : '') +
     (reqBar ? ' has-sysbar' : '') + (closed ? ' has-cta' : '') + '">' + reqBar + roomHead(ctx, closed) +
     (closed ? lockedBody(ctx) : waiting ? waitingBody(ctx, sessionId) : liveBody(ctx, sessionId)) +
@@ -345,6 +347,8 @@ function bindRequests(root, ctx, sessionId, closed) {
 /** تحديث شريط الطلبات لوحده من غير لمس باقي الشاشة */
 function patchRequests(root, ctx, sessionId, reqs, closed) {
   ctx.requests = reqs;
+  // نفس شرط العرض: المالك أو الأدمن
+  if (!(ctx.session.owner_id === ctx.me.id || ctx.me.role === 'admin')) return;
   const page = qs('.page', root);
   const old = qs('#sysbar', root);
   if (old && old.parentNode) old.parentNode.removeChild(old);
