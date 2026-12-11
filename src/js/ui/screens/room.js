@@ -624,6 +624,31 @@ function mount(root, ctx, sessionId, member, closed) {
     window.addEventListener('resize', reserve);
     ctx.onLeave(function () { window.removeEventListener('resize', reserve); });
   }
+  // كيبورد الموبايل: 100dvh مابيتغيّرش لما الكيبورد يفتح، فالكومبوزر كان بيقعد تحته.
+  // بنربط ارتفاع الشاشة الفعلي (visualViewport) بمتغير CSS، وبننزّل الشات لآخر رسالة
+  // أول ما الكيبورد يفتح عشان مكان الكتابة وآخر رسالة يبقوا ظاهرين مع بعض.
+  const vv = window.visualViewport;
+  if (vv) {
+    const applyVvh = function () {
+      const h = Math.round(vv.height);
+      document.documentElement.style.setProperty('--vvh', h + 'px');
+      const kb = h < window.innerHeight - 120;
+      document.body.classList.toggle('kb', kb);
+      if (kb) {
+        const box = document.getElementById('chat-box');
+        if (box) box.scrollTop = box.scrollHeight;
+      }
+    };
+    vv.addEventListener('resize', applyVvh);
+    vv.addEventListener('scroll', applyVvh);
+    applyVvh();
+    ctx.onLeave(function () {
+      vv.removeEventListener('resize', applyVvh);
+      vv.removeEventListener('scroll', applyVvh);
+      document.documentElement.style.removeProperty('--vvh');
+      document.body.classList.remove('kb');
+    });
+  }
   // الغرفة لايف: ستارت من صاحب الجلسة، طلب انضمام جديد، عضو اتقبل، أو الجلسة اتقفلت
   const soft = softPatch(root, ctx, sessionId, closed, member);
   // أول ما الروم يفتح: الأعضاء والطلبات من الداتابيز فورًا (مش مستنيين أي حدث)
