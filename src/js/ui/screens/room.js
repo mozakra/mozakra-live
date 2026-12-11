@@ -686,10 +686,20 @@ function mount(root, ctx, sessionId, member, closed) {
     let acc = 0;        // الحركة التراكمية في الاتجاه الحالي
     let dir = 0;        // 1 نازل، -1 طالع
     let raf = 0;
+    let lockUntil = 0;  // بعد أي طي/فرد بنتجاهل السكرول لحظة (منع الرعشة)
     // الطي/الفرد = تبديل كلاس واحد على <body>. مفيش أي إعادة رسم للقايمة.
+    // مهم: تغيير ارتفاع الهيدر بيغيّر ارتفاع صندوق الشات، والـscrollTop بيتقص
+    // لما يقرب من الآخر → حدث سكرول تاني باتجاه معاكس → طي/فرد تاني… رعشة.
+    // الحل: نحفظ المكان (أو نفضل في الآخر لو كنا في الآخر) ونقفل التحليل 400ms.
     const setMin = function (on) {
       if (on === document.body.classList.contains('hdr-min')) return;
+      const before = chatBox.scrollTop;
+      const wasBottom = (chatBox.scrollHeight - before - chatBox.clientHeight) < 24;
       document.body.classList.toggle('hdr-min', on);
+      chatBox.scrollTop = wasBottom ? chatBox.scrollHeight : before;
+      lastTop = chatBox.scrollTop;
+      acc = 0;
+      lockUntil = Date.now() + 400;
     };
     ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
       chatBox.addEventListener(ev, function () { userAt = Date.now(); }, { passive: true });
@@ -702,6 +712,8 @@ function mount(root, ctx, sessionId, member, closed) {
         const top = chatBox.scrollTop;
         const dy = top - lastTop;
         lastTop = top;
+        // قافلين لحظة بعد طي/فرد: أي حركة هنا نتيجة تغيّر الارتفاع مش سحب المستخدم
+        if (Date.now() < lockUntil) { acc = 0; return; }
         // مش سكرول مستخدم (رسالة جديدة / re-render / زرار): مفيش تغيير خالص
         if (Date.now() - userAt > 700) { acc = 0; return; }
         // أول الشات: مفرد دايمًا
