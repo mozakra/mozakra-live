@@ -103,9 +103,12 @@ async function submit(mode, root) {
     }
   }
   busy(btn, true);
-  // مهلة: لو الشبكة علّقت من غير ما ترفض، الزرار ميفضلش "..." للأبد
+  // مهلة: لو الشبكة علّقت من غير ما ترفض، الزرار ميفضلش "..." للأبد.
+  // تسجيل الحساب أبطأ من الدخول (بينشئ الحساب وبيبعت إيميل)، فمهلته أطول:
+  // 12 ثانية كانت بتخلي الشاشة تقول «الاتصال بطيء» والحساب اتعمل فعلًا،
+  // فالطالب يعيد المحاولة ويلاقي «مستخدم بالفعل» وهو مش فاهم.
   const slow = new Promise(function (_, rej) {
-    setTimeout(function () { rej(new Error(t('auth.slowNet'))); }, 12000);
+    setTimeout(function () { rej(new Error(t('auth.slowNet'))); }, mode === 'signup' ? 30000 : 12000);
   });
   try {
     if (mode === 'signup') {
@@ -133,6 +136,14 @@ async function submit(mode, root) {
       return;
     }
   } catch (err) {
+    // مهلة تسجيل الحساب: الحساب ممكن يكون اتعمل فعلًا والإيميل بس اللي اتأخر.
+    // بنجرب ندخل بنفس البيانات قبل ما نقول للطالب إن فيه مشكلة.
+    if (mode === 'signup' && String((err && err.message) || '') === t('auth.slowNet')) {
+      try {
+        const res = await signIn(val('email'), val('password'));
+        if (res && res.session) { goAfterAuth(); return; }
+      } catch (e2) { /* الدخول فشل كمان: بنقول للطالب يحاول تاني */ }
+    }
     msg.innerHTML = '<div class="form-err">' + esc(err.message) + '</div>';
     busy(btn, false);
     return;
