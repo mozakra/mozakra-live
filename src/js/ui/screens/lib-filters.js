@@ -16,11 +16,18 @@ export function optionsFor(ctx, state) {
   const years = [];
   const terms = [];
   const subs = [];
+  // الداتابيز فيها صفوف سنة مكررة (نفس الاسم بـid مختلف)، فبنجمّع بالاسم:
+  // قيمة الفلتر بقت اسم السنة، والتصفية بتقارن بالاسم عشان مواد الصفوف المكررة تظهر كلها
+  const seenYear = {};
   tree.forEach(function (y, yi) {
     if (state.dept && y.department_id !== state.dept) return;
-    years.push({ id: y.id, label: String(years.length + 1), sub: y.name });
+    const yName = String(y.name || '').trim();
+    if (yName && !seenYear[yName]) {
+      seenYear[yName] = true;
+      years.push({ id: yName, label: String(years.length + 1), sub: yName });
+    }
     (y.terms || []).forEach(function (tm) {
-      const inYear = !state.year || tm.year_id === state.year || y.id === state.year;
+      const inYear = !state.year || yName === state.year;
       // الترم بيتعرض بموضعه (الأول/التاني) مرة واحدة بس، مش صف لكل سنة
       const pos = String(tm.position || 1);
       if (inYear && !terms.some(function (x) { return x.id === pos; })) {
@@ -28,7 +35,7 @@ export function optionsFor(ctx, state) {
       }
       (tm.subjects || []).forEach(function (s) {
         if (state.term && String(tm.position || 1) !== state.term) return;
-        if (state.year && y.id !== state.year) return;
+        if (state.year && yName !== state.year) return;
         subs.push({ id: s.id, label: s.name });
       });
     });
