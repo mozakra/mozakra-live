@@ -10,6 +10,30 @@
       try { window.top.location = window.self.location.href; } catch (e) {}
     }
   </script>
+  <!-- السيرفر اللي كل الطلبات بتروحله: نفتح الاتصال بدري بدل ما نستنى الـJS -->
+  <link rel="preconnect" href="https://ogiwkiwrjbdmqmgqfyea.supabase.co" crossorigin>
+  <link rel="dns-prefetch" href="https://ogiwkiwrjbdmqmgqfyea.supabase.co">
+  <script>
+    /* سؤال «مين المستخدم» بيبدأ من هنا، من الـHTML نفسه، قبل ما حزمة الـJS تحمّل.
+       قبل كده الطلب كان بيبدأ عند 1.8 ثانية (بعد الرسم) وكان واقف في آخر الطابور.
+       التوكن محفوظ في localStorage، فبنبعته على طول ونسيب الـpromise جاهز للـJS.
+       لو مفيش توكن محفوظ: مفيش أي نداء (الزائر مش مسجل، مفيش حاجة نسأل عنها). */
+    (function () {
+      var BASE = 'https://ogiwkiwrjbdmqmgqfyea.supabase.co';
+      var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9naXdraXdyamJkbXFtZ3FmeWVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTk2NzcsImV4cCI6MjExMjQ5NTY3N30.BZadZWP2Ot3Th3cBJ2bRWfMD9YUKge06eEuSER2EA6s';
+      try {
+        var ref = BASE.split('//')[1].split('.')[0];
+        var raw = window.localStorage.getItem('sb-' + ref + '-auth-token');
+        if (!raw) return;
+        var t = JSON.parse(raw);
+        var tok = t && (t.access_token || (t.currentSession && t.currentSession.access_token));
+        if (!tok) return;
+        window.__seshEarlyUser = fetch(BASE + '/auth/v1/user', {
+          headers: { apikey: ANON, Authorization: 'Bearer ' + tok }
+        }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      } catch (e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <script>
     /* أول سطر بيشتغل في الصفحة: شبكة أمان للأخطاء.
@@ -85,8 +109,8 @@
     .boot-btn { background: #C8FF00; color: #0A0A0A; border: 0; padding: 10px 18px;
       border-radius: 10px; font-size: 15px; margin-top: 14px; }
   </style>
-  <link rel="preload" as="style" href="v-64282617/css/app.css" onload="this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="v-64282617/css/app.css"></noscript>
+  <link rel="preload" as="style" href="v-053a95b5/css/app.css" onload="this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="v-053a95b5/css/app.css"></noscript>
 </head>
 <body>
   <!-- الشل الأولي: جزء من الـHTML نفسه، مش متولد من JS — بيظهر من أول لحظة -->
@@ -133,8 +157,8 @@
   </noscript>
   <aside class="rail" id="rail" aria-hidden="true"></aside>
   <div id="toast" class="toast" hidden></div>
-  <script defer src="v-64282617/js/vendor/supabase.js"></script>
-  <script defer src="v-64282617/js/app.js"></script>
+  <script defer src="v-053a95b5/js/vendor/supabase.js"></script>
+  <script defer src="v-053a95b5/js/app.js"></script>
   <script>
     // لو التطبيق ما اشتغلش لأي سبب (سكربت وقع أو الملف ما وصلش) الشل بيفضل ظاهر،
     // فبعد 8 ثواني بنحوّله لرسالة عربية وزرار «جرب تاني» بدل ما يفضل يدور للأبد.
