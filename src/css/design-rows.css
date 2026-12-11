@@ -61,7 +61,36 @@ a.drow, a.drow:hover { color: inherit; }
 .line-card .ln-t.ln-q { font-family: 'Noto Naskh Arabic', var(--font); font-weight: 400; }
 /* سطر إنجليزي (مقولات إنجليزية): LTR ومتوسّط بخط لاتيني مقروء، مش خط عربي */
 .line-card .ln-t.ln-en { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  direction: ltr; text-align: center; font-weight: 600; line-height: 1.6; }
+  direction: ltr; text-align: center; font-weight: 600; line-height: 1.6; font-size: 12px; }
+
+/* ===== التحكم في الجلسة من جوه الروم ===== */
+.room-ctl { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.ctl-btn { font-family: inherit; font-size: 13px; font-weight: 800; padding: 8px 14px;
+  border-radius: var(--r2); border: 1px solid var(--line-strong); background: transparent;
+  color: var(--text); cursor: pointer; }
+.ctl-btn.ctl-go { border-color: var(--lemon); color: var(--lemon); }
+.ctl-menu { position: relative; margin-inline-start: auto; }
+.ctl-menu > summary { list-style: none; width: 36px; height: 36px; display: inline-flex;
+  align-items: center; justify-content: center; border: 1px solid var(--line-strong);
+  border-radius: 10px; cursor: pointer; color: var(--text); font-size: 18px; line-height: 1; }
+.ctl-menu > summary::-webkit-details-marker { display: none; }
+.ctl-menu[open] > summary { border-color: var(--lemon); color: var(--lemon); }
+.ctl-list { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 40;
+  min-width: 168px; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+.ctl-list button { font-family: inherit; font-size: 13px; font-weight: 700; text-align: start;
+  padding: 10px 12px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--text); cursor: pointer; }
+.ctl-list button:disabled { opacity: .45; cursor: default; }
+.rp-long { display: none; }
+@media (min-width: 480px) { .rp-short { display: none; } .rp-long { display: inline; } }
+
+/* الجلسة متوقفة: سطر واضح لكل اللي في الروم، وتنبيه بعد 30 دقيقة */
+.paused-note { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  justify-content: center; margin-top: 8px; font-size: 13px; color: var(--violet); }
+.paused-warn { font-size: 12px; color: var(--muted2); }
+.paused-warn[hidden] { display: none; }
 
 /* شاشة الاحتفال بعد نهاية الفترة */
 .cele-card { text-align: center; }

@@ -12,7 +12,7 @@ import { lineHtml, lineById } from '../../lib/lines.js';
 import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
-  listMembers, listRequests } from '../../data/sessions.js';
+  listMembers, listRequests, pauseSession, resumeSession, addPeriod, skipPeriod, restartPeriod } from '../../data/sessions.js';
 import { isLive, endsAt } from './home.js';
 import { chatBlock, mountChat } from './chat.js';
 import { mountShare, shareIcon } from '../share.js';
@@ -28,7 +28,10 @@ function periodState(s) {
   const bLen = (s.break_minutes || 0) * 60000;
   const total = s.periods || 1;
   const cycle = pLen + bLen;
-  const elapsed = Math.max(0, serverNow() - new Date(s.starts_at).getTime());
+  // الجلسة موقوفة؟ العدّاد بيتجمّد عند لحظة الإيقاف (paused_at)، مش عند دلوقتي.
+  // starts_at بيتحرك في الداتابيز لما نكمّل، فمفيش أي حساب زيادة هنا.
+  const nowMs = s.paused_at ? new Date(s.paused_at).getTime() : serverNow();
+  const elapsed = Math.max(0, nowMs - new Date(s.starts_at).getTime());
   const index = Math.min(total, Math.floor(elapsed / cycle) + 1);
   const within = elapsed - (index - 1) * cycle;
   const inBreak = within > pLen;
@@ -176,6 +179,50 @@ function isMember(ctx) {
   return (ctx.members || []).some(function (m) { return m.user_id === ctx.me.id; });
 }
 
+/**
+ * ملاحظة الإيقاف: بيشوفها كل اللي في الروم (مش المالك بس).
+ * العدد بيتحدّث كل ثانية من التيك، وسقف الإيقاف 30 دقيقة بعدها الوقت بيتحسب عادي.
+ */
+function pausedNote(ctx) {
+  const p = ctx.session && ctx.session.paused_at;
+  if (!p) return '';
+  const mins = pausedMins(p);
+  return '<div class="paused-note"><b data-paused-since>' + esc(t('d.pausedSince', { n: num(mins) })) + '</b>' +
+    '<span class="paused-warn"' + (mins >= 30 ? '' : ' hidden') + ' data-paused-warn>' +
+    esc(t('d.pausedTooLong')) + '</span></div>';
+}
+
+/** دقايق الإيقاف من لحظة paused_at */
+function pausedMins(iso) {
+  return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+}
+
+/**
+ * أزرار التحكم: للمالك والأدمن بس.
+ * لو العمود paused_at مش موجود في صف الجلسة (المايجريشن لسه ماوصلتش) مفيش أزرار خالص.
+ * على 326 الأوامر التلاتة التانية بتستخبى في قائمة ⋮ عشان مايزحموش الشاشة.
+ */
+function ctlBlock(ctx, st) {
+  const s = ctx.session;
+  if (!s || !('paused_at' in s)) return '';
+  const boss = ctx.me && (s.owner_id === ctx.me.id || ctx.me.role === 'admin');
+  if (!boss) return '';
+  const paused = !!s.paused_at;
+  return '<div class="room-ctl" id="room-ctl">' +
+    (paused
+      ? '<button type="button" class="ctl-btn ctl-go" data-resume>' + esc(t('d.resume')) + '</button>'
+      : '<button type="button" class="ctl-btn" data-pause>' + esc(t('d.pause')) + '</button>') +
+    '<details class="ctl-menu"><summary aria-label="&#8942;">&#8942;</summary>' +
+      '<div class="ctl-list">' +
+        '<button type="button" data-add>' + esc(t('d.addPeriod')) + '</button>' +
+        '<button type="button" data-skip' + (paused ? ' disabled' : '') + '>' +
+          esc(t('d.skipPeriod')) + '</button>' +
+        '<button type="button" data-restart' + (st.inBreak ? ' disabled' : '') + '>' +
+          '<span class="rp-short">' + esc(t('d.restartPeriod')) + '</span>' +
+          '<span class="rp-long">' + esc(t('d.restartPeriodLong')) + '</span></button>' +
+      '</div></details></div>';
+}
+
 /** بلوك الجلسة الشغالة */
 function liveBody(ctx, sessionId) {
   const st = periodState(ctx.session);
@@ -187,6 +234,7 @@ function liveBody(ctx, sessionId) {
     '<div class="timer' + (st.inBreak ? ' is-break' : '') + '" data-timer>' +
       esc(timerText(st.remain)) + '</div>' +
     '<div class="tbar" aria-hidden="true"><i style="width:' + progressPct(ctx.session, st) + '%"></i></div>' +
+    pausedNote(ctx) + ctlBlock(ctx, st) +
     // نهاية الفترة سطر صغير تحت العدّاد، مش مودال: المودال الكبير لآخر الجلسة بس
     (st.inBreak ? '<div class="period-note">' +
       lineById('celebration_2', ctx.me && ctx.me.full_name) + '</div>' : '') +
@@ -438,6 +486,28 @@ function mount(root, ctx, sessionId, member, closed) {
     } catch (e) { toast(safeMsg(e)); busy(skipBtn, false); }
   });
 
+  // أوامر الجلسة (وقف/كمّل/فترة كمان/عدّي/من الأول): مستمع واحد على الحاوية
+  const ctl = qs('#room-ctl', root);
+  if (ctl) ctl.addEventListener('click', async function (ev) {
+    const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || b.disabled) return;
+    const act = b.hasAttribute('data-pause') ? 'pause'
+      : b.hasAttribute('data-resume') ? 'resume'
+      : b.hasAttribute('data-add') ? 'add'
+      : b.hasAttribute('data-skip') ? 'skip'
+      : b.hasAttribute('data-restart') ? 'restart' : '';
+    if (!act) return;
+    busy(b, true);
+    try {
+      if (act === 'pause') await pauseSession(sessionId);
+      else if (act === 'resume') await resumeSession(sessionId);
+      else if (act === 'add') await addPeriod(sessionId);
+      else if (act === 'skip') await skipPeriod(sessionId);
+      else await restartPeriod(sessionId);
+      ctx.reload();
+    } catch (e) { toast(safeMsg(e)); busy(b, false); }
+  });
+
   const joinBar = qs('[data-joinbar]', root);
   if (joinBar) joinBar.addEventListener('click', function () {
     const form = qs('#join-form', root);
@@ -467,6 +537,14 @@ function mount(root, ctx, sessionId, member, closed) {
     const id = setInterval(function () {
       const st = periodState(ctx.session);
       timer.textContent = timerText(st.remain);
+      // عدّاد «موقوف من X دقيقة» بيتحرك مع التيك، والتنبيه بيظهر بعد 30 دقيقة
+      const since = qs('[data-paused-since]', root);
+      if (since && ctx.session.paused_at) {
+        const m = pausedMins(ctx.session.paused_at);
+        since.textContent = t('d.pausedSince', { n: num(m) });
+        const warn = qs('[data-paused-warn]', root);
+        if (warn) warn.hidden = m < 30;
+      }
       const bar = qs('.tbar i', root);
       if (bar) bar.style.width = progressPct(ctx.session, st) + '%';
       // الدخول والخروج من الراحة بيغيّر الشاشة كلها: من غير كده العدّاد بيفضل

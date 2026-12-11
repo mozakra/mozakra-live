@@ -221,3 +221,46 @@ export function cachedRoom(id) {
 export function saveRoom(id, box) {
   try { localStorage.setItem('sesh:room:' + id, JSON.stringify(box)); } catch (e) { /* مساحة ممتلئة */ }
 }
+
+/**
+ * التحكم في الجلسة من جوه الروم. الدوال دي في الداتابيز وبتتحقق من الصلاحية بنفسها،
+ * وأي رسالة عربي بترجع منها بتوصل للواجهة زي ما هي.
+ * pause_session سقفه 30 دقيقة: بعد كده الوقت الزيادة بيتحسب مذاكرة.
+ */
+export async function pauseSession(id) {
+  const { error } = await requireDb().rpc('pause_session', { sid: id });
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+}
+
+/** كمّل: بترجع ثواني رجعت للعدّاد */
+export async function resumeSession(id) {
+  const { data, error } = await requireDb().rpc('resume_session', { sid: id });
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+  return Number(data) || 0;
+}
+
+/** زوّد فترة: بترجع عدد الفترات بعد الزيادة */
+export async function addPeriod(id) {
+  const { data, error } = await requireDb().rpc('add_period', { sid: id });
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+  return Number(data) || 0;
+}
+
+/** عدّي الفترة الحالية: بترجع الثواني اللي اتخطّت (بترفض لو الجلسة موقوفة) */
+export async function skipPeriod(id) {
+  const { data, error } = await requireDb().rpc('skip_period', { sid: id });
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+  return Number(data) || 0;
+}
+
+/** الفترة من الأول: بترجع الثواني اللي اتحركت (بترفض في وقت الراحة) */
+export async function restartPeriod(id) {
+  const { data, error } = await requireDb().rpc('restart_period', { sid: id });
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+  return Number(data) || 0;
+}
