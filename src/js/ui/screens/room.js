@@ -423,7 +423,7 @@ function bindRequests(root, ctx, sessionId, closed) {
           await acceptRequest(r.id);
           patchRequests(root, ctx, sessionId, (ctx.requests || []).filter(function (x) {
             return x.id !== r.id;
-          }), closed);
+          }), closed, true);
           const members = await listMembers(sessionId);
           ctx.members = members || [];
           const box = qs('[data-members]', root);
@@ -440,20 +440,32 @@ function bindRequests(root, ctx, sessionId, closed) {
           await rejectRequest({ id: r.id });
           patchRequests(root, ctx, sessionId, (ctx.requests || []).filter(function (x) {
             return x.id !== r.id;
-          }), closed);
+          }), closed, true);
         } catch (e) { toast(safeMsg(e)); busy(b, false); }
       });
     }
   });
 }
 
-/** تحديث شريط الطلبات لوحده من غير لمس باقي الشاشة */
-function patchRequests(root, ctx, sessionId, reqs, closed) {
-  ctx.requests = reqs;
+/**
+ * تحديث شريط الطلبات لوحده من غير لمس باقي الشاشة.
+ * مهم: لو نفس الطلبات زي ما هي، الشريط مايتبنيش تاني — إعادة البناء كانت بتشيل
+ * زرار «اقبل» من تحت إصبع صاحب الجلسة مع أي حدث في الغرفة (رسالة شات كفاية).
+ * force=true للحالة اللي بنغيّر فيها الليستة من إيدينا بعد قبول/رفض.
+ */
+function patchRequests(root, ctx, sessionId, reqs, closed, force) {
+  const next = reqs || [];
+  const ids = function (a) { return (a || []).map(function (r) { return r.id; }).join(','); };
+  const same = ids(ctx.requests) === ids(next);
+  ctx.requests = next;
   // نفس شرط العرض: المالك أو الأدمن
   if (!(ctx.session.owner_id === ctx.me.id || ctx.me.role === 'admin')) return;
   const page = qs('.page', root);
   const old = qs('#sysbar', root);
+  // نفس الليستة: مفيش أي لمس للـDOM
+  if (same && old) return;
+  // في ضغطة شغالة على زرار جوه الشريط؟ نستنى بدل ما نمسحه من تحت الإصبع
+  if (!force && old && old.querySelector('[data-accept][disabled],[data-reject][disabled]')) return;
   if (old && old.parentNode) old.parentNode.removeChild(old);
   const html = requestsBlock(ctx);
   if (page && html) {
