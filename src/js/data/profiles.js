@@ -62,6 +62,17 @@ function mergePrivateRow(row, data) {
   return Object.assign({}, row, { whatsapp: data.whatsapp, gender: data.gender, show_on_board: data.show_on_board });
 }
 
+/**
+ * ضم صف profile_private اللي بيتقرأ من السيرفر (بعد الحفظ).
+ * الدالة دي كانت مطلوبة في مكانين ومش معرّفة خالص، فكان أي حفظ للملف
+ * بيرمي ReferenceError ويعرض «حصل خطأ غير متوقع» رغم إن الحفظ نفسه نجح.
+ */
+async function mergePrivate(sb, uid, row) {
+  if (!row) return row;
+  const { data } = await sb.from('profile_private').select(PRIVATE_COLS).eq('user_id', uid).maybeSingle();
+  return mergePrivateRow(row, data || null);
+}
+
 /** إضافة رابط الصورة العامة للصف */
 function withAvatarUrl(sb, row) {
   if (!row) return row;
