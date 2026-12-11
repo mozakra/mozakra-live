@@ -152,7 +152,12 @@ async function getTree() {
     const raw = sessionStorage.getItem('sesh:tree');
     if (raw) {
       const o = JSON.parse(raw);
-      if (o && o.t && Date.now() - o.t < 600000 && o.v) { treeCache = o.v; return treeCache; }
+      // الكاش القديم كان بيتخزن من غير department_id، فدروب السنة كان بيعرض سنين كل الأقسام.
+      // أي كاش شكله ناقص بيتشال وبنقرا من السيرفر.
+      const okShape = o && Array.isArray(o.v) && o.v.length &&
+        o.v.every(function (y) { return Object.prototype.hasOwnProperty.call(y, 'department_id'); });
+      if (o && o.t && Date.now() - o.t < 600000 && okShape) { treeCache = o.v; return treeCache; }
+      try { sessionStorage.removeItem('sesh:tree'); } catch (e2) {}
     }
   } catch (e) {}
   treeCache = await listTree();
