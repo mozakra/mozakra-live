@@ -42,6 +42,25 @@ export function listUpcoming() {
   });
 }
 
+/**
+ * السجل: الجلسات اللي خلصت للطالب نفسه (session_closures).
+ * الصفوف دي بتتكتب مرة واحدة لما الجلسة تتقفل، والقراءة مسموحة لصاحبها بس.
+ */
+export function listClosures() {
+  return cache.once('sessions:closures', 20000, async function () {
+    const sb = requireDb();
+    const { data: auth } = await getAuthUser();
+    if (!auth || !auth.user) return [];
+    const { data, error } = await sb.from('session_closures')
+      .select('session_id, title, starts_at, closed_at, planned_minutes, credited_minutes')
+      .eq('owner_id', auth.user.id)
+      .order('closed_at', { ascending: false })
+      .limit(50);
+    if (error) throw new Error(humanError(error));
+    return data || [];
+  });
+}
+
 /** دخول الأدمن لجلسة: صامت (مش بيظهر في الأعضاء) أو عادي */
 export async function adminJoin(sessionId, silent) {
   const sb = requireDb();

@@ -2,7 +2,7 @@
  * تجهيز بيانات كل شاشة: بتحمّل اللي الشاشة محتاجاه من طبقة الداتا،
  * وبترجع سياق واحد { data + view + reload }.
  */
-import { listUpcoming, getSession, listMembers, listRequests, myRequest, cachedRoom, saveRoom } from '../data/sessions.js';
+import { listUpcoming, listClosures, getSession, listMembers, listRequests, myRequest, cachedRoom, saveRoom } from '../data/sessions.js';
 import { listFiles, getFile, ratingOf, listRecordings } from '../data/library.js';
 import { myStats } from '../data/stats.js';
 import * as home from './screens/home.js';
@@ -56,7 +56,11 @@ export function baseCtx(me, extra) {
 /** يبني سياق الشاشة المطلوبة حسب المسار */
 export async function buildCtx(r, me, tree) {
   if (r.name === 'sessions') {
-    const ctx = baseCtx(me, { sessions: await listUpcoming() });
+    // تابين جوه نفس الصفحة: «شغالة» (closed_at is null) و«خلصت» (من session_closures)
+    const done = r.query.get('tab') === 'done';
+    const ctx = done
+      ? baseCtx(me, { sessions: [], closures: await listClosures(), tab: 'done' })
+      : baseCtx(me, { sessions: await listUpcoming(), closures: [], tab: '' });
     ctx.view = sessions.listView(ctx);
     return ctx;
   }

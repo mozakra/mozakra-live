@@ -57,16 +57,47 @@ function dateKicker() {
   return day + ' ' + d.getDate() + ' ' + mon + ' · ' + t12(d);
 }
 
-/** الجزء العلوي: الشريط + الرقم + العنوان + البحث + الشيبس */
-function topHtml(rows) {
+/** سيجمنت «شغالة / خلصت» — التبديل بلينك عشان التاب يتحفظ في العنوان */
+function seg(done) {
+  return '<div class="seg" role="tablist">' +
+    '<a class="seg-b' + (done ? '' : ' on') + '" role="tab" href="#/sessions">' + esc(t('d.tabLive')) + '</a>' +
+    '<a class="seg-b' + (done ? ' on' : '') + '" role="tab" href="#/sessions?tab=done">' + esc(t('d.tabDone')) + '</a>' +
+    '</div>';
+}
+
+/** الجزء العلوي: «شغالة» = الشريط + الرقم + العنوان + البحث + الشيبس، «خلصت» = السيجمنت + العنوان */
+function topHtml(rows, done) {
+  if (done) {
+    return seg(true) + '<div class="headrow">' + head(dateKicker(), t('history.title')) + '</div>';
+  }
   const live = rows.filter(isLive).length;
   return band([live ? t('d.liveCount', { n: live }) : t('home.bandNone'),
       t('d.totalCount', { n: rows.length })]) +
     '<div class="headrow">' +
       bigNum(String(live), t('d.liveAdj')) +
       head(dateKicker(), t('nav.sessions')) +
-    '</div>' +
-    searchBar() + quickChips();
+    '</div>' + seg(false) + searchBar() + quickChips();
+}
+
+/** كيكر وقت الإغلاق: الجمعة 11 ديسمبر · 02:07 */
+function stampOf(v) {
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('ar-EG', { weekday: 'long' }) + ' ' + d.getDate() + ' ' +
+    d.toLocaleDateString('ar-EG', { month: 'long' }) + ' · ' + t12(d);
+}
+
+/** صفوف السجل: عنوان الجلسة + وقت الإغلاق + الدقايق المحسوبة */
+function doneRowsHtml(rows) {
+  if (!rows.length) return '<div class="state-b">' + esc(t('history.empty')) + '</div>';
+  return rows.map(function (c) {
+    const mins = Number(c.credited_minutes || 0);
+    return '<div class="hrow">' +
+      '<div class="hrow-t">' + esc(c.title || '') + '</div>' +
+      '<div class="hrow-m">' + esc(stampOf(c.closed_at)) +
+        (mins ? ' · ' + esc(t('d.minutesShort', { n: mins })) : '') + '</div>' +
+      '</div>';
+  }).join('');
 }
 
 /** صفوف القايمة */
@@ -87,14 +118,15 @@ function rowsHtml(ctx, rows) {
   }).join('');
 }
 
-/** شاشة كل الجلسات */
+/** شاشة كل الجلسات — تابين: شغالة / خلصت */
 export function listView(ctx) {
+  const done = ctx.tab === 'done';
   const all = ctx.sessions || [];
-  const rows = pick(all);
+  const rows = done ? (ctx.closures || []) : pick(all);
   const html = '<div class="page">' +
-    '<div data-sess-top>' + topHtml(rows) + '</div>' +
-    '<div data-sess-list>' + rowsHtml(ctx, rows) + '</div>' +
-    fab('#/new') +
+    '<div data-sess-top>' + topHtml(rows, done) + '</div>' +
+    '<div data-sess-list>' + (done ? doneRowsHtml(rows) : rowsHtml(ctx, rows)) + '</div>' +
+    (done ? '' : fab('#/new')) +
     '</div>';
 
   return {
@@ -140,7 +172,8 @@ export function listView(ctx) {
       }
 
       mountShare(root);
-      bind();
+      // تاب «خلصت»: مفيش بحث ولا شيبس، التحديث اللايف بيعيد تحميل الشاشة زي ما هي
+      if (!done) bind();
       return function () { clearTimeout(timer); };
     }
   };

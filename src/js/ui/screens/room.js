@@ -142,7 +142,8 @@ function lockedBody(ctx) {
     '<div class="state-meta">' + esc(t('d.lockedMeta', { time: clockOf(st.remain), n: countOf(st.total, 'period') })) + '</div>' +
     lineHtml('session_end', ctx.me && ctx.me.full_name, ctx.session.id + ':end') +
     membersBlock(ctx, true) +
-    '<div class="state-note">' + esc(t('d.lockedNote')) + '</div>';
+    '<div class="state-note">' + esc(t('d.lockedNote')) + '</div>' +
+    '<div class="state-note">' + esc(t('d.savedInHistory')) + '</div>';
 }
 
 /** كارت هدف الجلسة — مبيظهرش لو نفس عنوان الجلسة (كان بيتكرر مرتين) */
