@@ -306,3 +306,8 @@ html[data-skin="dark"] .btn-line {
 /* عناصر البانر ما تتقسمش في نص العبارة، والفاصلة ملزوقة في العنوان */
 .topband span { white-space: nowrap; }
 #ns-tot, #ns-end { white-space: nowrap; }
+/* الملخص على الموبايل: تلات سطور تحت بعض بدل ما يتزنقوا في صف واحد */
+@media (max-width: 520px) {
+  .summary { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .summary > * { text-align: right; }
+}
