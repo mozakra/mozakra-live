@@ -357,10 +357,12 @@ function roomPanel(ctx, st, f) {
         '<div class="oc-m">' + esc(t('d.open')) + '</div></div>' +
         '<a class="link-v" href="#/file/' + esc(ctx.session.file_id) + '">' + esc(t('d.open')) + '</a></div>' : '') +
     '</div>';
-  return '<details class="room-panel">' +
-    '<summary class="room-panel-btn' + (paused ? ' is-paused' : '') + '">' + esc(label) + '</summary>' +
-    '<div class="room-panel-body">' + body + '</div>' +
-    '</details>';
+  return '<div class="room-panel-row">' +
+    '<details class="room-panel">' +
+      '<summary class="room-panel-btn' + (paused ? ' is-paused' : '') + '">' + esc(label) + '</summary>' +
+      '<div class="room-panel-body">' + body + '</div>' +
+    '</details>' +
+    '</div>';
 }
 
 /** بلوك الجلسة الشغالة */

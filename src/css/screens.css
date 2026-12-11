@@ -357,10 +357,17 @@ body.in-room #chat-box.chat-list { flex: 1 1 auto; min-height: 0; max-height: no
 
 /* ===== بلوك التحكم المطوي في الروم =====
    زرار صغير بدل صف طويل في نص الشاشة؛ والتفاصيل كلها جواه. */
-body.in-room .room-panel { flex: 0 0 auto; margin: 8px 0 0; }
+/* الزرار في سطر لوحده في الـflow: صف كامل العرض جوه الصفحة، والزرار جواه على اليمين.
+   مش absolute ومش فوق الشات — الشات بيبدأ بعده وبس، ومفيش رسالة بتعدي تحته. */
+body.in-room .room-panel-row { flex: 0 0 auto; display: flex; align-items: center;
+  justify-content: flex-start; width: 100%; max-width: 100%; box-sizing: border-box;
+  margin: 8px 0 0; padding: 0; position: relative; z-index: 1; }
+body.in-room .room-panel { flex: 0 0 auto; margin: 0; padding: 0; max-width: 100%; box-sizing: border-box; }
 body.in-room .room-panel-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
   list-style: none; font-size: 13px; font-weight: 700; color: var(--muted2);
+  box-sizing: border-box; max-width: 100%; white-space: nowrap;
   background: var(--surface-2); border: 1px solid var(--hair); border-radius: 999px; padding: 6px 14px; }
+body.in-room .room-panel[open] { flex: 1 1 auto; }
 body.in-room .room-panel-btn::-webkit-details-marker { display: none; }
 body.in-room .room-panel-btn::after { content: '⌄'; font-size: 12px; line-height: 1; }
 body.in-room .room-panel[open] .room-panel-btn::after { content: '⌃'; }
@@ -371,6 +378,8 @@ body.in-room .room-panel-body { display: flex; flex-direction: column; gap: 8px;
 /* شاشة قصيرة (كيبورد أو موبايل صغير): الشات ياخد المساحة والباقي يتقلّص.
    ده CSS بحت — مفيش كلاس من الـJS، فبيشتغل حتى لو visualViewport ماقاسش الكيبورد. */
 @media (max-height: 640px) {
+  /* الشات بيبدأ تحت سطر الزرار بمسافة صغيرة، فالرسالة اللي فوق ما بتلزقش في حده */
+  body.in-room .room-panel-row { margin-bottom: 4px; }
   .page .room-quote, .page .room-more, .page .btn-line { display: none; }
   .page .timer { font-size: 34px; }
   .page .tbar, .page .room-lines, .page .paused-note { display: none; }
