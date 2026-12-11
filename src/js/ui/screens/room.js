@@ -13,7 +13,7 @@ import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
   listMembers, listRequests, pauseSession, resumeSession, addPeriod, skipPeriod, restartPeriod,
-  memberCount, leaveSession, myRequest } from '../../data/sessions.js';
+  memberCount, leaveSession, myRequest, myMembership } from '../../data/sessions.js';
 import { isLive, endsAt } from './home.js';
 import { chatBlock, mountChat } from './chat.js';
 import { mountShare, shareIcon } from '../share.js';
@@ -958,7 +958,12 @@ function watchMyRequest(root, ctx, sessionId) {
     const st = await myRequest(sessionId).catch(function () { return null; });
     if (stopped) return;
     if (st === 'accepted') { stop(); ctx.reload(); return; }   // بقى عضو: الغرفة بالشات
-    if (st === 'rejected') {
+    if (st === 'rejected' || st === 'none') {
+      // الصاحب لما بيرفض، صف الطلب بيتشال خالص فالقراءة بترجع none —
+      // لازم نتأكد الأول إننا مش بقينا أعضاء (يعني اتقبل في نفس اللحظة) قبل ما نقول اترفض.
+      const own = await myMembership(sessionId).catch(function () { return null; });
+      if (stopped) return;
+      if (own) { stop(); ctx.reload(); return; }
       stop();
       const note = qs('[data-join-pending]', root);
       if (note) { note.textContent = t('session.rejected'); note.removeAttribute('data-join-pending'); }
