@@ -162,7 +162,9 @@ export async function joinByLink(id) {
 export async function listMembers(sessionId) {
   const sb = requireDb();
   const { data, error } = await sb.from('session_members')
-    .select('user_id, joined_at, silent, profiles!session_members_user_id_fkey(full_name, avatar_path)').eq('session_id', sessionId);
+    // اللي خرج (left_at) مش عضو تاني: مش بيظهر في القايمة ومش بياخد شات ولا زرار خروج
+    .select('user_id, joined_at, silent, left_at, profiles!session_members_user_id_fkey(full_name, avatar_path)')
+    .eq('session_id', sessionId).is('left_at', null);
   if (error) throw new Error(humanError(error));
   return data || [];
 }

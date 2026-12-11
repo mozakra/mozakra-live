@@ -589,6 +589,10 @@ function mount(root, ctx, sessionId, member, closed) {
   const soft = softPatch(root, ctx, sessionId, closed, member);
   // أول ما الروم يفتح: الأعضاء والطلبات من الداتابيز فورًا (مش مستنيين أي حدث)
   soft();
+  // الاشتراك بياخد لحظة يتصل، وأي طلب بيوصل في النافذة دي كان بيضيع لحد ما الشاشة
+  // تتعملها reload. قراءة تانية بعد ثانية ونص بتغطي الفجوة (soft آمنة ومبتعملش رندر كامل).
+  const settle = setTimeout(function () { soft(); }, 1500);
+  ctx.onLeave(function () { clearTimeout(settle); });
   // الشات على نفس قناة الغرفة (قناة واحدة لكل غرفة بدل اتنين)
   let chatApi = null;
   ctx.onLeave(subscribeAll(function (info) {
