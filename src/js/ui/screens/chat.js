@@ -15,7 +15,8 @@ import { serverNow } from '../../lib/clock.js';
 let firstMount = true;
 
 /** بلوك الشات: الرسايل + مربع الكتابة الثابت تحت */
-export function chatBlock(ctx, sessionId) {
+export function chatBlock(ctx, sessionId, opts) {
+  const hideClosedNote = Boolean(opts && opts.hideClosedNote);
   // صاحب الجلسة مش في قايمة الأعضاء، فهو منضم بطبيعته
   const owner = Boolean(ctx.session && ctx.session.owner_id === ctx.me.id);
   const joined = owner || (ctx.members || []).some(function (m) { return m.user_id === ctx.me.id; });
@@ -23,7 +24,7 @@ export function chatBlock(ctx, sessionId) {
     '<button type="button" class="jump-latest" id="jump-latest" hidden>' +
       '<span>' + esc(t('d.jumpLatest')) + '</span><span class="jl-n" id="jl-n">0</span></button>' +
     (ctx.closed
-      ? '<div class="state-note">' + esc(t('chat.closed')) + '</div>'
+      ? (hideClosedNote ? '' : '<div class="state-note">' + esc(t('chat.closed')) + '</div>')
       : !joined
       ? '<div class="state-note">' + esc(t('chat.joinFirst')) + '</div>'
       : '<form class="composer" id="chat-form">' +

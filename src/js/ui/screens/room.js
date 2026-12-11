@@ -215,7 +215,8 @@ function lockedBody(ctx) {
     '<div class="state-meta">' + esc(meta) + '</div>' +
     (times ? '<div class="state-meta">' + esc(times) + '</div>' : '') +
     // صفحة القراءة بلوك معلومات بس: مفيش سطر دعاء وسط بيانات الجلسة
-    (ctx.readonly ? '' : lineHtml('session_end', ctx.me && ctx.me.full_name, ctx.session.id + ':end')) +
+    // صفحة الجلسة المقفولة بلوك بيانات بس: سطر التشجيع كان بياكل ~48 بكسل من مساحة الشات
+    // (نفس اللي اتعمل في صفحة القراءة).
     membersBlock(ctx, true) +
     '<div class="state-note">' + esc(t(ctx.readonly ? 'd.readOnlyNote' : 'd.lockedNote')) + '</div>' +
     (ctx.readonly ? '' : '<div class="state-note">' + esc(t('d.savedInHistory')) + '</div>') +
@@ -226,7 +227,7 @@ function lockedBody(ctx) {
           '<span class="frow-v">' + esc(ctx.session.files.title || '') +
           '<span class="chev">&#8250;</span></span></a>'
       : '') +
-    chatBlock(ctx, ctx.session.id);
+    chatBlock(ctx, ctx.session.id, { hideClosedNote: true });
 }
 
 /** كارت هدف الجلسة — مبيظهرش لو نفس عنوان الجلسة (كان بيتكرر مرتين) */
