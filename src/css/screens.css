@@ -229,7 +229,7 @@
 /* وقت الرسالة: سطر لوحده جوه الفقاعة، ومابيتقصش أبدًا */
 .msg-t { display: block; white-space: nowrap; font-size: 12px; line-height: 1; margin-top: 4px;
   text-align: end; opacity: .55; }
-.msg-b { overflow-wrap: anywhere; }
+.msg-b { overflow-wrap: anywhere; white-space: pre-wrap; }
 
 /* زرار "اقفل الجلسة": زرار واضح بعرض محتواه، آخر الشاشة على اليمين */
 .room-close { display: block; width: fit-content; margin-top: 24px; margin-inline-end: auto;
@@ -254,11 +254,18 @@
 /* ===== صندوق الرسالة: صندوق واحد والزرار جواه ===== */
 .composer { display: flex; align-items: center; gap: 4px; height: 48px; padding: 4px;
   background: var(--surface-2); border: 1px solid var(--hair); border-radius: 24px; inset-inline: 12px; }
+/* خانة الكتابة textarea: Enter بينزل سطر جديد، والارتفاع بيزيد لحد 3 سطور */
+.composer textarea { flex: 1; min-height: 40px; max-height: 96px; padding: 10px 12px; background: transparent;
+  border: 0; border-radius: 20px; color: var(--ink); font: inherit; line-height: 1.4; resize: none;
+  overflow-y: auto; }
+.composer textarea:focus { outline: none; }
 .composer input { flex: 1; height: 40px; padding: 0 12px; background: transparent; border: 0;
   border-radius: 20px; color: var(--ink); font: inherit; }
 .composer input:focus { outline: none; }
+/* زرار الإرسال: دايرة بالظبط 40×40 ومتمركزة رأسيًا */
 .composer .send { width: 40px; height: 40px; min-width: 40px; min-height: 40px; max-width: 40px;
-  padding: 0; border-radius: 50%; flex: 0 0 40px; align-self: center; }
+  max-height: 40px; box-sizing: border-box; padding: 0; border-radius: 50%; flex: 0 0 40px;
+  align-self: center; }
 @media (min-width: 768px) {
   .composer { max-width: 680px; margin-inline: auto; inset-inline: 0; }
 }

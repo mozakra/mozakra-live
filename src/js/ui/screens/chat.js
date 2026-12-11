@@ -27,8 +27,9 @@ export function chatBlock(ctx, sessionId) {
       : !joined
       ? '<div class="state-note">' + esc(t('chat.joinFirst')) + '</div>'
       : '<form class="composer" id="chat-form">' +
-          '<input id="chat-input" maxlength="' + CONFIG.CHAT_MAX_LEN + '" autocomplete="off" placeholder="' +
-            esc(t('chat.placeholder')) + '">' +
+          // textarea مش input: Enter بينزل سطر جديد ومش بيبعت (الإرسال بالزرار بس)
+          '<textarea id="chat-input" rows="1" maxlength="' + CONFIG.CHAT_MAX_LEN + '" autocomplete="off" placeholder="' +
+            esc(t('chat.placeholder')) + '"></textarea>' +
           '<button class="send" type="submit" aria-label="' + esc(t('chat.send')) + '">&#8593;</button>' +
         '</form>');
 }
@@ -39,6 +40,12 @@ export function mountChat(root, ctx, sessionId, opts) {
   if (!box) return;
   const form = qs('#chat-form', root);
   const input = qs('#chat-input', root);
+  /** ارتفاع الخانة بيتبع الأسطر (سطر واحد لحد 3 سطور) */
+  const fitInput = function () {
+    if (!input || input.tagName !== 'TEXTAREA') return;
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 96) + 'px';
+  };
   const myId = ctx.me.id;
   const jump = qs('#jump-latest', root);
   const jumpN = qs('#jl-n', root);
@@ -247,6 +254,7 @@ export function mountChat(root, ctx, sessionId, opts) {
     }
   }
 
+  if (input) { input.addEventListener('input', fitInput); fitInput(); }
   if (form && input) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -262,6 +270,7 @@ export function mountChat(root, ctx, sessionId, opts) {
       // رسالتي أنا: ننزل لآخر الشات مهما كان مكان السكرول
       toBottom();
       input.value = '';          // بتتفضى بعد ما الرسالة ظهرت
+      fitInput();
       input.focus();
       push(text, el);
     });
