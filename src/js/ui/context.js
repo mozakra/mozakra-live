@@ -102,34 +102,40 @@ export async function buildCtx(r, me, tree) {
     ctx.view = fileScreen.view(ctx, r.id);
     return ctx;
   }
+  // أحدث أعضاء/طلبات/طلبي من الداتابيز لكل جلسة — في الذاكرة بس (مش في الكاش)
+  const freshRoom = {};
+
   if (r.name === 'session') {
     // الغرفة بتفتح من آخر لقطة محفوظة فوراً، والتحديث بيحصل في الخلفية
     const snap = cachedRoom(r.id);
     if (snap) {
+      // أول رسم من اللقطة، وبعدين من آخر قراءة من الداتابيز لو موجودة في الذاكرة
+      const f = freshRoom[r.id] || { members: [], requests: [], myRequest: null };
       const c = baseCtx(me, {
-        // مفيش أعضاء ولا طلبات من اللقطة: بيتجابوا من الداتابيز في أول تحديث
-        session: snap.session, members: [], myRequest: null,
-        requests: [], closed: Boolean(snap.session.closed_at)
+        session: snap.session, members: f.members, requests: f.requests,
+        myRequest: f.myRequest, closed: Boolean(snap.session.closed_at)
       });
       c.view = room.view(c, r.id);
       c.refresh = function () {
-        // الطلبات والأعضاء بيتجابوا من الداتابيز كل مرة — مش من اللقطة.
+        // الأعضاء والطلبات وطلبي بيتجابوا من الداتابيز كل مرة — مش من اللقطة.
         // اللقطة كانت بتمنع نداء session_requests خالص، فالمالك مكانش بيشوف طلبات جديدة.
         return Promise.all([
           getSession(r.id).catch(function () { return null; }),
           listMembers(r.id).catch(function () { return []; }),
-          listRequests(r.id).catch(function () { return []; })
+          listRequests(r.id).catch(function () { return []; }),
+          myRequest(r.id).catch(function () { return null; })
         ]).then(function (res) {
           if (!res[0]) return 'gone';
-          // اللقطة بتخزن الجلسة بس
-          saveRoom(r.id, { session: res[0] });
-          const before = { m: c.members || [], r: c.requests || [] };
+          saveRoom(r.id, { session: res[0] });   // اللقطة: الجلسة بس
+          const before = { m: c.members || [], r: c.requests || [], q: c.myRequest || null };
           c.members = res[1] || [];
           c.requests = res[2] || [];
-          // اللقطة بتترسم من غير أعضاء ولا طلبات، فأي نتيجة من الداتابيز = إعادة رسم
+          c.myRequest = res[3] || null;
+          freshRoom[r.id] = { members: c.members, requests: c.requests, myRequest: c.myRequest };
           const changed = JSON.stringify(res[0]) !== JSON.stringify(snap.session) ||
             JSON.stringify(c.members) !== JSON.stringify(before.m) ||
-            JSON.stringify(c.requests) !== JSON.stringify(before.r);
+            JSON.stringify(c.requests) !== JSON.stringify(before.r) ||
+            JSON.stringify(c.myRequest) !== JSON.stringify(before.q);
           return changed ? 'changed' : 'same';
         });
       };
