@@ -122,6 +122,12 @@ function refreshCount(root, ctx, isMember, sid) {
   if (!qs('.rhead-m', root)) return;
   memberCount(sid).then(function (n) {
     if (n === null) return;
+    // «حاضر» = صاحب الجلسة + صفوف session_members.
+    // الدالة في الداتابيز بتعدّ الصفوف بس، والصاحب مش صف فيها — فبنزوّد 1،
+    // إلا لو الصاحب نفسه ظاهر كصف عضو (زي جلسة باللينك) عشان مايتعدش مرتين.
+    const ownerId = ctx && ctx.session ? ctx.session.owner_id : null;
+    const ownerIsRow = (ctx && ctx.members || []).some(function (m) { return m.user_id === ownerId; });
+    n = n + (ownerIsRow ? 0 : 1);
     const m = qs('.rhead-m', root);
     if (!m) return;
     const btn = m.querySelector('[data-members-open], .rhead-count');
