@@ -133,6 +133,17 @@ export function mountChat(root, ctx, sessionId, opts) {
     return div;
   }
 
+  /** آخر فقاعة في كل مجموعة هي اللي بتاخد الذيل، والباقي حواف موحّدة */
+  function markLast() {
+    const all = box.querySelectorAll('.msg');
+    for (let i = 0; i < all.length; i++) {
+      const el = all[i], next = all[i + 1];
+      const same = next && next.classList.contains('msg-cont') &&
+        next.classList.contains('msg-mine') === el.classList.contains('msg-mine');
+      el.classList.toggle('msg-last', !same);
+    }
+  }
+
   /** إضافة رسالة من غير أي مسح للي موجود */
   function append(m) {
     const atBottom = nearBottom();
@@ -141,6 +152,7 @@ export function mountChat(root, ctx, sessionId, opts) {
     const mine = m.user_id === myId;
     const el = msgEl(m, mine);
     box.appendChild(el);
+    markLast();
     afterAppend(atBottom);
     return el;
   }
@@ -162,6 +174,7 @@ export function mountChat(root, ctx, sessionId, opts) {
     const frag = document.createDocumentFragment();
     rows.forEach(function (m) { frag.appendChild(msgEl(m, m.user_id === myId)); });
     box.appendChild(frag);
+    markLast();
     // مرة واحدة عند التركيب: نرجّع مكان المستخدم لو كان فوق، وإلا ننزل لآخر الشات
     if (!restoreScroll()) toBottom();
   }).catch(function (e) { toast(safeMsg(e)); });

@@ -220,8 +220,9 @@
 .msg-mine .msg-h { color: rgba(10, 10, 11, .6); }
 .msg-b { border: 0; padding: 0; font-size: inherit; line-height: inherit; color: inherit; }
 .msg-t { display: inline-block; font-size: 12px; margin-inline-start: 8px; opacity: .55; }
-.msg-first:not(.msg-mine) { border-start-start-radius: 12px; }
-.msg-first.msg-mine { border-start-end-radius: 12px; }
+/* كل الفقاعات بنفس نصف القطر؛ الذيل لآخر فقاعة في المجموعة بس، في ناحية المرسل */
+.msg-last.msg-mine { border-end-end-radius: 5px; }
+.msg-last:not(.msg-mine) { border-end-start-radius: 5px; }
 @media (min-width: 768px) { .composer { max-width: 680px; } }
 
 /* وقت الرسالة: سطر لوحده جوه الفقاعة، ومابيتقصش أبدًا */
@@ -239,8 +240,9 @@
 .rhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 8px; }
 .rhead-main { min-width: 0; flex: 1; }
 .rhead-t { font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
   overflow-wrap: anywhere; word-break: break-word; }
-.rhead-m { font-size: 12px; color: var(--muted2); margin-top: 8px; white-space: nowrap;
+.rhead-m { font-size: 12px; color: var(--muted2); margin-top: 8px; white-space: normal;
   overflow: hidden; text-overflow: ellipsis; }
 .rhead-side { flex: 0 0 auto; text-align: end; }
 .rhead-time { display: block; font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--lemon); }
