@@ -138,12 +138,20 @@ function mount(root, ctx) {
   const deptSel = qs('select[name="dept"]', form);
   const yearSel = qs('select[name="year"]', form);
   deptSel.addEventListener('change', function () {
+    // byDept لازم يتبني جوه المستمع: yearsOf معرّفة جوه editForm ومش في نطاق mount
     const byDept = {};
     (ctx.tree || []).forEach(function (y) {
       const k = y.department_id || '';
       (byDept[k] = byDept[k] || []).push({ id: y.id, name: y.name });
     });
-    yearSel.innerHTML = '<option value="">—</option>' + yearsOf(deptSel.value).map(function (y, i) {
+    const seen = {};
+    const list = (byDept[deptSel.value] || []).filter(function (y) {
+      const k = String(y.name || '').trim();
+      if (!k || seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+    yearSel.innerHTML = '<option value="">—</option>' + list.map(function (y, i) {
       return '<option value="' + esc(y.id) + '">' + esc(String(i + 1) + ' · ' + y.name) + '</option>';
     }).join('');
   });
