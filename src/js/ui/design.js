@@ -98,20 +98,20 @@ export function meter(left, right, percent) {
     '<div class="meter"><i style="width:' + Math.max(0, Math.min(100, percent || 0)) + '%"></i></div>';
 }
 
-/** أيقونة قفل بنفسجية (جلسة مقفولة) */
+/** أيقونة قفل (جلسة مقفولة) — بلون النص، وبتورّث لون الأكسنت من .state-icon */
 export function lockIcon() {
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="#B983FF" stroke-width="1.6" ' +
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" ' +
     'stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="1.5"/>' +
     '<path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
 }
 
 /** أيقونة واي فاي مقطوع (خطأ نت) */
 export function offlineIcon() {
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="#B983FF" stroke-width="1.6" ' +
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" ' +
     'stroke-linecap="round"><path d="M2 5l20 14"/>' +
     '<path d="M4.5 9.5a13 13 0 0 1 5-2.6"/><path d="M14.5 7.2a13 13 0 0 1 5 2.3"/>' +
     '<path d="M7.5 13a8 8 0 0 1 3-1.4"/><path d="M13.5 11.9a8 8 0 0 1 3 1.1"/>' +
-    '<circle cx="12" cy="17.5" r="1.3" fill="#B983FF" stroke="none"/></svg>';
+    '<circle cx="12" cy="17.5" r="1.3" fill="currentColor" stroke="none"/></svg>';
 }
 
 /** صف جلسة: ساعة كبيرة + تفاصيل عربي صريحة + شيب حالة + اسم صاحبها في سطر */

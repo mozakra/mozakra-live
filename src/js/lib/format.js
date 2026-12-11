@@ -79,8 +79,11 @@ export function duration(minutes) {
     if (h) return h + 'h';
     return r + 'm';
   }
-  const hours = h ? arNum(h) + ' ' + unitAr(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') : '';
-  const mins = r ? arNum(r) + ' ' + unitAr(r, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : '';
+  // الواحد والاتنين بالكلمة من غير رقم: «ساعة و30 دقيقة» مش «1 ساعة و30 دقيقة»
+  const hours = h ? (h <= 2 ? unitAr(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة')
+    : arNum(h) + ' ' + unitAr(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة')) : '';
+  const mins = r ? (r <= 2 ? unitAr(r, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة')
+    : arNum(r) + ' ' + unitAr(r, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة')) : '';
   if (hours && mins) return hours + ' و' + mins;
   return hours || mins || '0 دقيقة';
 }
@@ -156,5 +159,7 @@ export function countOf(n, kind) {
   }
   // الواحد في العربي بيتكتب بالكلمة مش بالرقم: «راحة واحدة» / «ملف واحد»
   if (k === 1) return w[0] + (kind === 'file' ? ' واحد' : ' واحدة');
+  // الاثنين بالكلمة زي الواحد: «فترتين» مش «2 فترتين» (ونفس الحال لكل الأنواع)
+  if (k === 2) return unitAr(k, w[0], w[1], w[2], w[3]);
   return arNum(k) + ' ' + unitAr(k, w[0], w[1], w[2], w[3]);
 }

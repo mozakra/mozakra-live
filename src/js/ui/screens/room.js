@@ -9,7 +9,7 @@ import { toast, thumbUrl, confirmDialog } from '../components.js';
 import { head, row, rowBtn, lockIcon, num } from '../design.js';
 import { countOf } from '../../lib/format.js';
 import { lineHtml } from '../../lib/lines.js';
-import { showCelebration, showSessionEnd } from '../celebration.js';
+import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
   listMembers, listRequests } from '../../data/sessions.js';
@@ -45,9 +45,15 @@ function timerText(ms) {
 
 /** نسبة ما مضى من الفترة الحالية */
 function progressPct(s, st) {
+  // في الراحة الشريط بيعدّ الراحة نفسها: كان واقف على 100% طول الراحة
+  if (st.inBreak) {
+    const bLen = (s.break_minutes || 0) * 60000;
+    if (!bLen) return 100;
+    return Math.max(0, Math.min(100, Math.round((1 - Math.max(0, st.remain) / bLen) * 100)));
+  }
   const pLen = (s.period_minutes || 0) * 60000;
   if (!pLen) return 0;
-  const pct = st.inBreak ? 100 : Math.round((1 - Math.max(0, st.remain) / pLen) * 100);
+  const pct = Math.round((1 - Math.max(0, st.remain) / pLen) * 100);
   return Math.max(0, Math.min(100, pct));
 }
 
@@ -81,14 +87,19 @@ function roomHead(ctx, closed) {
       '<div class="rhead-t" title="' + esc(s.title) + '">' + esc(s.title) + '</div>' +
       '<div class="rhead-m">' + esc(meta) + (closed ? ' · ' + esc(t('d.locked')) : '') + '</div>' +
     '</div>' +
-    '<div class="rhead-side">' +
-      (s.owner_id === ctx.me.id && !closed
-        ? '<button type="button" class="rhead-x" data-close="1" aria-label="' +
-            esc(t('session.close')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-            'stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-        : '') +
-    '</div>' +
+    '<div class="rhead-side">' + xButton(ctx, closed) + '</div>' +
   '</div><div class="rhead-line"></div>';
+}
+
+/** زر الـ× في رأس الغرفة: قفل للجلسة الشغالة (لصاحبها)، ومخرج من المقفولة لأي حد */
+function xButton(ctx, closed) {
+  const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const label = esc(t('session.close'));
+  // المقفولة كان فيها مخرج واحد بس (افتح فترة كمان) فاللي مش عايز فترة كمان كان محتجز
+  if (closed) return '<button type="button" class="rhead-x" data-exit="1" aria-label="' + label + '">' + icon + '</button>';
+  if (ctx.session.owner_id !== ctx.me.id) return '';
+  return '<button type="button" class="rhead-x" data-close="1" aria-label="' + label + '">' + icon + '</button>';
 }
 
 /** صفوف الأعضاء: HOST للقوست و IN للباقي (وLEFT بعد القفل) */
@@ -177,6 +188,9 @@ function liveBody(ctx, sessionId) {
     '<div class="timer' + (st.inBreak ? ' is-break' : '') + '" data-timer>' +
       esc(timerText(st.remain)) + '</div>' +
     '<div class="tbar" aria-hidden="true"><i style="width:' + progressPct(ctx.session, st) + '%"></i></div>' +
+    // نهاية الفترة سطر صغير تحت العدّاد، مش مودال: المودال الكبير لآخر الجلسة بس
+    (st.inBreak ? '<div class="period-note">' +
+      lineHtml('celebration_regular', ctx.me && ctx.me.full_name, sessionId + ':perioddone') + '</div>' : '') +
     (st.inBreak
       ? '<div class="room-lines"><span><b>' + esc(t('d.breakLabel')) + '</b> · ' +
           esc(countOf(ctx.session.break_minutes || 0, 'minute')) + '</span>' +
@@ -442,10 +456,7 @@ function mount(root, ctx, sessionId, member, closed) {
       // احتفال عادي بعد كل فترة، إلا الأخيرة: الأخيرة ليها احتفال نهاية الجلسة الكبير
       // القرار على عدد الفترات اللي خلصت، مش على index (اللي بيقف عند total
       // فكان بيعرض احتفال نهاية الجلسة بعد الفترة الأولى لما الراحة صفر)
-      if (st.done < st.total) {
-        showCelebration(sessionId, 'celebration_regular', name);
-        return;
-      }
+      if (st.done < st.total) return;   // نهاية الفترة بقت سطر صغير في الشاشة، مش مودال
       const minutes = (s.periods || 1) * (s.period_minutes || 0);
       const info = { minutes: minutes, periods: s.periods || 1, periodMinutes: s.period_minutes || 0, name: name };
       // هدف الأسبوع بيتقرأ من إحصائيات الطالب لحظة نهاية الجلسة
@@ -481,6 +492,10 @@ function mount(root, ctx, sessionId, member, closed) {
       busy(closeBtn, false);
     }
   });
+
+  // مخرج الحالة المقفولة: رجوع للجلسات على طول، مفيش تأكيد (الجلسة مقفولة أصلًا)
+  const exitBtn = qs('[data-exit]', root);
+  if (exitBtn) exitBtn.addEventListener('click', function () { location.hash = '#/sessions'; });
 
   Array.prototype.forEach.call(root.querySelectorAll('[data-enter]'), function (btn) {
     btn.addEventListener('click', async function () {

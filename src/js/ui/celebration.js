@@ -19,7 +19,7 @@ export function showCelebration(sessionId, moment, name) {
   wrap.innerHTML = '<div class="confirm-card cele-card" role="dialog" aria-modal="true">' +
     '<div class="cele-badge" aria-hidden="true">&#10003;</div>' +
     body +
-    '<button type="button" class="btn-lemon mt" data-ok>' + esc(t('d.close')) + '</button>' +
+    '<button type="button" class="btn-lemon mt" data-ok>' + esc(t('d.ok')) + '</button>' +
     '</div>';
   document.body.appendChild(wrap);
   wrap.querySelector('[data-ok]').addEventListener('click', function () {
@@ -46,7 +46,7 @@ export function showSessionEnd(info) {
     '<div class="bigcele-s">' + esc(countOf(i.periods || 1, 'period') + ' × ' +
       countOf(i.periodMinutes || 0, 'minute')) + '</div>' +
     line +
-    '<button type="button" class="btn-lemon mt" data-ok>' + esc(t('d.close')) + '</button>' +
+    '<button type="button" class="btn-lemon mt" data-ok>' + esc(t('d.ok')) + '</button>' +
     '</div>';
   document.body.appendChild(wrap);
   wrap.querySelector('[data-ok]').addEventListener('click', function () {

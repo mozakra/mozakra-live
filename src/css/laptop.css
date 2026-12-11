@@ -37,7 +37,7 @@
   .section { font-size: 13px; letter-spacing: .02em; }
   .bignum { font-size: 28px; }
   .bignum-l { font-size: 12px; }
-  .state-note, .state-b { font-size: 15px; }
+  .state-b { font-size: 15px; }
 
   /* كارت الجلسة الشغالة: إطار واحد حوالين الاسم والوقت والأزرار */
   .nowcard {

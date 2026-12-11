@@ -1,12 +1,16 @@
 /* شاشات الحالة: تحميل بهيكل، خطأ شبكة، جلسة مقفولة، وحالة فاضية.
    كلها بنفس لغة التصميم: كيكر مونو، عنوان ضخم، وأيقونة بنفسجية. */
 
-.state-icon { display: flex; justify-content: center; margin: 32px 0 20px; }
+.state-icon { display: flex; justify-content: center; margin: 32px 0 20px; color: var(--lemon); }
 .state-icon svg { width: 62px; height: 62px; }
 .state-t { text-align: center; font-size: 28px; font-weight: 800; letter-spacing: -.6px; }
 .state-b { text-align: center; font-size: 13px; color: var(--muted2); line-height: 1.9; margin-top: 12px; }
 .state-btn { margin-top: 24px; }
 .state-note { text-align: center; font-size: 13px; color: var(--muted2); margin-top: 16px; }
+/* سطر نهاية الفترة تحت العدّاد: سطر واحد صغير، مش مودال */
+.period-note { text-align: center; font-size: 13px; color: var(--muted2); margin-top: 8px; }
+.period-note .line-card { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.period-note .ln-t { font-size: 13px; line-height: 1.6; color: var(--muted2); margin: 0; }
 .state-meta { text-align: center; font-family: var(--mono); font-size: 13px; color: var(--violet2);
   margin-top: 16px; letter-spacing: .08em; }
 
