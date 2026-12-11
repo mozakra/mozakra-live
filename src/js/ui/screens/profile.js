@@ -11,6 +11,7 @@ import { toast } from '../components.js';
 import { head, bigNum, row, chips, field } from '../design.js';
 import { store } from '../../lib/store.js';
 import { updateProfile, uploadAvatar } from '../../data/profiles.js';
+import { setMe } from '../../lib/profile-cache.js';
 import { signOut } from '../../data/auth.js';
 
 /** رقم 01/02 */
@@ -193,24 +194,33 @@ function mount(root, ctx) {
     e.preventDefault();
     const btn = qs('button[type="submit"]', form);
     busy(btn, true);
+    let saved = null;
+    // الحفظ لوحده: أي خطأ هنا هو خطأ حفظ فعلاً
     try {
-      await updateProfile({
+      saved = await updateProfile({
         full_name: form.name.value.trim(),
         department_id: form.dept.value || null,
         year_id: form.year.value || null,
         gender: form.gender.value || null
       });
-      toast(t('profile.saved'));
-      ctx.reload();
-    } catch (err) { toast(safeMsg(err)); }
+    } catch (err) { toast(safeMsg(err)); busy(btn, false); return; }
+    // النجاح: نحدّث الكاش فورًا (كان بيفضل «—» لحد reload كامل)،
+    // وإعادة الرسم بتحصل برة try الحفظ عشان مايتعرضش «حصل خطأ غير متوقع» بعد نجاح
+    try { if (saved) setMe(saved); } catch (err2) { /* الكاش مش حرج */ }
+    toast(t('profile.saved'));
     busy(btn, false);
+    try { ctx.reload(); } catch (err3) { /* إعادة الرسم مش خطأ حفظ */ }
   });
 
   const inp = qs('#avatar-inp', root);
   inp.addEventListener('change', async function () {
     if (!inp.files[0]) return;
     toast(t('common.loading'));
-    try { await uploadAvatar(inp.files[0]); toast(t('profile.saved')); ctx.reload(); }
-    catch (err) { toast(safeMsg(err)); }
+    try {
+      const saved = await uploadAvatar(inp.files[0]);
+      try { if (saved) setMe(saved); } catch (e2) {}
+      toast(t('profile.saved'));
+    } catch (err) { toast(safeMsg(err)); return; }
+    try { ctx.reload(); } catch (e3) {}
   });
 }
