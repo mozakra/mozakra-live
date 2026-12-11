@@ -12,9 +12,12 @@
 - `migrations/` — تغييرات قاعدة البيانات مرقّمة بالترتيب، و`_apply_all.sql` بيجمعهم.
 - `scripts/build.py` — البناء: بصمة على كل نسخة، دمج الـCSS، وتجهيز مجلد النشر.
 
-## التشغيل محليًا
-1. انسخ `js/lib/config.example.js` إلى `js/lib/config.js` وحط رابط مشروعك والمفتاح العام (anon).
-2. شغّل `python3 scripts/build.py` وبعدها `python3 -m http.server` جوه مجلد النشر.
+## التشغيل محليًا (من clone فاضي)
+1. انسخ `js/lib/config.example.js` إلى `js/lib/config.js`.
+2. حط رابط المشروع والمفتاح العام: من لوحة Supabase → Project Settings → API → «Project URL» و«anon public».
+   المفتاح anon مش سر: هو نفسه اللي بيتحمّل في المتصفح لكل زائر، والحماية الحقيقية هي RLS على الجداول.
+   **متحطش `service_role` في أي ملف بيتنشر أبدًا.**
+3. شغّل `python3 scripts/build.py` وبعدها `python3 -m http.server` جوه مجلد النشر.
 
 ## قاعدة البيانات
 طبّق الميجريشنز بالترتيب على مشروع Supabase.
