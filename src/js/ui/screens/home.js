@@ -160,7 +160,17 @@ export function view(ctx) {
     '<path d="M12 2c3 4 6 6 6 10a6 6 0 1 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 1-6 2-9z"/></svg>';
   const streak = (ctx.stats && ctx.stats.streak) || 0;
 
+  // قسم/سنة ناقصين؟ كارت واضح فوق كل حاجة، ويختفي أول ما يتعبّوا
+  const needsSetup = Boolean(ctx.me) && (!ctx.me.department_id || !ctx.me.year_id);
+  const setupCard = needsSetup
+    ? '<div class="setup-card"><div class="setup-t">' + esc(t('d.setupTitle')) + '</div>' +
+        '<div class="setup-b">' + esc(t('d.setupBody')) + '</div>' +
+        '<button type="button" class="btn-lemon setup-cta" data-setup="1">' +
+          '<span class="sc-long">' + esc(t('d.setupCta')) + '</span>' +
+          '<span class="sc-short">' + esc(t('d.setupCtaShort')) + '</span></button></div>'
+    : '';
   const html = '<div class="page home">' +
+    setupCard +
     band([live ? countOf(live, 'session') + ' ' + t('d.liveAdj') : t('home.bandNone')]) +
     // سطر «بيدرسوا» مالوش معنى لو مفيش جلسة مفتوحة أصلاً: الشريط فوق بيقولها
     '<div class="livebar"' + (loaded && live === 0 ? ' hidden' : '') + '>' +
@@ -193,6 +203,12 @@ export function view(ctx) {
   return {
     html: html,
     mount: function (root) {
+      // الكارت بيفتح تعديل الحساب على طول
+      const setupBtn = root.querySelector('[data-setup]');
+      if (setupBtn) setupBtn.addEventListener('click', function () {
+        try { sessionStorage.setItem('sesh.openEdit', '1'); } catch (e) {}
+        location.hash = '#/profile';
+      });
       const el = root.querySelector('#live-count');
       function paint(v) {
         const n = v.students || 0;

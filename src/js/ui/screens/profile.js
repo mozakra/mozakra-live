@@ -36,10 +36,20 @@ function editForm(ctx) {
   });
   // مفيش قسم افتراضي: لو المستخدم مختارش قسم قبل كده يفضل فاضي
   const deptId = me.department_id || '';
+  // سنين القسم من غير تكرار: نفس الاسم بيتعرض مرة واحدة
+  const yearsOf = function (id) {
+    const seen = {};
+    return (byDept[id] || []).filter(function (y) {
+      const k = String(y.name || '').trim();
+      if (!k || seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+  };
   const yearOpts = function (id) {
     // مفيش قسم = مفيش سنين
     if (!id) return '<option value="">—</option>';
-    return '<option value="">—</option>' + (byDept[id] || []).map(function (y, i) {
+    return '<option value="">—</option>' + yearsOf(id).map(function (y, i) {
       return '<option value="' + esc(y.id) + '"' + (me.year_id === y.id ? ' selected' : '') + '>' +
         esc(String(i + 1) + ' · ' + y.name) + '</option>';
     }).join('');
@@ -71,6 +81,9 @@ export function view(ctx) {
   const year = (ctx.tree || []).filter(function (y) { return y.id === me.year_id; })[0];
   const deptId = me.department_id || (year ? year.department_id : '');
   const dept = ((ctx.departments || []).filter(function (d) { return d.id === deptId; })[0] || {}).name || '';
+  // الأقسام لسه ما وصلتش؟ منكتبش «—» (الطالب يفتكر إن الحفظ ضاع) — بنسيبها فاضية لحد ما توصل
+  const deptsReady = Array.isArray(ctx.departments) && ctx.departments.length > 0;
+  const deptTxt = dept || (deptsReady ? '—' : '');
 
   const html = '<div class="page">' +
     // صندوق «هدف الأسبوع 20 ساعة» اتشال بقرار شامل، والسلسلة بقت عنصر مستقل
@@ -88,7 +101,7 @@ export function view(ctx) {
     '</div>' +
     (subs.length ? '<div class="section">' + esc(t('d.subjects')) + '</div>' +
       chips('sub', subs.slice(0, 6).map(function (s) { return { id: s.id, label: s.label }; })) : '') +
-    row({ title: t('d.department'), action: '<span class="muted small">' + esc(dept || '—') + '</span>' }) +
+    row({ title: t('d.department'), action: '<span class="muted small">' + esc(deptTxt) + '</span>' }) +
     row({ title: t('d.nameAndPhoto'), action: '<button type="button" class="link-v" data-edit="1">' +
       esc(t('d.edit')) + '</button>' }) +
     // المظهر: فاتح/داكن — بيتحفظ على الحساب لو العمود موجود، وفي المتصفح على طول
@@ -130,13 +143,21 @@ function mount(root, ctx) {
       const k = y.department_id || '';
       (byDept[k] = byDept[k] || []).push({ id: y.id, name: y.name });
     });
-    yearSel.innerHTML = '<option value="">—</option>' + (byDept[deptSel.value] || []).map(function (y, i) {
+    yearSel.innerHTML = '<option value="">—</option>' + yearsOf(deptSel.value).map(function (y, i) {
       return '<option value="' + esc(y.id) + '">' + esc(String(i + 1) + ' · ' + y.name) + '</option>';
     }).join('');
   });
   qs('[data-edit]', root).addEventListener('click', function () {
     form.classList.toggle('hidden');
   });
+  // جاي من كارت «ناقص نعرف قسمك وسنتك»؟ الفورم يتفتح لوحده
+  try {
+    if (sessionStorage.getItem('sesh.openEdit') === '1') {
+      sessionStorage.removeItem('sesh.openEdit');
+      form.classList.remove('hidden');
+      setTimeout(function () { form.scrollIntoView({ block: 'center' }); }, 60);
+    }
+  } catch (e) {}
   // تبديل المظهر: بيتطبّق فورًا، وبيتحفظ على الحساب لو العمود موجود
   const themeBtn = qs('[data-theme]', root);
   if (themeBtn) themeBtn.addEventListener('click', function () {

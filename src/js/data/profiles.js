@@ -37,6 +37,19 @@ export async function getMe() {
     sb.from('profiles').select(COLUMNS).eq('id', uid).single(),
     sb.from('profile_private').select(PRIVATE_COLS).eq('user_id', uid).maybeSingle()
   ]);
+  // id قديم في التوكن المحلي (حساب تاني في نفس المتصفح)؟ نجيب الـid المؤكد من السيرفر ونجرب تاني
+  if (pub.error && pub.error.code === 'PGRST116') {
+    const { data: auth } = await getAuthUser();
+    const fresh = auth && auth.user ? auth.user.id : null;
+    if (fresh && fresh !== uid) {
+      const [pub2, priv2] = await Promise.all([
+        sb.from('profiles').select(COLUMNS).eq('id', fresh).single(),
+        sb.from('profile_private').select(PRIVATE_COLS).eq('user_id', fresh).maybeSingle()
+      ]);
+      if (!pub2.error) return withAvatarUrl(sb, await mergePrivate(sb, fresh, pub2.data));
+      throw new Error(humanError(pub2.error));
+    }
+  }
   if (pub.error) throw new Error(humanError(pub.error));
   return withAvatarUrl(sb, mergePrivateRow(pub.data, priv.data));
 }

@@ -83,11 +83,17 @@ function roomHead(ctx, closed) {
   const ownerIn = list.some(function (m) { return m.user_id === s.owner_id; });
   const n = Math.max(1, list.length + (ownerIn ? 0 : 1));
   // جلسة لوحده: مفيش «1 حاضر» — العدّاد بيظهر بس لما يبقى في حد تاني
-  const meta = [subj, n > 1 ? t('d.attendeesN', { n: num(n) }) : ''].filter(Boolean).join(' · ');
+  // عدد الحاضرين زرار: بيفتح قايمة الأعضاء (الأسماء مش ظاهرة في الروم نفسه)
+  const countBtn = n > 1
+    ? '<button type="button" class="rhead-count" data-members-open="1">' +
+        '<span class="rc-dot" aria-hidden="true"></span>' +
+        esc(t('d.attendeesN', { n: num(n) })) + '</button>'
+    : '';
+  const meta = [esc(subj), countBtn].filter(Boolean).join(' · ');
   return '<div class="rhead">' +
     '<div class="rhead-main">' +
       '<div class="rhead-t" title="' + esc(s.title) + '">' + esc(s.title) + '</div>' +
-      '<div class="rhead-m">' + esc(meta) + (closed ? ' · ' + esc(t('d.locked')) : '') + '</div>' +
+      '<div class="rhead-m">' + meta + (closed ? ' · ' + esc(t('d.locked')) : '') + '</div>' +
     '</div>' +
     '<div class="rhead-side">' + xButton(ctx, closed) + '</div>' +
   '</div><div class="rhead-line"></div>';
@@ -259,7 +265,33 @@ function liveBody(ctx, sessionId) {
         '<div class="oc-m">' + esc(t('d.open')) + '</div></div>' +
         '<a class="link-v" href="#/file/' + esc(ctx.session.file_id) + '">' + esc(t('d.open')) + '</a></div>' : '') +
     '</details>' +
+    membersSheet(ctx) +
     chatBlock(ctx, sessionId));
+}
+
+/**
+ * شيت الأعضاء: بيتفتح من عدد الحاضرين، بيتقفل بالضغط بره أو بالزرار.
+ */
+function membersSheet(ctx) {
+  const list = (ctx.members || []).filter(function (m) { return !m.silent || m.user_id === ctx.me.id; });
+  const rows = list.map(function (m) {
+    const p = m.profiles || {};
+    const pic = thumbUrl(avatarUrl(p.avatar_path), 48);
+    const isHost = m.user_id === ctx.session.owner_id;
+    return '<div class="ms-row">' +
+      '<span class="ms-av">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : '') + '</span>' +
+      '<span class="ms-name">' + esc(p.full_name || '') + '</span>' +
+      (isHost ? '<span class="ms-tag">' + esc(t('d.host')) + '</span>' : '') +
+    '</div>';
+  }).join('');
+  return '<div class="msheet" id="members-sheet" hidden>' +
+    '<div class="msheet-bd" data-members-close="1"></div>' +
+    '<div class="msheet-card" role="dialog" aria-modal="true">' +
+      '<div class="msheet-h"><span>' + esc(t('d.attendeesN', { n: num(list.length) })) + '</span>' +
+        '<button type="button" class="msheet-x" data-members-close="1" aria-label="' + esc(t('d.close')) + '">&#215;</button>' +
+      '</div>' +
+      '<div class="msheet-list">' + (rows || '') + '</div>' +
+    '</div></div>';
 }
 
 /**
@@ -489,6 +521,20 @@ function mount(root, ctx, sessionId, member, closed) {
       await skipBreak(sessionId, periodState(ctx.session).remain);
       ctx.reload();
     } catch (e) { toast(safeMsg(e)); busy(skipBtn, false); }
+  });
+
+  // قايمة الأعضاء: تفتح من عدد الحاضرين، وتقفل بالضغط بره أو بالزرار
+  const sheet = qs('#members-sheet', root);
+  const openSheet = function (on) {
+    if (!sheet) return;
+    sheet.hidden = !on;
+    document.body.classList.toggle('msheet-open', on);
+  };
+  const membersBtn = qs('[data-members-open]', root);
+  if (membersBtn) membersBtn.addEventListener('click', function () { openSheet(true); });
+  if (sheet) sheet.addEventListener('click', function (ev) {
+    const t2 = ev.target;
+    if (t2 && t2.getAttribute && t2.getAttribute('data-members-close')) openSheet(false);
   });
 
   // أوامر الجلسة (وقف/كمّل/فترة كمان/عدّي/من الأول): مستمع واحد على الحاوية
