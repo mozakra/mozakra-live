@@ -43,7 +43,7 @@ export function newView(ctx) {
     term: '',          // الترم اختيار، وبيفلتر المواد
     subject: '',       // الاختيار بيتحفظ هنا عشان أي إعادة رسم متضيّعوش
     periods: 2,
-    minutes: 40,
+    minutes: 25,
     breakMin: 10,
     goal: ''
   };
@@ -57,8 +57,9 @@ export function newView(ctx) {
     head('', t('d.newSession')) +
     '<div style="margin-top:22px">' +
       // أول استخدام: هدف + مدة + زرار. الباقي في «خيارات متقدمة» مطوية
-      '<div class="frow-col"><span class="frow-l">' + esc(t('d.sessionGoal')) + '</span>' +
-        '<input id="ns-goal" class="fld" maxlength="90" placeholder="' + esc(t('d.sessionGoalPh')) + '"></div>' +
+      // العنوان مكرر: الـplaceholder بيقول نفس الكلام
+      '<div class="frow-col"><input id="ns-goal" class="fld" maxlength="90" placeholder="' +
+        esc(t('d.sessionGoalPh')) + '" aria-label="' + esc(t('d.sessionGoal')) + '"></div>' +
       numField({ name: 'minutes', label: t('d.periodUnit'), value: state.minutes,
         min: 5, max: 90, step: 5, unit: t('d.minWord'), presets: [15, 25, 40, 50] }) +
       '<div class="summary"><span class="summary-l" id="ns-sum"></span>' +

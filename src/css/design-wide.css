@@ -33,7 +33,7 @@ body { margin: 0; }
   .page > .drow { grid-column: auto; }
   .h1 { font-size: 42px; }
   .topband { margin-bottom: 26px; }
-  .actionbar, .composer { max-width: 1000px; }
+  .actionbar, .composer { max-width: 780px; margin-inline: auto; }
   .summary, .outline-card, .stats { max-width: 100%; }
 }
 

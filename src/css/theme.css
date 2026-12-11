@@ -311,3 +311,28 @@ html[data-skin="dark"] .btn-line {
   .summary { flex-direction: column; align-items: flex-start; gap: 4px; }
   .summary > * { text-align: right; }
 }
+
+/* ===== تباين الزرار الرئيسي: الحالة المقفولة كانت 2.43:1 ===== */
+/* مقفول بلون صريح بدل opacity، والنص يعدي 4.5:1 في السكينين */
+.btn-lemon:disabled, .btn-lemon[aria-disabled="true"] { opacity: 1; }
+html[data-skin^="light"] .btn-lemon:disabled,
+html[data-skin^="light"] .btn-lemon[aria-disabled="true"] {
+  background: #d6ded8; color: #2d3a34;
+}
+html[data-skin="dark"] .btn-lemon:disabled,
+html[data-skin="dark"] .btn-lemon[aria-disabled="true"] {
+  background: #1f2b24; color: #9fb3a8;
+}
+
+/* ===== شريط تقدم الفترة تحت العدّاد ===== */
+.tbar { height: 4px; border-radius: 2px; background: rgba(127,127,127,.18); overflow: hidden; margin: 10px auto 4px; max-width: 320px; }
+.tbar i { display: block; height: 100%; background: currentColor; opacity: .55; transition: width .4s linear; }
+.timer.is-break { color: var(--muted) !important; }
+
+/* ===== التاب بار يختفي جوه الغرفة ===== */
+body.in-room .tabbar { display: none; }
+body.in-room { --tab-h: 0px; }
+body.in-room .page { padding-bottom: 24px; }
+
+/* ===== المحتوى ما يستخبش تحت الزرار الثابت ===== */
+body.has-cta .page { padding-bottom: 168px; }

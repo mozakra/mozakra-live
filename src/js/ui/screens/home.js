@@ -14,7 +14,8 @@ import { fileIcon, downloadIcon } from '../fileicon.js';
 /** تحية حسب الوقت + اسم الطالب (صباح الخير قبل الضهر، مساء الخير بعده) */
 function greeting(ctx) {
   const h = new Date().getHours();
-  const nm = String((ctx.me && ctx.me.full_name) || '').trim();
+  // أول اسم بس: الاسم الكامل بيتقطع في نصه بالـellipsis وبيبان مكسور
+  const nm = String((ctx.me && ctx.me.full_name) || '').trim().split(/\s+/)[0] || '';
   // قبل 12 صباح، 12-17 نهار، بعد 17 مساء
   const key = h >= 5 && h < 12 ? 'd.goodMorning' : (h < 17 ? 'd.goodAfternoon' : 'd.goodEvening');
   const base = t(key);

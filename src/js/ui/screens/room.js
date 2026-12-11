@@ -37,6 +37,20 @@ function periodState(s) {
   return { index: index, total: total, done: done, remain: inBreak ? cycle - within : pLen - within, inBreak: inBreak };
 }
 
+/** العدّاد: دقايق بس، والثواني بتظهر في آخر دقيقة فقط (مش وميض كل ثانية) */
+function timerText(ms) {
+  const left = Math.max(0, ms);
+  return clockOf(left > 60000 ? Math.ceil(left / 60000) * 60000 : left);
+}
+
+/** نسبة ما مضى من الفترة الحالية */
+function progressPct(s, st) {
+  const pLen = (s.period_minutes || 0) * 60000;
+  if (!pLen) return 0;
+  const pct = st.inBreak ? 100 : Math.round((1 - Math.max(0, st.remain) / pLen) * 100);
+  return Math.max(0, Math.min(100, pct));
+}
+
 /** ثواني → 32:14 */
 function clockOf(ms) {
   const total = Math.max(0, Math.round(ms / 1000));
@@ -149,7 +163,9 @@ function liveBody(ctx, sessionId) {
   const moment = st.inBreak ? 'break' : (elapsedMin < 10 ? 'session_start' : 'mid_session');
   return (ctx.session.goal ? '<div class="room-goal"><span class="room-goal-l">' + esc(t('d.sessionGoal')) +
       '</span><span class="room-goal-v">' + esc(ctx.session.goal) + '</span></div>' : '') +
-    '<div class="timer" data-timer>' + esc(clockOf(st.remain)) + '</div>' +
+    '<div class="timer' + (st.inBreak ? ' is-break' : '') + '" data-timer>' +
+      esc(timerText(st.remain)) + '</div>' +
+    '<div class="tbar" aria-hidden="true"><i style="width:' + progressPct(ctx.session, st) + '%"></i></div>' +
     (st.inBreak
       ? '<div class="room-lines"><span><b>' + esc(t('d.breakLabel')) + '</b> · ' +
           esc(countOf(ctx.session.break_minutes || 0, 'minute')) + '</span>' +
@@ -380,15 +396,23 @@ function mount(root, ctx, sessionId, member, closed) {
 
   // نضبط فرق الساعة مرة واحدة قبل ما التايمر يبدأ
   syncClock().catch(function () {});
+  document.body.classList.add('in-room');
+  ctx.onLeave(function () { document.body.classList.remove('in-room'); });
   const timer = qs('[data-timer]', root);
   if (timer && !closed) {
     // احتفال بعد نهاية كل فترة: مرة بعد الفترة الأولى (قبل الراحة) ومرة بعد الأخيرة
     // الاحتفال كان بيتبع remain<=0 وinBreak=false: نافذة أقل من ثانية، والتيك بيوصل بعدها
     // فالاحتفال كان بيتفوّت. بنتابع عدد الفترات اللي خلصت بدل كده.
     let lastDone = periodState(ctx.session).done;
+    let lastBreak = periodState(ctx.session).inBreak;
     const id = setInterval(function () {
       const st = periodState(ctx.session);
-      timer.textContent = clockOf(st.remain);
+      timer.textContent = timerText(st.remain);
+      const bar = qs('.tbar i', root);
+      if (bar) bar.style.width = progressPct(ctx.session, st) + '%';
+      // الدخول والخروج من الراحة بيغيّر الشاشة كلها: من غير كده العدّاد بيفضل
+      // شايل «الفترة 1 من 2» وهو أصلاً في راحة
+      if (st.inBreak !== lastBreak) { lastBreak = st.inBreak; ctx.reload(); return; }
       if (st.done <= lastDone) return;
       lastDone = st.done;
       const name = ctx.me && ctx.me.full_name;
