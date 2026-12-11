@@ -98,8 +98,24 @@ function roomHead(ctx, closed) {
       '<div class="rhead-m">' + meta + (closed ? ' · ' + esc(t('d.locked')) : '') + '</div>' +
     '</div>' +
     '<div class="rhead-mini" data-hdr-timer></div>' +
-    '<div class="rhead-side">' + xButton(ctx, closed) + '</div>' +
+    '<div class="rhead-side">' + refreshButton(closed) + xButton(ctx, closed) + '</div>' +
   '</div><div class="rhead-line"></div>';
+}
+
+/**
+ * زرار «تحديث» في رأس الغرفة.
+ * السبب: الروم ارتفاعه قد الشاشة بالظبط (`body.in-room { overflow: hidden }`) والسكرول
+ * كله جوه #chat-box بـ`overscroll-behavior: contain`، فالمتصفح عمره ما يشوف overscroll
+ * على الصفحة — يعني pull-to-refresh مستحيل يشتغل هنا من غير ما نكسر تصميم الروم.
+ * الزرار ده هو المخرج: بيجيب آخر نسخة من السيرفر.
+ */
+function refreshButton(closed) {
+  if (closed) return '';
+  const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/>' +
+    '<path d="M20 4v4h-4"/></svg>';
+  return '<button type="button" class="rhead-x" data-refresh="1" aria-label="' + esc(t('d.refresh')) + '">' +
+    icon + '</button>';
 }
 
 /** زر الـ× في رأس الغرفة: قفل للجلسة الشغالة (لصاحبها)، ومخرج من المقفولة لأي حد */
@@ -629,6 +645,10 @@ function mount(root, ctx, sessionId, member, closed) {
     ctx.onLeave(function () { clearInterval(id); });
     if (left <= 0) ctx.reload();
   }
+  // تحديث يدوي: الطريقة الوحيدة اللي شغالة في الروم (pull-to-refresh مش ممكن هنا)
+  const refreshBtn = qs('[data-refresh]', root);
+  if (refreshBtn) refreshBtn.addEventListener('click', function () { location.reload(); });
+
   // خروج العضو من الجلسة: تأكيد، وبعدها مفيش رجوع للروم من غير طلب جديد
   const leaveBtn = qs('[data-leave]', root);
   if (leaveBtn) leaveBtn.addEventListener('click', async function () {
