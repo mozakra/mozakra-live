@@ -168,3 +168,6 @@ a.drow, a.drow:hover { color: inherit; }
 .adv > summary::-webkit-details-marker { display: none; }
 .adv > summary::after { content: " +"; font-weight: 700; }
 .adv[open] > summary::after { content: " −"; }
+
+/* اسم صاحب الجلسة في كارت الرئيسية: محاذاة يمين صريحة، ميتأثرش بأي حاوية */
+.srow2-who { display: block; text-align: right; }

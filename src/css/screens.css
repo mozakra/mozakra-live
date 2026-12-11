@@ -290,3 +290,9 @@ body.has-newver .page { padding-top: calc(var(--newver-h, 40px) + 16px); }
 @media (min-width: 1024px) {
   body:not(.auth) .newver { inset-inline-start: 248px; }
 }
+
+/* ===== الغرفة المقفولة: زرار «افتح فترة كمان» في آخر الشاشة =====
+   كان جوه المحتوى فبيسيب ~380 بكسل فراغ تحته على 390 و~420 على 1280. */
+.page--plain.has-cta { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+/* جوه الغرفة مفيش تاب بار، فالزرار يقعد على آخر الشاشة */
+body.in-room .ctabar { bottom: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }

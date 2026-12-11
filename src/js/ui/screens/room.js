@@ -256,6 +256,29 @@ function entryBlock(ctx, closed) {
     '<button class="btn-lemon mt" type="submit">' + esc(t('session.join')) + '</button></form>';
 }
 
+/** احتفال نهاية الجلسة لو الغرفة اتقفلت والطالب لسه ما شافهش */
+function celebrateEndOnce(ctx, sessionId) {
+  const s = ctx.session;
+  const since = serverNow() - endsAt(s);
+  // بس لو الجلسة لسه خلصت: مش بنفجّر احتفال على جلسة قديمة فتحها من الجلسات
+  if (!(since >= 0 && since < 90000)) return;
+  const inRoom = s.owner_id === ctx.me.id ||
+    (ctx.members || []).some(function (m) { return m.user_id === ctx.me.id; });
+  if (!inRoom) return;
+  const key = 'sesh.bigcele:' + sessionId;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch (e) { /* التخزين مقفول: منعرضهاش مرتين في نفس الرسم بس */ }
+  const minutes = (s.periods || 1) * (s.period_minutes || 0);
+  const info = { minutes: minutes, periods: s.periods || 1, periodMinutes: s.period_minutes || 0,
+    name: ctx.me && ctx.me.full_name };
+  myStats().then(function (stats) {
+    info.weeklyGoal = (stats.weekMinutes || 0) + minutes >= (stats.goalHours || 20) * 60;
+    showSessionEnd(info);
+  }).catch(function () { showSessionEnd(info); });
+}
+
 /** شاشة الغرفة */
 export function view(ctx, sessionId) {
   const s = ctx.session;
@@ -267,11 +290,11 @@ export function view(ctx, sessionId) {
   const bar = actionBar(ctx, closed);
   const reqBar = requestsBlock(ctx);
   const body = '<div class="page page--plain' + (bar ? ' has-actionbar' : '') +
-    (reqBar ? ' has-sysbar' : '') + '">' + reqBar + roomHead(ctx, closed) +
+    (reqBar ? ' has-sysbar' : '') + (closed ? ' has-cta' : '') + '">' + reqBar + roomHead(ctx, closed) +
     (closed ? lockedBody(ctx) : waiting ? waitingBody(ctx, sessionId) : liveBody(ctx, sessionId)) +
     (!member ? entryBlock(ctx, closed) : '') +
-    (closed ? '<button type="button" class="btn-lemon mt" data-open-period data-goal="' +
-      esc(s.goal || '') + '">' + esc(t('d.openPeriod')) + '</button>' : '') +
+    (closed ? '<div class="ctabar"><button type="button" class="cta-btn" data-open-period data-goal="' +
+      esc(s.goal || '') + '">' + esc(t('d.openPeriod')) + '</button></div>' : '') +
     '</div>' + bar;
 
   return {
@@ -420,8 +443,7 @@ function mount(root, ctx, sessionId, member, closed) {
     if (note) note.focus();
   });
 
-  const startBtn = qs('[data-start]', root);
-  if (startBtn) startBtn.addEventListener('click', async function () {
+  const startBtn = qs('[data-start]', root);  if (startBtn) startBtn.addEventListener('click', async function () {
     busy(startBtn, true);
     try { await startNow(sessionId); ctx.reload(); }
     catch (e) { toast(safeMsg(e)); busy(startBtn, false); }
@@ -459,6 +481,8 @@ function mount(root, ctx, sessionId, member, closed) {
       if (st.done < st.total) return;   // نهاية الفترة بقت سطر صغير في الشاشة، مش مودال
       const minutes = (s.periods || 1) * (s.period_minutes || 0);
       const info = { minutes: minutes, periods: s.periods || 1, periodMinutes: s.period_minutes || 0, name: name };
+      // عشان مايتعرضش مرتين لو الشاشة اتعملها تحميل بعد النهاية
+      try { sessionStorage.setItem('sesh.bigcele:' + sessionId, '1'); } catch (e) {}
       // هدف الأسبوع بيتقرأ من إحصائيات الطالب لحظة نهاية الجلسة
       myStats().then(function (stats) {
         info.weeklyGoal = (stats.weekMinutes || 0) + minutes >= (stats.goalHours || 20) * 60;
@@ -492,6 +516,10 @@ function mount(root, ctx, sessionId, member, closed) {
       busy(closeBtn, false);
     }
   });
+
+  // الجلسة اللي لسه خلصت: الاحتفال الكبير بيظهر حتى لو الشاشة اتعملها تحميل
+  // وهي مقفولة (كان بيتفوت لو التحديث وصل في نفس لحظة النهاية)
+  if (closed) celebrateEndOnce(ctx, sessionId);
 
   // مخرج الحالة المقفولة: رجوع للجلسات على طول، مفيش تأكيد (الجلسة مقفولة أصلًا)
   const exitBtn = qs('[data-exit]', root);
