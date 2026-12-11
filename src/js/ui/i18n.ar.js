@@ -64,7 +64,7 @@ export const AR = {
     'session.reject': 'رفض',
     'session.close': 'اقفل الجلسة',
     'session.closeConfirm': 'تقفل الجلسة؟ هتتمسح من الجلسات، وساعات كل اللي حضر هتتسجل في حسابه.',
-    'session.closedGone': 'الجلسة اتقفلت واتمسحت · اتسجلت {n} دقيقة',
+    'session.closedGone': 'الجلسة اتقفلت · اتسجلت {n} دقيقة',
     'session.closed': 'الجلسة اتقفلت',
     'session.starts': 'تبدأ',
     'session.ends': 'تخلص',
