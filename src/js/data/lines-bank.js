@@ -1,8 +1,8 @@
 /**
- * بنك الجمل — نسخة 5 (137 جملة على 11 لحظة، صفر محايدة).
+ * بنك الجمل — نسخة 6 (179 جملة على 11 لحظة، صفر محايدة).
  * الحقول: id · text · moment · theme · uses_name · emoji · tone · text_no_name · source
  * uses_name: بدّل {name} بالاسم الأول. text_no_name احتياطي لو الاسم فاضي.
- * tone: encouraging على كل الجمل العادية. source.kind: quran/hadith/poem/quote/proverb.
+ * tone: encouraging على الجمل العادية. source.kind: quran/hadith/poem/quote/proverb.
  * source.lang: ar أو en — سطور en بتتعرض إنجليزي (LTR ومتوسّطة)، والترجمة في source.ar.
  * source.display مش بيتعرض خالص (مفيش سطر مصدر ولا رقم آية تحت النص).
  */
@@ -61,7 +61,6 @@ export const BANK = [
   "id": "scripture_1",
   "text": "وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ",
   "moment": "session_start",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -87,7 +86,6 @@ export const BANK = [
   "id": "start_yesterday",
   "text": "الجزء اللي فهمته امبارح هو أحسن حاجة تبدأ بيها.",
   "moment": "session_start",
-  "theme": "action",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -96,7 +94,6 @@ export const BANK = [
   "id": "ay_start_dua",
   "text": "قَالَ رَبِّ ٱشْرَحْ لِى صَدْرِى",
   "moment": "session_start",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -111,7 +108,6 @@ export const BANK = [
   "id": "poem_shabbi",
   "text": "ومن يتهيب صعود الجبال، يعش أبد الدهر بين الحفر",
   "moment": "session_start",
-  "theme": "poem",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -123,7 +119,6 @@ export const BANK = [
   "id": "w_start_1",
   "text": "أصعب حاجة في المذاكرة إنك تبدأ، وأسهل حاجة إنك تكمّل.",
   "moment": "session_start",
-  "theme": "wisdom",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -132,7 +127,6 @@ export const BANK = [
   "id": "b1_door",
   "text": "أول صفحة هي اللي بتفتح الباب. الباقي بيمشي وراها.",
   "moment": "session_start",
-  "theme": "small_start",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -141,7 +135,6 @@ export const BANK = [
   "id": "b2_step",
   "text": "خطوة واحدة النهاردة أحسن من خطة كاملة بكرة.",
   "moment": "session_start",
-  "theme": "small_start",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -150,7 +143,6 @@ export const BANK = [
   "id": "b3_ten",
   "text": "عشر دقايق مذاكرة أحسن من يوم كامل مؤجل.",
   "moment": "session_start",
-  "theme": "small_start",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -159,7 +151,6 @@ export const BANK = [
   "id": "ar_p_2",
   "text": "من جدّ وجد، ومن زرع حصد.",
   "moment": "session_start",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -173,7 +164,6 @@ export const BANK = [
   "id": "ar_p_5",
   "text": "لا تؤجل عمل اليوم إلى الغد.",
   "moment": "session_start",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -187,7 +177,6 @@ export const BANK = [
   "id": "ar_p_9",
   "text": "الوقت كالسيف، إن لم تقطعه قطعك.",
   "moment": "session_start",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -201,7 +190,6 @@ export const BANK = [
   "id": "q_emerson_1",
   "text": "Nothing great was ever achieved without enthusiasm.",
   "moment": "session_start",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -216,7 +204,6 @@ export const BANK = [
   "id": "q_gogh_1",
   "text": "بعمل دايمًا الحاجة اللي مش عارفها، عشان أتعلمها.",
   "moment": "session_start",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -280,7 +267,6 @@ export const BANK = [
   "id": "scripture_2",
   "text": "وَقُل رَّبِّ زِدْنِى عِلْمًۭا",
   "moment": "mid_session",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -295,7 +281,6 @@ export const BANK = [
   "id": "mid_tired",
   "text": "لو دماغك ساحت، ده مش دليل إنك مش فاهم. ده دليل إنك شغال بقالك شوية.",
   "moment": "mid_session",
-  "theme": "doubt",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -304,7 +289,6 @@ export const BANK = [
   "id": "ay_mid_was",
   "text": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
   "moment": "mid_session",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -319,7 +303,6 @@ export const BANK = [
   "id": "ay_mid_sabr",
   "text": "إِنَّ ٱللَّهَ مَعَ ٱلصَّٰبِرِينَ",
   "moment": "mid_session",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -334,7 +317,6 @@ export const BANK = [
   "id": "w_mid_1",
   "text": "الصبر مش إنك تستحمل. الصبر إنك تكمّل وانت مش مرتاح.",
   "moment": "mid_session",
-  "theme": "wisdom",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -343,7 +325,6 @@ export const BANK = [
   "id": "p1_curve",
   "text": "الطريق مش مستقيم. فيه أيام بترجع خطوة، وده مش نهاية الحكاية.",
   "moment": "mid_session",
-  "theme": "progress",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -352,7 +333,6 @@ export const BANK = [
   "id": "p2_invisible",
   "text": "في أيام الشغل مش بيبان. ده مش معناه إنه مش موجود.",
   "moment": "mid_session",
-  "theme": "progress",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -361,7 +341,6 @@ export const BANK = [
   "id": "p3_foundation",
   "text": "انت بتبني حاجة مش شايفها لسه. الأساس دايمًا تحت الأرض.",
   "moment": "mid_session",
-  "theme": "progress",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -370,7 +349,6 @@ export const BANK = [
   "id": "p4_accum",
   "text": "اللي بتعمله النهاردة مش بيبان، بس بيتراكم.",
   "moment": "mid_session",
-  "theme": "progress",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -379,7 +357,6 @@ export const BANK = [
   "id": "q1_everyone",
   "text": "كل واحد فينا بيحس إنه عايز يسيب كل حاجة. اللحظة دي بتيجي لكل الناس.",
   "moment": "mid_session",
-  "theme": "giving_up",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -388,7 +365,6 @@ export const BANK = [
   "id": "q2_thought",
   "text": "الفكرة اللي بتقولك سيب كل حاجة هي فكرة، مش حكم عليك.",
   "moment": "mid_session",
-  "theme": "giving_up",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -397,7 +373,6 @@ export const BANK = [
   "id": "ar_p_1",
   "text": "العلم نور، والجهل ظلام.",
   "moment": "mid_session",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -411,7 +386,6 @@ export const BANK = [
   "id": "ar_p_3",
   "text": "الصبر مفتاح الفرج.",
   "moment": "mid_session",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -425,7 +399,6 @@ export const BANK = [
   "id": "ar_p_8",
   "text": "من سار على الدرب وصل.",
   "moment": "mid_session",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -439,7 +412,6 @@ export const BANK = [
   "id": "q_lamott_1",
   "text": "Bird by bird, buddy. Just take it bird by bird.",
   "moment": "mid_session",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -454,7 +426,6 @@ export const BANK = [
   "id": "q_johnson_1",
   "text": "الشغل الكبير بيتعمل بالصبر، مش بالقوة.",
   "moment": "mid_session",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -469,7 +440,6 @@ export const BANK = [
   "id": "q_doctorow_1",
   "text": "زي السواقة بالليل: شايف اللي قدام النور بس، وبتوصل كده.",
   "moment": "mid_session",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -500,7 +470,6 @@ export const BANK = [
   "id": "brk_right",
   "text": "الراحة جزء من الجلسة، مش مكافأة. خدها كاملة.",
   "moment": "break",
-  "theme": "rest",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -509,7 +478,6 @@ export const BANK = [
   "id": "brk_left",
   "text": "فاضل جزء صغير. ارتاح ورجع كمّله.",
   "moment": "break",
-  "theme": "rest",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -518,7 +486,6 @@ export const BANK = [
   "id": "brk_ok",
   "text": "مفيش حاجة غلط في إنك تاخد وقتك. الجلسة مش سباق.",
   "moment": "break",
-  "theme": "rest",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -527,7 +494,6 @@ export const BANK = [
   "id": "brk_back",
   "text": "لو الراحة طالت شوية، مفيش مشكلة. ارجع من المكان اللي وقفت فيه.",
   "moment": "break",
-  "theme": "rest",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -536,7 +502,6 @@ export const BANK = [
   "id": "w_brk_1",
   "text": "الراحة اللي بتحس فيها بالذنب مش راحة.",
   "moment": "break",
-  "theme": "wisdom",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -545,7 +510,6 @@ export const BANK = [
   "id": "s1_breath",
   "text": "عادي إنك تحس إنك تعبت. تعالَ نقعد شوية كمان.",
   "moment": "break",
-  "theme": "giving_up",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -554,7 +518,6 @@ export const BANK = [
   "id": "s2_small",
   "text": "جلسة صغيرة خالص أحسن من جلسة مش موجودة.",
   "moment": "break",
-  "theme": "small_start",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -563,7 +526,6 @@ export const BANK = [
   "id": "q_lamott_2",
   "text": "Almost everything will work again if you unplug it for a few minutes, including you.",
   "moment": "break",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -578,7 +540,6 @@ export const BANK = [
   "id": "end_logged",
   "text": "الجلسة قفلت. اللي عملته النهاردة اتسجل، ومش لازم تزوده.",
   "moment": "session_end",
-  "theme": "close",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -587,7 +548,6 @@ export const BANK = [
   "id": "end_enough",
   "text": "خلصت اللي قدرت عليه. ده اللي بيفرق على المدى الطويل.",
   "moment": "session_end",
-  "theme": "close",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -596,7 +556,6 @@ export const BANK = [
   "id": "end_more",
   "text": "لو لسه فيك نفس، في جلسة تانية مستنياك. لو لأ، ارتاح.",
   "moment": "session_end",
-  "theme": "close",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -605,7 +564,6 @@ export const BANK = [
   "id": "end_done",
   "text": "خلصت جلسة. مفيش حاجة تانية مطلوبة منك دلوقتي.",
   "moment": "session_end",
-  "theme": "close",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -614,7 +572,6 @@ export const BANK = [
   "id": "end_tomorrow",
   "text": "اللي مش فهمته أحسن حاجة إنه يستنى بكرة. مش هيتحل وانت تعبان.",
   "moment": "session_end",
-  "theme": "close",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -623,7 +580,6 @@ export const BANK = [
   "id": "end_nocompare",
   "text": "كل يوم لوحده. خلصت النهاردة وده اللي مطلوب.",
   "moment": "session_end",
-  "theme": "close",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -632,7 +588,6 @@ export const BANK = [
   "id": "end_saved",
   "text": "قفلت. كفاية كده النهاردة.",
   "moment": "session_end",
-  "theme": "close",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -641,7 +596,6 @@ export const BANK = [
   "id": "end_unfocused",
   "text": "لو حسيت إنك كنت مش مركز، عادي. الجلسة الجاية لحاجة واحدة بس.",
   "moment": "session_end",
-  "theme": "close",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -650,7 +604,6 @@ export const BANK = [
   "id": "ay_end_usr",
   "text": "سَيَجْعَلُ ٱللَّهُ بَعْدَ عُسْرٍۢ يُسْرًۭا",
   "moment": "session_end",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -665,7 +618,6 @@ export const BANK = [
   "id": "w_end_1",
   "text": "النهاردة مش أول يوم ومش آخر يوم. ده يوم واحد.",
   "moment": "session_end",
-  "theme": "wisdom",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -674,7 +626,6 @@ export const BANK = [
   "id": "e1_slow",
   "text": "البطء مش فشل. الفشل إنك تسيبها خلاص.",
   "moment": "session_end",
-  "theme": "progress",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -683,7 +634,6 @@ export const BANK = [
   "id": "e2_pages",
   "text": "مفيش صفحة قريتها ضاعت. كلها في مكانها.",
   "moment": "session_end",
-  "theme": "progress",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -692,7 +642,6 @@ export const BANK = [
   "id": "e3_tomorrow",
   "text": "جلسة قصيرة النهاردة بتخلي بكرة أسهل.",
   "moment": "session_end",
-  "theme": "small_start",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -701,7 +650,6 @@ export const BANK = [
   "id": "e4_looks",
   "text": "الاستسلام بيبان زي نهاية، وهو في الحقيقة لحظة تعب.",
   "moment": "session_end",
-  "theme": "giving_up",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -710,7 +658,6 @@ export const BANK = [
   "id": "ar_p_7",
   "text": "اللي بيتعب في الصغر، يرتاح في الكبر.",
   "moment": "session_end",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -724,7 +671,6 @@ export const BANK = [
   "id": "q_curie_2",
   "text": "اتعلمت إن طريق التقدم مش سريع ومش ساهل.",
   "moment": "session_end",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -739,7 +685,6 @@ export const BANK = [
   "id": "gap_plan",
   "text": "مش محتاج تخطط لكل حاجة. فترة واحدة كفاية تبدأ بيها.",
   "moment": "after_gap",
-  "theme": "return",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -792,7 +737,6 @@ export const BANK = [
   "id": "scripture_4",
   "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
   "moment": "after_gap",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -816,7 +760,6 @@ export const BANK = [
   "id": "ay_gap_qunut",
   "text": "لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ",
   "moment": "after_gap",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -831,7 +774,6 @@ export const BANK = [
   "id": "ay_gap_kurh",
   "text": "وَعَسَىٰٓ أَن تَكْرَهُوا۟ شَيْـًۭٔا وَهُوَ خَيْرٌۭ لَّكُمْ",
   "moment": "after_gap",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -846,7 +788,6 @@ export const BANK = [
   "id": "w_gap_1",
   "text": "اللي فات مش هيرجع بالندم. اللي جاي في إيدك.",
   "moment": "after_gap",
-  "theme": "wisdom",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -855,7 +796,6 @@ export const BANK = [
   "id": "r1_debt",
   "text": "الغيبة مش دين عليك. جلسة واحدة بترجّعك للطريق.",
   "moment": "after_gap",
-  "theme": "return",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -864,7 +804,6 @@ export const BANK = [
   "id": "r2_nosplain",
   "text": "مش محتاج تشرح لنفسك ليه غبت. محتاج بس تقعد تاني.",
   "moment": "after_gap",
-  "theme": "return",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -873,7 +812,6 @@ export const BANK = [
   "id": "r3_opens",
   "text": "الرجوع مش بيعوّض اللي فات، بيفتح اللي جاي.",
   "moment": "after_gap",
-  "theme": "return",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -882,7 +820,6 @@ export const BANK = [
   "id": "r4_notstop",
   "text": "اللي غاب مش هيوقف اللي جاي.",
   "moment": "after_gap",
-  "theme": "return",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -891,7 +828,6 @@ export const BANK = [
   "id": "r5_tomorrow",
   "text": "لو حسيت إنك خلاص، اقعد تاني خمس دقايق. لو مش قادر، بكرة يوم تاني.",
   "moment": "after_gap",
-  "theme": "giving_up",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -900,7 +836,6 @@ export const BANK = [
   "id": "ar_p_4",
   "text": "رب ضارة نافعة.",
   "moment": "after_gap",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -914,7 +849,6 @@ export const BANK = [
   "id": "ar_p_6",
   "text": "ما حكّ جلدك مثل ظفرك.",
   "moment": "after_gap",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -928,7 +862,6 @@ export const BANK = [
   "id": "q_curie_1",
   "text": "Nothing in life is to be feared, it is only to be understood.",
   "moment": "after_gap",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -943,7 +876,6 @@ export const BANK = [
   "id": "cel_period_1",
   "text": "خلصت الفترة دي كاملة. ده اللي بيفرق.",
   "moment": "celebration_regular",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -952,7 +884,6 @@ export const BANK = [
   "id": "cel_period_2",
   "text": "الوقت ده بقى مذاكرة حقيقية مش نية.",
   "moment": "celebration_regular",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -961,7 +892,6 @@ export const BANK = [
   "id": "cel_period_3",
   "text": "الفترة دي خلصت وهي محسوبة.",
   "moment": "celebration_regular",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -970,7 +900,6 @@ export const BANK = [
   "id": "cel_period_5",
   "text": "ده مش حظ. ده إنك قعدت.",
   "moment": "celebration_regular",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -979,7 +908,6 @@ export const BANK = [
   "id": "cel_period_6",
   "text": "خلّصت فترة كاملة من غير ما تسيبها في النص.",
   "moment": "celebration_regular",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -988,7 +916,6 @@ export const BANK = [
   "id": "cel_period_7",
   "text": "شغل حقيقي. الفترة الجاية بتبدأ بعد الراحة.",
   "moment": "celebration_regular",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -997,7 +924,6 @@ export const BANK = [
   "id": "cel_period_8",
   "text": "حتى لو مش فاهم كل حاجة، انت قعدت واشتغلت.",
   "moment": "celebration_regular",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1006,7 +932,6 @@ export const BANK = [
   "id": "w_cel_1",
   "text": "الشغل اللي بتعمله وانت مش حاسس بيه هو اللي بيفرق.",
   "moment": "celebration_regular",
-  "theme": "wisdom",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1015,7 +940,6 @@ export const BANK = [
   "id": "c1_return",
   "text": "اللي بيوقف شوية ويرجع بيكمّل أكتر من اللي بيجري ويقف.",
   "moment": "celebration_regular",
-  "theme": "progress",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1024,7 +948,6 @@ export const BANK = [
   "id": "c2_carry",
   "text": "اللي بيتعب دلوقتي هو اللي بيشيل اللي جاي.",
   "moment": "celebration_regular",
-  "theme": "progress",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1033,7 +956,6 @@ export const BANK = [
   "id": "q_franklin_1",
   "text": "Well done is better than well said.",
   "moment": "celebration_regular",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -1048,7 +970,6 @@ export const BANK = [
   "id": "q_lamott_3",
   "text": "الكمالية صوت بيعطّلك، مش صاحبك.",
   "moment": "celebration_regular",
-  "theme": "quote",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -1063,7 +984,6 @@ export const BANK = [
   "id": "cel_big_1",
   "text": "الجلسة خلصت. قعدت من أولها لآخرها.",
   "moment": "celebration_big",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1072,7 +992,6 @@ export const BANK = [
   "id": "cel_big_2",
   "text": "خلصتها. الجلسة دي بقت وراك.",
   "moment": "celebration_big",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1081,7 +1000,6 @@ export const BANK = [
   "id": "cel_big_3",
   "text": "كل دقيقة في الجلسة دي انت اللي عملتها.",
   "moment": "celebration_big",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1090,7 +1008,6 @@ export const BANK = [
   "id": "cel_big_4",
   "text": "قعدت وخلصت من غير ما تقوم في النص.",
   "moment": "celebration_big",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1099,7 +1016,6 @@ export const BANK = [
   "id": "cel_big_5",
   "text": "خلصت النهاردة اللي عليك. الباقي بكرة.",
   "moment": "celebration_big",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1108,7 +1024,6 @@ export const BANK = [
   "id": "cel_big_6",
   "text": "يوم فيه جلسة كاملة، مش يوم فاضي.",
   "moment": "celebration_big",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1117,7 +1032,6 @@ export const BANK = [
   "id": "cel_big_7",
   "text": "متبصش للناقص. بص للي قعدت عمله في الجلسة دي.",
   "moment": "celebration_big",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1126,7 +1040,6 @@ export const BANK = [
   "id": "ay_big_jahadu",
   "text": "وَٱلَّذِينَ جَٰهَدُوا۟ فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا",
   "moment": "celebration_big",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -1141,7 +1054,6 @@ export const BANK = [
   "id": "ay_big_ilm",
   "text": "يَرْفَعِ ٱللَّهُ ٱلَّذِينَ ءَامَنُوا۟ مِنكُمْ وَٱلَّذِينَ أُوتُوا۟ ٱلْعِلْمَ دَرَجَٰتٍۢ",
   "moment": "celebration_big",
-  "theme": "scripture",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -1156,7 +1068,6 @@ export const BANK = [
   "id": "poem_shawqi",
   "text": "وما نيل المطالب بالتمني، ولكن تؤخذ الدنيا غلابا",
   "moment": "celebration_big",
-  "theme": "poem",
   "uses_name": false,
   "emoji": false,
   "source": {
@@ -1168,7 +1079,6 @@ export const BANK = [
   "id": "g1_once",
   "text": "كل حاجة كبيرة كانت يوم من الأيام حاجة صغيرة حد بدأها.",
   "moment": "celebration_big",
-  "theme": "small_start",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1177,7 +1087,6 @@ export const BANK = [
   "id": "g2_halfhour",
   "text": "نص ساعة النهاردة أحسن من ساعتين بكرة.",
   "moment": "celebration_big",
-  "theme": "small_start",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1186,7 +1095,6 @@ export const BANK = [
   "id": "ar_p_10",
   "text": "قيمة كل امرئ ما يُحسن.",
   "moment": "celebration_big",
-  "theme": "proverb",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging",
@@ -1209,7 +1117,6 @@ export const BANK = [
   "id": "cel_first_today_2",
   "text": "بدأت النهاردة. الباقي بيمشي أسهل بعد أول جلسة.",
   "moment": "celebration_first_today",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1218,7 +1125,6 @@ export const BANK = [
   "id": "ft_1",
   "text": "أول جلسة النهاردة خلصت. اليوم بقى يوم مذاكرة مش يوم نية.",
   "moment": "celebration_first_today",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1227,7 +1133,6 @@ export const BANK = [
   "id": "ft_2",
   "text": "أول واحدة في اليوم هي اللي بتخلي الباقي أسهل.",
   "moment": "celebration_first_today",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1236,7 +1141,6 @@ export const BANK = [
   "id": "ft_3",
   "text": "ده أول شغل النهاردة. الباقي بقى عادة مش بداية.",
   "moment": "celebration_first_today",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1245,7 +1149,6 @@ export const BANK = [
   "id": "ft_4",
   "text": "خلصت الأولى. لو عملت واحدة كمان النهاردة يبقى يوم كامل.",
   "moment": "celebration_first_today",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1262,7 +1165,6 @@ export const BANK = [
   "id": "cel_first_ever_2",
   "text": "أول جلسة ليك خلصت. اتعلم حاجة واحدة: انت بتقدر تقعد.",
   "moment": "celebration_first_ever",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1271,7 +1173,6 @@ export const BANK = [
   "id": "f1_pretty",
   "text": "البداية مش لازم تبقى حلوة. لازم تبقى موجودة.",
   "moment": "celebration_first_ever",
-  "theme": "small_start",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1280,7 +1181,6 @@ export const BANK = [
   "id": "fe_1",
   "text": "أول جلسة ليك هنا. الباقي هيمشي أسهل بعد كده.",
   "moment": "celebration_first_ever",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1289,7 +1189,6 @@ export const BANK = [
   "id": "fe_2",
   "text": "بدأت. ده أصعب قرار في الحكاية كلها.",
   "moment": "celebration_first_ever",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1298,7 +1197,6 @@ export const BANK = [
   "id": "fe_3",
   "text": "دي أول واحدة، ومش آخر واحدة.",
   "moment": "celebration_first_ever",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1315,7 +1213,6 @@ export const BANK = [
   "id": "cel_return_2",
   "text": "رجعت بعد غيبة. الرجوع أصعب من الاستمرار، وانت عملته.",
   "moment": "celebration_return",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1324,7 +1221,6 @@ export const BANK = [
   "id": "v1_standing",
   "text": "مش لازم تبدأ من فوق. ابدأ من المكان اللي انت واقف فيه.",
   "moment": "celebration_return",
-  "theme": "small_start",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1333,7 +1229,6 @@ export const BANK = [
   "id": "rt_1",
   "text": "رجعت. الجلسة دي بتفتح اللي بعدها.",
   "moment": "celebration_return",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1342,7 +1237,6 @@ export const BANK = [
   "id": "rt_2",
   "text": "الغيبة خلصت من هنا. الشغل بدأ تاني.",
   "moment": "celebration_return",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1351,7 +1245,6 @@ export const BANK = [
   "id": "rt_3",
   "text": "رجعت تقعد تاني. ده اللي بيفرق.",
   "moment": "celebration_return",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1368,7 +1261,6 @@ export const BANK = [
   "id": "cel_week_2",
   "text": "هدف الأسبوع اتحقق. متزودش عليه النهاردة، خدها راحة.",
   "moment": "celebration_weekly_goal",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1377,7 +1269,6 @@ export const BANK = [
   "id": "wg_1",
   "text": "هدف الأسبوع خلص. اللي عملته ده وقت انت عشته.",
   "moment": "celebration_weekly_goal",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1386,7 +1277,6 @@ export const BANK = [
   "id": "wg_2",
   "text": "وصلت للهدف. خدها راحة، انت محتاجها.",
   "moment": "celebration_weekly_goal",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1395,7 +1285,6 @@ export const BANK = [
   "id": "wg_3",
   "text": "الأسبوع ده فيه شغل حقيقي. ده مش حظ.",
   "moment": "celebration_weekly_goal",
-  "theme": "celebrate",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
@@ -1404,7 +1293,444 @@ export const BANK = [
   "id": "wg_4",
   "text": "الهدف اتحقق. اللي جاي أسهل لأنك عرفت الطريق.",
   "moment": "celebration_weekly_goal",
-  "theme": "celebrate",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "ay_brk_nawm",
+  "text": "وَجَعَلْنَا نَوْمَكُمْ سُبَاتًۭا",
+  "moment": "break",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "النبأ: 9",
+   "segment": false,
+   "full_text": "وَجَعَلْنَا نَوْمَكُمْ سُبَاتًۭا",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_brk_wahn",
+  "text": "وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟",
+  "moment": "break",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "آل عمران: 139",
+   "segment": true,
+   "full_text": "وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟ وَأَنتُمُ ٱلْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_end_ajr",
+  "text": "وَٱصْبِرْ فَإِنَّ ٱللَّهَ لَا يُضِيعُ أَجْرَ ٱلْمُحْسِنِينَ",
+  "moment": "session_end",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "هود: 115",
+   "segment": false,
+   "full_text": "وَٱصْبِرْ فَإِنَّ ٱللَّهَ لَا يُضِيعُ أَجْرَ ٱلْمُحْسِنِينَ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_reg_shukr",
+  "text": "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
+  "moment": "celebration_regular",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "إبراهيم: 7",
+   "segment": true,
+   "full_text": "وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ ۖ وَلَئِن كَفَرْتُمْ إِنَّ عَذَابِى لَشَدِيدٌۭ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_reg_nima",
+  "text": "وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ",
+  "moment": "celebration_regular",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "الضحى: 11",
+   "segment": false,
+   "full_text": "وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_ft_azm",
+  "text": "فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى ٱللَّهِ",
+  "moment": "celebration_first_today",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "آل عمران: 159",
+   "segment": true,
+   "full_text": "فَبِمَا رَحْمَةٍۢ مِّنَ ٱللَّهِ لِنتَ لَهُمْ ۖ وَلَوْ كُنتَ فَظًّا غَلِيظَ ٱلْقَلْبِ لَٱنفَضُّوا۟ مِنْ حَوْلِكَ ۖ فَٱعْفُ عَنْهُمْ وَٱسْتَغْفِرْ لَهُمْ وَشَاوِرْهُمْ فِى ٱلْأَمْرِ ۖ فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى ٱللَّهِ ۚ إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُتَوَكِّلِينَ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_ft_taq",
+  "text": "فَٱتَّقُوا۟ ٱللَّهَ مَا ٱسْتَطَعْتُمْ",
+  "moment": "celebration_first_today",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "التغابن: 16",
+   "segment": true,
+   "full_text": "فَٱتَّقُوا۟ ٱللَّهَ مَا ٱسْتَطَعْتُمْ وَٱسْمَعُوا۟ وَأَطِيعُوا۟ وَأَنفِقُوا۟ خَيْرًۭا لِّأَنفُسِكُمْ ۗ وَمَن يُوقَ شُحَّ نَفْسِهِۦ فَأُو۟لَٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_fe_ilm",
+  "text": "قُلْ هَلْ يَسْتَوِى ٱلَّذِينَ يَعْلَمُونَ وَٱلَّذِينَ لَا يَعْلَمُونَ",
+  "moment": "celebration_first_ever",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "الزمر: 9",
+   "segment": true,
+   "full_text": "أَمَّنْ هُوَ قَٰنِتٌ ءَانَآءَ ٱلَّيْلِ سَاجِدًۭا وَقَآئِمًۭا يَحْذَرُ ٱلْءَاخِرَةَ وَيَرْجُوا۟ رَحْمَةَ رَبِّهِۦ ۗ قُلْ هَلْ يَسْتَوِى ٱلَّذِينَ يَعْلَمُونَ وَٱلَّذِينَ لَا يَعْلَمُونَ ۗ إِنَّمَا يَتَذَكَّرُ أُو۟لُوا۟ ٱلْأَلْبَٰبِ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_fe_usr",
+  "text": "فَسَنُيَسِّرُهُۥ لِلْيُسْرَىٰ",
+  "moment": "celebration_first_ever",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "الليل: 7",
+   "segment": false,
+   "full_text": "فَسَنُيَسِّرُهُۥ لِلْيُسْرَىٰ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_rt_qarib",
+  "text": "وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ",
+  "moment": "celebration_return",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "البقرة: 186",
+   "segment": true,
+   "full_text": "وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا۟ لِى وَلْيُؤْمِنُوا۟ بِى لَعَلَّهُمْ يَرْشُدُونَ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_rt_wakil",
+  "text": "وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ",
+  "moment": "celebration_return",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "الطلاق: 3",
+   "segment": true,
+   "full_text": "وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ ۚ إِنَّ ٱللَّهَ بَٰلِغُ أَمْرِهِۦ ۚ قَدْ جَعَلَ ٱللَّهُ لِكُلِّ شَىْءٍۢ قَدْرًۭا",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_wk_ihsan",
+  "text": "هَلْ جَزَآءُ ٱلْإِحْسَٰنِ إِلَّا ٱلْإِحْسَٰنُ",
+  "moment": "celebration_weekly_goal",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "الرحمن: 60",
+   "segment": false,
+   "full_text": "هَلْ جَزَآءُ ٱلْإِحْسَٰنِ إِلَّا ٱلْإِحْسَٰنُ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_wk_dhikr",
+  "text": "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ",
+  "moment": "celebration_weekly_goal",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "البقرة: 152",
+   "segment": true,
+   "full_text": "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "po_mid_azm",
+  "text": "على قدر أهل العزم تأتي العزائم، وتأتي على قدر الكرام المكارم",
+  "moment": "mid_session",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "poem",
+   "display": "المتنبي"
+  }
+ },
+ {
+  "id": "hd_brk_badan",
+  "text": "إِنَّ لِبَدَنِكَ عَلَيْكَ حَقًّا",
+  "moment": "break",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "hadith",
+   "display": "البخاري: 1975"
+  }
+ },
+ {
+  "id": "po_end_ghamir",
+  "text": "إذا غامرت في شرف مروم، فلا تقنع بما دون النجوم",
+  "moment": "session_end",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "poem",
+   "display": "المتنبي"
+  }
+ },
+ {
+  "id": "hd_reg_shukr",
+  "text": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+  "moment": "celebration_regular",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "hadith",
+   "display": "أبو داود: 1522"
+  }
+ },
+ {
+  "id": "hd_ft_niyyat",
+  "text": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ",
+  "moment": "celebration_first_today",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "hadith",
+   "display": "البخاري: 1"
+  }
+ },
+ {
+  "id": "hd_fe_tariq",
+  "text": "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ طَرِيقًا إِلَى الْجَنَّةِ",
+  "moment": "celebration_first_ever",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "hadith",
+   "display": "مسلم: 2699"
+  }
+ },
+ {
+  "id": "po_rt_majd",
+  "text": "ولا تحسب المجد تمرًا أنت آكله، لن تبلغ المجد حتى تلعق الصبر",
+  "moment": "celebration_return",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "poem",
+   "display": "بيت شعر"
+  }
+ },
+ {
+  "id": "po_wk_kadd",
+  "text": "بقدر الكد تكتسب المعالي، ومن طلب العلا سهر الليالي",
+  "moment": "celebration_weekly_goal",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "poem",
+   "display": "بيت شعر"
+  }
+ },
+ {
+  "id": "st_here",
+  "text": "مش لازم تكون فايق. لازم تكون هنا.",
+  "moment": "session_start",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "st_niyya",
+  "text": "قبل ما تبدأ، خد نفس واحد وسمّي نيتك.",
+  "moment": "session_start",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "st_notexam",
+  "text": "الجلسة دي مش امتحان. دي وقت انت اخترته لنفسك.",
+  "moment": "session_start",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "st_easy",
+  "text": "لو دماغك لسه مش معاك، ابدأ بالحاجة السهلة وهييجي معاك.",
+  "moment": "session_start",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "st_alone",
+  "text": "مفيش حد بيحاسبك دلوقتي. دي ساعة بينك وبين نفسك.",
+  "moment": "session_start",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "st_open",
+  "text": "مش عايز منك تركيز كامل. عايز منك تقعد وتفتح.",
+  "moment": "session_start",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "md_notfail",
+  "text": "لو قريت ومش فاهم، ده مش فشل. ده جزء من الفهم.",
+  "moment": "mid_session",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "md_norace",
+  "text": "خد وقتك. الفهم مش مسابقة.",
+  "moment": "mid_session",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "md_half",
+  "text": "انت في النص، والنص أصعب مكان. كمّل شوية كمان.",
+  "moment": "mid_session",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "md_tired",
+  "text": "التعب دلوقتي مش علامة إنك غلط. ده علامة إنك شغال.",
+  "moment": "mid_session",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "md_back",
+  "text": "لو دماغك لفت، ارجع لآخر حاجة فهمتها وابدأ منها.",
+  "moment": "mid_session",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "gp_notlost",
+  "text": "الغيبة مش بتلغي اللي اتعلمته.",
+  "moment": "after_gap",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "gp_from_here",
+  "text": "مش محتاج تبدأ من الأول. ابدأ من اللي انت واقف عنده.",
+  "moment": "after_gap",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "gp_once",
+  "text": "رجوع واحد بيفرق أكتر من عشر بدايات.",
+  "moment": "after_gap",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "rg_yours",
+  "text": "الفترة خلصت، وانت اللي خليتها تخلص.",
+  "moment": "celebration_regular",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "ft_door",
+  "text": "أول جلسة في اليوم هي اللي بتفتح الباب للباقي.",
+  "moment": "celebration_first_today",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "fe_starts",
+  "text": "النهارده أول يوم بتسجله. من هنا الحكاية بتبدأ تتحسب.",
+  "moment": "celebration_first_ever",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "ft_small",
+  "text": "بداية اليوم بحاجة صغيرة، وهي اللي بتفرق.",
+  "moment": "celebration_first_today",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "fe_first",
+  "text": "دي أول مرة، وأول مرة دايمًا أصعب وأحلى.",
+  "moment": "celebration_first_ever",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "rt_back",
+  "text": "رجعت، وده اللي بيفرق.",
+  "moment": "celebration_return",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "wk_walk",
+  "text": "الهدف اتحقق لأنك مشيت عليه، مش لأنه كان سهل.",
+  "moment": "celebration_weekly_goal",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"

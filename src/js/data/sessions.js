@@ -6,7 +6,7 @@ import { requireDb, humanError, getAuthUser } from '../lib/supabase.js';
 import * as cache from './cache.js';
 import { getBundle } from './bundle.js';
 
-const ROW = 'id, title, goal, starts_at, periods, period_minutes, break_minutes, visibility, closed_at, ' +
+const ROW = 'id, title, goal, starts_at, periods, period_minutes, break_minutes, visibility, closed_at, paused_at, ' +
   'owner_id, file_id, subject_id, profiles!sessions_owner_id_fkey(full_name, avatar_path), ' +
   'subjects(name), files(title)';
 
