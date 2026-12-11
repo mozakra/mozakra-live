@@ -9,6 +9,7 @@ import { toast } from '../components.js';
 import { CONFIG } from '../../lib/config.js';
 import { t12 } from '../../lib/format.js';
 import { listMessages, sendMessage } from '../../data/chat.js';
+import { serverNow } from '../../lib/clock.js';
 
 // أول تركيب بعد تحميل الصفحة: ننزل لآخر الشات. أي إعادة رسم بعد كده بتحافظ على المكان.
 let firstMount = true;
@@ -130,6 +131,7 @@ export function mountChat(root, ctx, sessionId, opts) {
       '<div class="msg-b">' + esc(m.body) +
         '<span class="msg-t">' + esc(clockTxt(m.created_at)) + '</span></div>';
     if (m.id) div.dataset.id = m.id;
+    div.dataset.ts = m.created_at || '';
     return div;
   }
 
@@ -144,6 +146,24 @@ export function mountChat(root, ctx, sessionId, opts) {
     }
   }
 
+  /** الرسالة بتتحط في مكانها حسب created_at (والتعادل بالـid)، مش على الآخر بالضرورة */
+  function insertSorted(el) {
+    const ts = el.dataset.ts || '';
+    const id = el.dataset.id || '';
+    if (!ts) { box.appendChild(el); return; }
+    const kids = box.querySelectorAll('.msg');
+    for (let i = 0; i < kids.length; i++) {
+      const k = kids[i];
+      const kts = k.dataset.ts || '';
+      if (!kts) continue;
+      if (kts > ts || (kts === ts && id && k.dataset.id && k.dataset.id > id)) {
+        box.insertBefore(el, k);
+        return;
+      }
+    }
+    box.appendChild(el);
+  }
+
   /** إضافة رسالة من غير أي مسح للي موجود */
   function append(m) {
     const atBottom = nearBottom();
@@ -151,7 +171,7 @@ export function mountChat(root, ctx, sessionId, opts) {
     if (ph) ph.remove();
     const mine = m.user_id === myId;
     const el = msgEl(m, mine);
-    box.appendChild(el);
+    insertSorted(el);
     markLast();
     afterAppend(atBottom);
     return el;
@@ -186,11 +206,13 @@ export function mountChat(root, ctx, sessionId, opts) {
     if (row.id && box.querySelector('[data-id="' + row.id + '"]')) return;
     // رسالتنا هي؟ بنأكد الرسالة المتفائلة بدل ما نضيف نسخة تانية
     if (row.user_id === myId) {
-      const hit = pending.filter(function (p) { return !p.done && p.body === row.body; })[0];
+      // بنربط الرسالة المتفائلة اللي لسه من غير id — مش بمطابقة النص لرسالة ليها id
+      const hit = pending.filter(function (p) { return !p.done && !p.el.dataset.id; })[0];
       if (hit) {
         hit.done = true;
         hit.el.classList.remove('msg-pending');
         if (row.id) hit.el.dataset.id = row.id;
+        if (row.created_at) { hit.el.dataset.ts = row.created_at; insertSorted(hit.el); markLast(); }
         return;
       }
     }
@@ -211,6 +233,7 @@ export function mountChat(root, ctx, sessionId, opts) {
       rec.done = true;
       el.classList.remove('msg-pending');
       if (row && row.id) el.dataset.id = row.id;
+      if (row && row.created_at) { el.dataset.ts = row.created_at; insertSorted(el); markLast(); }
     } catch (err) {
       el.classList.remove('msg-pending');
       el.classList.add('msg-fail');
@@ -231,9 +254,11 @@ export function mountChat(root, ctx, sessionId, opts) {
       if (!text) return;
       const ph = box.querySelector('.state-note');
       if (ph) ph.remove();
-      const el = msgEl({ body: text, user_id: myId, created_at: new Date().toISOString() }, true);
+      // وقت السيرفر مش وقت الجهاز (serverNow مضبوط على ساعة السيرفر)
+      const el = msgEl({ body: text, user_id: myId, created_at: new Date(serverNow()).toISOString() }, true);
       el.classList.add('msg-pending');
-      box.appendChild(el);
+      insertSorted(el);
+      markLast();
       // رسالتي أنا: ننزل لآخر الشات مهما كان مكان السكرول
       toBottom();
       input.value = '';          // بتتفضى بعد ما الرسالة ظهرت
