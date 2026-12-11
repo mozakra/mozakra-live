@@ -18,8 +18,8 @@ export function loading() {
 }
 
 /** خطأ شبكة + زرار جرب تاني */
-export function netError(kind) {
-  return errorHtml(kind);
+export function netError(kind, stuck) {
+  return errorHtml(kind, stuck);
 }
 
 /** إعدادات ناقصة (مفاتيح Supabase) */

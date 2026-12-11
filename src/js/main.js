@@ -196,11 +196,19 @@ function showLoading() {
 let netErrorShown = false;
 
 /** شاشة انقطاع: «جرب تاني» + محاولة تلقائية أول ما النت يرجع */
+let netFailCount = 0;
+let netFailAt = 0;
+
 function showNetError() {
   netErrorShown = true;
   teardown();
+  // كام مرة على نفس الحالة في وقت قصير؟ لو أكتر من مرة، الزرار بيبقى «رجوع»
+  // بدل «جرّب تاني» — الضيف كان بيلف على نفس الشاشة من غير أي تغيير.
+  const now = Date.now();
+  netFailCount = (now - netFailAt < 30000) ? netFailCount + 1 : 1;
+  netFailAt = now;
   // «مفيش نت» غير «النت موجود والسيرفر مردش»
-  paint(netError(navigator.onLine === false ? 'offline' : 'slow'));
+  paint(netError(navigator.onLine === false ? 'offline' : 'slow', netFailCount > 1));
   const retry = app.querySelector('[data-retry]');
   if (retry) retry.addEventListener('click', function () { render(); });
   if (!window.__seshNetAuto) {

@@ -31,7 +31,7 @@ export function loadingHtml() {
  * شاشة انقطاع: حالة هادية بالعربي بس. مفيش كود ولا URL ولا تقرير تقني،
  * والزرار بيحاول تاني، والتطبيق كمان بيحاول لوحده أول ما النت يرجع.
  */
-export function errorHtml(kind) {
+export function errorHtml(kind, stuck) {
   // kind: 'offline' (الجهاز نفسه مش متصل) أو 'slow' (النت موجود بس السيرفر مردش في الوقت)
   // الرسالة كانت واحدة في الحالتين وبتقول «النت قطع» والنت سليم.
   const offline = kind !== 'slow';
@@ -44,8 +44,12 @@ export function errorHtml(kind) {
     '<div class="state-icon">' + offlineIcon() + '</div>' +
     '<div class="state-t">' + esc(title) + '</div>' +
     '<div class="state-b">' + esc(body) + '</div>' +
-    '<button class="btn-line violet state-btn" type="button" data-retry>&#8635; ' +
-      esc(t('d.tryAgain')) + '</button>' +
-    '<div class="state-note">' + esc(note) + '</div>' +
+    // محاولة تانية ماوصلتش لحاجة (نفس الحالة تاني): الزرار يبقى «رجوع» بدل
+    // «جرّب تاني» اللي بيلف على نفس الشاشة من غير ما يغيّر حاجة.
+    (stuck
+      ? '<a class="btn-line violet state-btn" href="#/sessions">' + esc(t('d.stuckBack')) + '</a>'
+      : '<button class="btn-line violet state-btn" type="button" data-retry>&#8635; ' +
+        esc(t('d.tryAgain')) + '</button>') +
+    '<div class="state-note">' + esc(stuck ? t('d.stuckNote') : note) + '</div>' +
     '</div>';
 }
