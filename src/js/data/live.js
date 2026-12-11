@@ -47,7 +47,7 @@ export function subscribeLive(cb) {
  * بيرجع دالة إلغاء. أي تغيير بيتبعت مرة واحدة بعد 200ms (debounce) عشان الضغط.
  * ولما القناة ترجع بعد قطع النت بنجيب البيانات من جديد، عشان الشاشة متفضلش قديمة.
  */
-export function subscribeAll(onChange, tables, sessionId, onChat) {
+export function subscribeAll(onChange, tables, sessionId, onChat, debounceMs) {
   const sb = requireDb();
   const list = tables || ['sessions', 'session_members', 'session_requests'];
   let timer = null;
@@ -56,7 +56,7 @@ export function subscribeAll(onChange, tables, sessionId, onChat) {
   function ping(info) {
     last = info || last;
     clearTimeout(timer);
-    timer = setTimeout(function () { onChange(last); }, 700);
+    timer = setTimeout(function () { onChange(last); }, debounceMs || 700);
   }
   const ch = sb.channel('sesh-rt-' + list.join('-') + '-' + Math.random().toString(36).slice(2, 7));
   list.forEach(function (table) {

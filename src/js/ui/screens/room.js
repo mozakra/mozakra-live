@@ -114,6 +114,34 @@ function xButton(ctx, closed) {
   return '<button type="button" class="rhead-x" data-close="1" aria-label="' + label + '">' + icon + '</button>';
 }
 
+/**
+ * عدد الحاضرين في الهيدر: بيتقرا من السيرفر، وبيتحدّث مع كل حدث في الغرفة.
+ * زمان كان بيتقرا مرة واحدة عند فتح الشاشة، فالرقم بيفضل قديم بعد أي انضمام أو خروج.
+ */
+function refreshCount(root, ctx, isMember, sid) {
+  if (!qs('.rhead-m', root)) return;
+  memberCount(sid).then(function (n) {
+    if (n === null || n < 1) return;
+    const m = qs('.rhead-m', root);
+    if (!m) return;
+    const label = esc(t('d.attendeesN', { n: num(n) }));
+    const btn = m.querySelector('[data-members-open], .rhead-count');
+    if (btn) {
+      // بنحدّث النص بس: استبدال الزرار بيفقد المستمع اللي اتـربط تحت
+      const last = btn.lastChild;
+      if (last && last.nodeType === 3) last.textContent = label;
+      return;
+    }
+    if (n < 2) return;
+    const sep = m.textContent.trim() ? ' · ' : '';
+    // العضو بياخد زرار يفتح القايمة، وغير العضو العدد بس (الأسماء مش بتيجي له أصلاً)
+    m.insertAdjacentHTML('beforeend', sep + (isMember
+      ? '<button type="button" class="rhead-count" data-members-open="1">' +
+          '<span class="rc-dot" aria-hidden="true"></span>' + label + '</button>'
+      : '<span class="rhead-count"><span class="rc-dot" aria-hidden="true"></span>' + label + '</span>'));
+  }).catch(function () {});
+}
+
 /** صفوف الأعضاء: HOST للقوست و IN للباقي (وLEFT بعد القفل) */
 function memberRows(ctx, closed) {
   const list = ctx.members.filter(function (m) { return !m.silent; });
@@ -506,6 +534,7 @@ function softPatch(root, ctx, sessionId, closed, member) {
       if (nowMember !== member && !reloaded) { reloaded = true; ctx.reload(); return; }
       const box = qs('[data-members]', root);
       if (box) box.innerHTML = memberRows(ctx, closed);
+      refreshCount(root, ctx, member, sessionId);
       patchRequests(root, ctx, sessionId, res[1] || [], closed);
     } catch (e) {
       // لو التحديث الجزئي فشل منسيبش الشاشة تبوظ: بنسيب اللي معروض زي ما هو
@@ -531,7 +560,7 @@ function mount(root, ctx, sessionId, member, closed) {
     soft();
   // الشات مش هنا: عنده قناته لوحده في js/data/chat.js، ووجوده هنا كان بيشغّل استعلامين زيادة لكل رسالة
   }, ['sessions', 'session_members', 'session_requests', 'chat_messages'], sessionId,
-    function (row) { if (chatApi) chatApi.onInsert(row); }));
+    function (row) { if (chatApi) chatApi.onInsert(row); }, 250));
   // جلسة مجدولة: عدّاد تنازلي لحد البداية + زرار ستارت لصاحب الجلسة
   const count = qs('[data-countdown]', root);
   if (count) {
@@ -557,26 +586,7 @@ function mount(root, ctx, sessionId, member, closed) {
 
   // عدد الحاضرين من السيرفر: بيشتغل لغير العضو كمان (اللي مش بيوصله أي صفوف).
   // لو الدالة مش موجودة، بنسيب العدّ المحلي زي ما هو ومفيش أي رسالة خطأ.
-  memberCount(sessionId).then(function (n) {
-    if (n === null || n < 1) return;
-    const m = qs('.rhead-m', root);
-    if (!m) return;
-    const label = esc(t('d.attendeesN', { n: num(n) }));
-    const btn = m.querySelector('[data-members-open]');
-    if (btn) {
-      // بنحدّث النص بس: استبدال الزرار بيفقد المستمع اللي اتـربط تحت
-      const last = btn.lastChild;
-      if (last && last.nodeType === 3) last.textContent = label;
-      return;
-    }
-    if (n < 2) return;
-    const sep = m.textContent.trim() ? ' · ' : '';
-    // العضو بياخد زرار يفتح القايمة، وغير العضو العدد بس (الأسماء مش بتيجي له أصلاً)
-    m.insertAdjacentHTML('beforeend', sep + (member
-      ? '<button type="button" class="rhead-count" data-members-open="1">' +
-          '<span class="rc-dot" aria-hidden="true"></span>' + label + '</button>'
-      : '<span class="rhead-count"><span class="rc-dot" aria-hidden="true"></span>' + label + '</span>'));
-  }).catch(function () {});
+  refreshCount(root, ctx, member, sessionId);
 
   // طي الهيدر: بالسكرول بتاع المستخدم بس — عجلة الماوس، سحب الإصبع، أو أسهم الكيبورد.
   // أي نزول تلقائي (رسالة جديدة) أو re-render مش بيطوي ولا بيفرد.
