@@ -11,7 +11,7 @@
  * فلو لحظة مفيهاش غير جمل عادية بتفضل عادية.
  */
 
-export const WEIGHTS = { quran: 5, hadith: 4, poem: 3 };
+export const WEIGHTS = { quran: 5, hadith: 4, poem: 3, quote: 3, proverb: 3 };
 
 /** الجمل العادية بتتوزن بنبرتها. حقل tone اختياري: لو مش موجود تبقى neutral */
 export const TONE_WEIGHTS = { encouraging: 2, neutral: 1 };

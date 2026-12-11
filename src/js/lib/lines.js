@@ -53,11 +53,14 @@ export function lineCardHtml(line, name) {
   } else {
     body = esc(line.text_no_name || line.text.replace(/\{name\}\s*،?\s*/g, ''));
   }
-  const ref = (line.source && line.source.display)
-    ? '<span class="ln-ref">' + esc(line.source.display) + '</span>' : '';
+  // مفيش سطر مصدر ولا رقم آية تحت النص — المرجع مش بيتعرض خالص
   // سطر آية بياخد خط النسخ (فيه علامات المصحف)، وغيره بيفضل على خط التطبيق
   const isQuran = !!(line.source && line.source.kind === 'quran');
-  return '<div class="line-card"><p class="ln-t' + (isQuran ? ' ln-q' : '') + '">' + body + '</p>' + ref + '</div>';
+  // سطر إنجليزي: اتجاه LTR ومتوسّط، وخط لاتيني — مش خط عربي
+  const isEn = !!(line.source && line.source.lang === 'en');
+  const cls = 'ln-t' + (isQuran ? ' ln-q' : '') + (isEn ? ' ln-en' : '');
+  const dir = isEn ? ' dir="ltr"' : '';
+  return '<div class="line-card"><p class="' + cls + '"' + dir + '>' + body + '</p></div>';
 }
 
 /** جملة محددة بالـid (للسطور اللي لازم تبقى ثابتة، مش عشوائية) */
