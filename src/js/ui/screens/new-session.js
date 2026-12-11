@@ -185,10 +185,13 @@ export function newView(ctx) {
           past: t('d.pastTime'),
           range: t('d.delayInvalid')
         };
+        // خانة التأجيل فاضية = مفيش رسالة لسه: الـplaceholder جوه الخانة هو اللي بيقول المدى.
+        // قبل كده كان النص نفسه بيتكتب فوق الخانة كسطر عريض، فكان بيتكرر مرتين.
+        const emptyDelay = String((start && start.delay) || '').trim() === '';
         qs('#ns-end', root).textContent = pick.ok
           ? t('d.endsAt', { time: clock(endFor(pick.at.getTime(), state.periods, state.minutes,
             state.breakMin).toISOString()) })
-          : (why[pick.why] || t('d.delayInvalid'));
+          : (pick.why === 'range' && emptyDelay ? '' : (why[pick.why] || t('d.delayInvalid')));
       }
 
       /**
