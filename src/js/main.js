@@ -1,0 +1,382 @@
+/**
+ * نقطة التشغيل: الراوتر وحالة الدخول. مفيش كويري هنا (كله في js/data عبر ui/context).
+ * التنقل مابيمسحش الشاشة: بيحط شريط تقدم ويبدّل المحتوى لما يجهز.
+ */
+import { isConfigured } from './lib/config.js';
+import { setMode as setTheme } from './lib/theme.js';
+import { applyUi } from './lib/store.js';
+import { t } from './ui/i18n.js';
+import { esc } from './ui/dom.js';
+import { errorBox } from './ui/components.js';
+import { withTimeout } from './lib/async.js';
+import { currentSession, onAuthChange, signOut, hasStoredSession, clearStoredSession } from './data/auth.js';
+import { getMe, updateProfile } from './data/profiles.js';
+import { listTree, listDepartments } from './data/catalog.js';
+import { buildCtx, warmHome } from './ui/context.js';
+import { statusView } from './ui/screens/pending.js';
+import { missingView } from './ui/screens/gone.js';
+import * as cache from './data/cache.js';
+import { getMeFast, resetMe, prefetchScreens } from './lib/profile-cache.js';
+import { hardRefresh } from './lib/reset.js';
+import { authHtml, loading, netError, setup } from './lib/boot-screens.js';
+import { tabbar, railNav } from './ui/tabbar.js';
+import { watchVersion } from './lib/version-check.js';
+import { watchErrors, reportError } from './lib/errors.js';
+import { watchOffline } from './lib/offline.js';
+
+const app = document.getElementById('app');
+const NET_MS = 10000; // أقصى وقت للطلبات الصغيرة
+const SESSION_MS = 4000; // سؤال «فيه جلسة؟» ما يعلّقش الشاشة
+// أول فتحة بتحمّل البروفايل والشجرة مع بعض، ووقت الحمل المتزامن بيطول:
+// سقفها أعلى، ومعاها محاولتين تلقائيتين قبل شاشة «النت قطع».
+const NET_FIRST_MS = 7000;  // سقف كل نداء في أول فتحة (كان 22 ثانية = skeleton بلا نهاية)
+const ROUTE_BUDGET_MS = 16000; // ميزانية الراوتر كلها: بعدها شاشة خطأ، مش استنى أكتر
+const FIRST_TRIES = 1;      // محاولة تانية واحدة، وبعدها شاشة خطأ بزر «جرّب تاني»      // كام محاولة زيادة قبل الشاشة
+const FIRST_GAP_MS = 1000;  // الفاصل بينهم
+let firstTriesLeft = FIRST_TRIES;
+let cleanup = [];
+let treeCache = null;
+let lastUid = null;      // آخر مستخدم اترسمت شاشته
+let rendering = false;   // في رسم شغال دلوقتي
+let renderAgain = false; // اتطلب رسم وهو شغال
+let painted = false;     // هل في شاشة مرسومة بالفعل؟
+
+/** الشريط الجانبي (لاب): اسم المنصة + نفس تبويبات التنقّل */
+function paintRail(active) {
+  const rail = document.getElementById('rail');
+  if (!rail) return;
+  rail.innerHTML = '<div class="rail-brand">Sesh</div>' +
+    '<div class="rail-sub">' + (t('nav.sessions') + ' · ' + t('nav.library')) + '</div>' + railNav(active) +
+    '<div class="rail-foot">SESH</div>';
+  // مفتاح مخفي لصاحب التطبيق بس: ٥ دوسات سريعة على اسم Sesh تبدّل بين التصميم الجديد والقديم
+  const brand = rail.querySelector('.rail-brand');
+  if (brand) {
+    let taps = 0; let last = 0;
+    brand.style.cursor = 'pointer';
+    brand.addEventListener('click', function () {
+      const now = Date.now();
+      taps = (now - last < 1500) ? taps + 1 : 1;
+      last = now;
+      if (taps >= 5) { taps = 0; toggleSkin(); }
+    });
+  }
+}
+
+/** التبديل بين الشكل الجديد والكلاسيك (مش معروض للمستخدم العادي) */
+function toggleSkin() {
+  const now = document.documentElement.getAttribute('data-skin') === 'classic' ? 'light-a' : 'classic';
+  setTheme(now);
+}
+
+/** اسم التبويب النشط من المسار */
+function activeTab() {
+  const raw = (location.hash || '#/home').replace(/^#\/?/, '').split('?')[0];
+  const name = raw.split('/')[0] || 'home';
+  if (name === 'new') return 'home';
+  if (name === 'file' || name === 'upload') return 'library';
+  if (name === 'session' || name === 'room') return 'home';
+  if (name === 'admin') return 'profile';
+  return name;
+}
+
+/** رسم أي شاشة: بيشيل علامة الشل الأولي عشان شبكة الأمان ماتشتغلش بالغلط */
+function paint(html) {
+  // قياس وقت الرسم: أول رسم بالمللي من بداية الصفحة، عشان أي بطء يبان بالرقم
+  if (!window.__seshPainted) {
+    window.__seshPainted = true;
+    try { console.log('[boot] first-paint ' + Math.round(performance.now()) + 'ms'); } catch (e) {}
+  }
+  app.removeAttribute('data-shell');
+  app.removeAttribute('data-busy');
+  app.innerHTML = html;
+  painted = true;
+  paintRail(activeTab());
+  // لو الشاشة فيها شريط أكشن ثابت: الـFAB يختفي والصفحة تاخد مساحة تحت
+  document.body.classList.toggle('has-cta', Boolean(app.querySelector('.ctabar')));
+  // شاشات الحساب من غير شريط جانبي
+  document.body.classList.toggle('auth', Boolean(app.querySelector('.auth-wrap, .statuspage')));
+}
+
+/** شريط تقدم رفيع بدل مسح الشاشة */
+function busy(on) {
+  if (on) app.setAttribute('data-busy', '1');
+  else app.removeAttribute('data-busy');
+}
+
+/** تفكيك اشتراكات الشاشة السابقة */
+function teardown() {
+  cleanup.forEach(function (fn) { try { fn(); } catch (e) {} });
+  cleanup = [];
+}
+
+/** المسار الحالي */
+
+
+/** المتبقي من ميزانية الراوتر: أي نداء ما يعديش الباقي (عشان المجموع ما يتعداش 16 ثانية) */
+function budget(ms, started) {
+  return Math.max(1500, Math.min(ms, routeBudget() - (Date.now() - started)));
+}
+
+/**
+ * أول راوت بعد الدخول بياخد وقت أطول: المستخدم لسه خارج من فورم الدخول ومستني،
+ * والسيرفر ساعتها بيرد بطيء (مقيس: profiles 8.4 ثانية، profile_private 9.6 ثانية).
+ * بدل ما نطلّع له شاشة فشل في أول ثانية، بنديه 25 ثانية، وبعدها بس شاشة الخطأ.
+ */
+function routeBudget() {
+  const since = window.__seshSignedInAt || 0;
+  return (since && Date.now() - since < 45000) ? 25000 : ROUTE_BUDGET_MS;
+}
+
+/** معرّف UUID سليم؟ (نفس الشكل اللي الداتابيز بتقبله) */
+function isUuid(v) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ''));
+}
+
+function route() {
+  const raw = (location.hash || '#/home').replace(/^#\/?/, '');
+  const clean = raw.split('?')[0];
+  const parts = clean.split('/').filter(Boolean);
+  const name = parts[0] || 'home';
+  return {
+    name: name === 'room' ? 'session' : name,
+    id: parts[1] || null,
+    query: new URLSearchParams(raw.split('?')[1] || '')
+  };
+}
+
+/** شجرة المواد (كاش في الذاكرة + في sessionStorage لمدة 10 دقايق) */
+async function getTree() {
+  if (treeCache) return treeCache;
+  try {
+    const raw = sessionStorage.getItem('sesh:tree');
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && o.t && Date.now() - o.t < 600000 && o.v) { treeCache = o.v; return treeCache; }
+    }
+  } catch (e) {}
+  treeCache = await listTree();
+  try { sessionStorage.setItem('sesh:tree', JSON.stringify({ t: Date.now(), v: treeCache })); } catch (e) {}
+  return treeCache;
+}
+
+/** شاشة الدخول */
+function showAuth(mode) {
+  teardown();
+  const v = authHtml(mode);
+  paint(v.html);
+  const extra = v.mount ? v.mount(app) : null;
+  if (typeof extra === 'function') cleanup.push(extra);
+}
+
+/** وضع شاشة الحساب حسب المسار */
+function authMode(r) {
+  if (r.name === 'signup') return 'signup';
+  if (r.name === 'reset') return 'reset';
+  return 'signin';
+}
+
+/** شاشة تحميل */
+function showLoading() {
+  teardown();
+  paint(loading());
+}
+
+/** شاشة انقطاع: «جرب تاني» + محاولة تلقائية أول ما النت يرجع */
+function showNetError() {
+  teardown();
+  // «مفيش نت» غير «النت موجود والسيرفر مردش»
+  paint(netError(navigator.onLine === false ? 'offline' : 'slow'));
+  const retry = app.querySelector('[data-retry]');
+  if (retry) retry.addEventListener('click', function () { render(); });
+  if (!window.__seshNetAuto) {
+    window.__seshNetAuto = true;
+    window.addEventListener('online', function () { render(); });
+  }
+}
+
+/** الملف الشخصي مع محاولة تانية */
+async function loadMe() {
+  let me = await getMe();
+  if (!me) {
+    await new Promise(function (res) { setTimeout(res, 800); });
+    me = await getMe();
+  }
+  // المظهر المحفوظ على الحساب بيكسب على المحفوظ في المتصفح (يفضل على أي جهاز).
+  // لو العمود لسه مش موجود، بنكمل بالمحفوظ محليًا من غير أي كسر.
+  if (me && me.theme) setTheme(me.theme);
+  return me;
+}
+
+/**
+ * رسم واحد في المرة: عند البداية بيوصل أكتر من حدث مصادقة ورا بعض،
+ * وكل واحد كان بيرسم ويعيد نفس الاستعلامات. لو في رسم شغال، بنعلّم إن
+ * في واحد مطلوب بعده وبيتنفذ لما يخلص — مفيش رسم بيضيع.
+ */
+async function render() {
+  if (rendering) { renderAgain = true; return; }
+  rendering = true;
+  try { await renderOnce(); }
+  finally {
+    rendering = false;
+    if (renderAgain) { renderAgain = false; render(); }
+  }
+}
+
+/** رسم الشاشة الحالية (مرة واحدة) */
+async function renderOnce() {
+  if (!isConfigured()) { paint(setup()); return; }
+  // بانر «النت قطع» + إعادة اتصال تلقائية لما يرجع
+  watchOffline(function () { cache.clear(); render(); });
+  // شاشة الباسورد الجديد بس للينك استرجاع حقيقي: لازم access_token في اللينك نفسه
+  // (Supabase بتحطه لما تبعت لينك الاسترجاع). أي حد يكتب #/auth?type=recovery بإيده
+  // أو مستخدم عادي فاتح اللينك بعد ما استخدمه = «اللينك غلط أو منتهي».
+  const hashNow = location.hash || '';
+  if (hashNow.indexOf('type=recovery') >= 0) {
+    if (hashNow.indexOf('access_token=') >= 0) { showAuth('recover'); return; }
+    teardown();
+    paint(missingView('d.badLink', 'd.badLinkNote', '#/auth', t('d.signIn')).html);
+    return;
+  }
+
+  const r = route();
+  // لينك فيه معرّف مش UUID (زي #/file/not-a-uuid) عمره ما هيرجع نتيجة:
+  // منستناش السيرفر، بنقول للمستخدم على طول إن الحاجة مش موجودة.
+  if ((r.name === 'file' || r.name === 'session') && r.id && !isUuid(r.id)) {
+    const v = r.name === 'file'
+      ? missingView('d.fileMissing', 'd.fileMissingNote', '#/library', t('nav.library'))
+      : missingView('d.sessionMissing', 'd.sessionMissingNote', '#/sessions', t('nav.sessions'));
+    teardown();
+    paint(v.html);
+    return;
+  }
+  // مفيش جلسة محفوظة على الجهاز؟ يبقى شاشة الدخول تظهر فورًا من غير أي نداء شبكة
+  if (!hasStoredSession()) {
+    // لينك جلسة وانت مش مسجل؟ بنفتكر اللينك ونرجعله بعد الدخول
+    if (r.name === 'session' && r.id) {
+      try { sessionStorage.setItem('sesh:returnTo', location.hash); } catch (e) {}
+    }
+    showAuth(authMode(r));
+    return;
+  }
+  if (r.name === 'auth' || r.name === 'signup' || r.name === 'reset') {
+    showAuth(r.name === 'auth' ? 'signin' : r.name);
+    return;
+  }
+
+  // لو في شاشة مرسومة، منمسحهاش: بنعرض شريط تقدم رفيع ونبدّلها لما البيانات تجهز
+  const routeStarted = Date.now();
+  if (painted) busy(true); else showLoading();
+  try {
+    const session = await withTimeout(currentSession(), budget(SESSION_MS, routeStarted), t('net.timeout'));
+    lastUid = session && session.user ? session.user.id : null;
+    // جلسة فاضية ومعندناش نت؟ دي مش "مش مسجل"، دي شبكة: نرميها لمسار إعادة المحاولة
+    if (!session) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('offline');
+      showAuth('signin');
+      return;
+    }
+    // بيانات الرئيسية مستقلة عن الملف الشخصي والشجرة: بنبدأها هنا بدل ما تستنى الموجة الأولى
+    if (r.name === 'home') warmHome();
+    // الملف الشخصي والشجرة مستقلين: بنجيبهم مع بعض بدل رحلة ورا رحلة
+    const both = await Promise.all([
+      withTimeout(getMeFast(loadMe), budget(NET_FIRST_MS, routeStarted), t('net.timeout')),
+      withTimeout(getTree(), budget(NET_FIRST_MS, routeStarted), t('net.timeout'))
+    ]);
+    const me = both[0];
+    if (!me) { await signOut(); showAuth('signin'); return; }
+    firstTriesLeft = FIRST_TRIES;   // الشبكة رجعت: المحاولات الزيادة بتترجع كاملة
+    const tree = both[1];
+    // حساب مستني موافقة أو موقوف: شاشة توضيحية بدل قوايم فاضية
+    if (me.status && me.status !== 'active') {
+      // شاشة الحالة: مفيش تنقّل ولا شريط جانبي، بس اختيار القسم والسنة للمعلّق
+      const sv = statusView(me.status === 'suspended' ? 'suspended' : 'pending',
+        // لو كتالوج الأقسام مش متاح للمعلّق (RLS) منعرضش اختيار فاضي
+        { me: me, tree: tree, departments: await listDepartments().catch(function () { return []; }) },
+        {
+          onSignOut: function () { signOut().then(function () { location.hash = '#/auth'; }); },
+          onSave: function (patch) {
+            return updateProfile(patch).then(function (row) {
+              me.department_id = row.department_id; me.year_id = row.year_id;
+            });
+          }
+        });
+      teardown();
+      paint(sv.html);
+      sv.mount(app);
+      return;
+    }
+    const ctx = await withTimeout(buildCtx(r, me, tree), budget(NET_FIRST_MS, routeStarted), t('net.timeout'));
+    teardown();
+    cleanup = ctx._cleanup;
+    paint(ctx.view.html + tabbar(activeTab()));
+    // الـmount ممكن يرجّع دالة تنظيف: لازم تتحفظ وتتنفذ عند الخروج من الشاشة
+    const extra = ctx.view.mount ? ctx.view.mount(app) : null;
+    if (typeof extra === 'function') cleanup.push(extra);
+    // الغرفة المفتوحة من كاش: بنحدّث في الخلفية ونعيد الرسم بس لو البيانات اتغيرت
+    if (ctx.refresh) {
+      ctx.refresh().then(function (state) {
+        if (state === 'changed') render();
+      }).catch(function () {});
+    }
+    prefetchScreens();
+  } catch (err) {
+    console.error('[sesh] render failed:', (err && err.message) || err);
+    const msg = String((err && err.message) || '');
+    // «مش مسموح» بس (توكن غلط/منتهي/جلسة مش موجودة على السيرفر) بيرجّع لشاشة الدخول.
+    // «مش عارف أوصل» (timeout/شبكة) عمره ما يطرد مستخدم مسجّل: شاشة خطأ وزرار جرّب تاني.
+    const isAuthProblem = !/timeout|network|failed to fetch/i.test(msg) &&
+      /401|403|invalid.*token|token.*invalid|jwt|refresh_token|session.*missing|auth session/i.test(msg);
+    if (isAuthProblem) {
+      clearStoredSession();
+      showAuth('signin');
+      return;
+    }
+    // إعادة محاولة تلقائية: أول فتحة تحت حمل متزامن بتطول، مش معنى إنها وقعت
+    if (firstTriesLeft > 0 && Date.now() - routeStarted < 6000) {
+      firstTriesLeft -= 1;
+      setTimeout(render, FIRST_GAP_MS);
+      return;
+    }
+    firstTriesLeft = FIRST_TRIES;
+    showNetError();
+  }
+}
+
+/** التشغيل */
+async function boot() {
+  try { console.log('[boot] start ' + Math.round(performance.now()) + 'ms'); } catch (e) {}
+  watchErrors();    // أي خطأ أو promise مرفوض بيتسجل بدل ما يختفي
+  applyUi();
+  watchVersion();   // لو في نسخة أحدث على السيرفر، بنحدّث مرة واحدة
+  window.addEventListener('hashchange', render);
+  window.addEventListener('mozakra:render', render);
+  // أي تغيير في المنهج: بنفضى كاش الشجرة والملفات والجلسات وبعدين نرسم
+  window.addEventListener('mozakra:hard-refresh', function () {
+    treeCache = null; resetMe(); cache.clear(); hardRefresh();
+  });
+
+  window.addEventListener('mozakra:refresh-tree', function () {
+    treeCache = null;
+    cache.clear();
+    render();
+  });
+  if (!isConfigured()) { paint(setup()); return; }
+  // بانر «النت قطع» + إعادة اتصال تلقائية لما يرجع
+  watchOffline(function () { cache.clear(); render(); });
+  showLoading(); // أول حاجة المستخدم يشوفها: واجهة، مش شاشة فاضية
+  onAuthChange(function (session, event) {
+    const uid = session && session.user ? session.user.id : null;
+    // تحديث التوكن مش بيغيّر حاجة على الشاشة
+    if (event === 'TOKEN_REFRESHED') return;
+    // نفس المستخدم: الشاشة اللي مرسومة صح بالفعل
+    if (event !== 'USER_UPDATED' && uid && uid === lastUid) return;
+    // أول حدث وانت داخل أصلًا: التشغيل رسم بالفعل (أو بيرسم دلوقتي)
+    if (event === 'INITIAL_SESSION' && hasStoredSession() && (rendering || painted)) return;
+    treeCache = null; resetMe(); painted = false; cache.clear(); render();
+  });
+  render();
+  // التنضيف التلقائي للجلسات اتوقف نهائيًا: كان بيقفل جلسات شغالة بتاعة الناس
+  // لما الصفحة تعمل reload، والجلسة تختفي من عندهم. مفيش حذف أو قفل غير بقرار يدوي.
+}
+
+boot();

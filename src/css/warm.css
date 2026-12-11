@@ -1,0 +1,89 @@
+/* ===== «حب» في التصميم: حواف مدوّرة، ضوء دافي، وظل ناعم =====
+   القاعدة: مفيش زاوية حادة، مفيش أبيض ناصع ولا أسود ناصع، ومفيش حدود سودا صلبة.
+   كل حاجة بتتحرك في 200ms ease-out، فالانتقال ناعم مش قافز. */
+
+:root {
+  --r-card: 16px;
+  --r-btn: 12px;
+  --r-inp: 10px;
+  --r-chip: 12px;
+  --shadow-warm: 0 2px 8px rgba(60, 30, 10, .18);
+  --shadow-warm-lg: 0 6px 20px rgba(60, 30, 10, .22);
+  --ease: 200ms ease-out;
+}
+
+/* الكروت: مدوّرة، أفتح من الخلفية، وفيها تدرّج دافي من فوق لتحت */
+.card, .outline-card, .confirm-card, .sheet, .nowcard, .auth-card, .goalbox, .upload-box, .pickbox {
+  border-radius: var(--r-card);
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow-warm);
+}
+html[data-skin="coffee"] .card,
+html[data-skin="coffee"] .outline-card,
+html[data-skin="coffee"] .confirm-card,
+html[data-skin="coffee"] .sheet,
+html[data-skin="coffee"] .nowcard,
+html[data-skin="coffee"] .auth-card,
+html[data-skin="coffee"] .pickbox {
+  background: linear-gradient(180deg, #2E2219 0%, #261C15 100%);
+}
+html[data-skin="tea"] .card,
+html[data-skin="tea"] .outline-card,
+html[data-skin="tea"] .confirm-card,
+html[data-skin="tea"] .sheet,
+html[data-skin="tea"] .nowcard,
+html[data-skin="tea"] .auth-card,
+html[data-skin="tea"] .pickbox {
+  background: linear-gradient(180deg, #FFFAF3 0%, #FBF0E2 100%);
+}
+
+/* الأزرار: 12px، والزر الأساسي عليه ظل دافي خفيف */
+.cta-btn, .btn, .btn-line, .chip, .chipst, .numf-b, .numf-p, button, .msg-retry {
+  border-radius: var(--r-btn);
+  transition: background-color var(--ease), color var(--ease), border-color var(--ease),
+    box-shadow var(--ease), transform var(--ease), opacity var(--ease);
+}
+.cta-btn { box-shadow: 0 2px 10px rgba(120, 70, 20, .22); }
+.cta-btn:active, .btn:active, .chip:active, .numf-b:active { transform: translateY(1px); }
+
+/* الحقول: 10px */
+.inp, input, textarea, .dd-btn, .searchbar input, .composer input {
+  border-radius: var(--r-inp);
+}
+
+/* الصفوف والصور الرمزية دايرية ناعمة */
+.av, .av-lg, .sysbar-av, .rail-ic { border-radius: 50%; overflow: hidden; }
+.chiprow .chip, .fdroprow .chip { border-radius: var(--r-chip); }
+
+/* أيقونات التاب بار والشريط الجانبي: خلفية دايرية عند التفاعل */
+.tabbar a, .rail-link {
+  border-radius: var(--r-btn);
+  transition: background-color var(--ease), color var(--ease);
+}
+.tabbar a.on { background: rgba(217, 160, 91, .10); }
+html[data-skin="tea"] .tabbar a.on { background: rgba(138, 85, 39, .10); }
+.rail-link.on { background: rgba(217, 160, 91, .10); border-radius: var(--r-btn); }
+html[data-skin="tea"] .rail-link.on { background: rgba(138, 85, 39, .10); }
+
+/* الحاويات الكبيرة: مفيش زوايا حادة */
+.topband { border-radius: var(--r-card); box-shadow: var(--shadow-warm); }
+.ctabar, .tabbar, .statebar { border-radius: 0; }
+.meter { border-radius: 999px; }
+.meter i { border-radius: 999px; }
+.searchbar, .fdroprow { border-radius: var(--r-card); }
+
+/* الصور والملفات في المكتبة */
+.frow2, .srow2 { border-radius: var(--r-btn); transition: background-color var(--ease); }
+.frow2:hover, .srow2:hover { background: rgba(217, 160, 91, .06); }
+html[data-skin="tea"] .frow2:hover, html[data-skin="tea"] .srow2:hover { background: rgba(138, 85, 39, .06); }
+
+/* مفيش أبيض ناصع ولا أسود ناصع في الوضع الغامق */
+html[data-skin="coffee"] .cta-btn { color: var(--on-lemon); }
+html[data-skin="coffee"] .card, html[data-skin="coffee"] .sheet { color: var(--text); }
+
+/* الحركة ناعمة في التنقلات */
+.page, #app { transition: opacity 160ms ease-out; }
+
+/* الحالات الفاضية ما تاخدش نص الشاشة: سطر واضح بدل فراغ كبير */
+.state-note { min-height: 0; padding: 10px 0; }
+.state-b { min-height: 120px; }

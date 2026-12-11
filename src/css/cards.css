@@ -1,0 +1,90 @@
+/* الكروت والعناصر: كارت، حالة فاضية، صورة رمزية، شرائح، نجوم */
+.card {
+  background: var(--card); border-radius: var(--r); padding: 16px;
+  box-shadow: var(--sh-sm); margin-bottom: 12px;
+}
+.block-h { font-size: 14px; font-weight: 800; }
+.card-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.link { color: var(--g700); font-weight: 800; font-size: 12.5px; }
+
+.empty { text-align: center; padding: 26px 18px; }
+.empty-t { font-weight: 800; font-size: 14.5px; margin-bottom: 6px; }
+
+/* صورة رمزية */
+.av {
+  width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center;
+  background: var(--g50); color: var(--g800); font-weight: 800; font-size: 14px;
+  object-fit: cover; flex: 0 0 auto; overflow: hidden;
+}
+.av-lg { width: 42px; height: 42px; font-size: 16px; }
+
+/* شرائح الفلاتر */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 4px 0 12px; }
+.chip {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700;
+  white-space: nowrap; cursor: pointer; font-family: inherit;
+}
+.chip.on { background: var(--g800); border-color: var(--g800); color: #fff; }
+
+/* نجوم التقييم */
+.stars { display: inline-flex; gap: 4px; }
+.star { background: none; border: 0; font-size: 20px; line-height: 1; cursor: pointer; color: var(--line2); padding: 0; }
+.star.on { color: var(--warn); }
+
+/* سطر ملف */
+.file-row { display: flex; align-items: center; gap: 12px; }
+.file-ic {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--surface-2);
+  border: 1px solid var(--hair); display: grid; place-items: center; flex: 0 0 auto;
+}
+.file-body { flex: 1; min-width: 0; }
+/* block مش inline: الاسم والتاريخ كانوا بيتزحلقوا جنب العنوان ويلفوا فوقه */
+.file-t { display: block; font-weight: 800; font-size: 14px; }
+.file-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* كارت جلسة */
+.s-card { display: block; }
+.s-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.s-title { font-weight: 800; font-size: 15px; }
+.s-when { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+  padding: 5px 10px; font-size: 11.5px; font-weight: 800; background: var(--g50); color: var(--g800);
+}
+.pill.live { background: var(--surface-2); color: var(--ok); }
+.pill.muted { background: var(--surface-2); color: var(--muted); }
+.stack { display: flex; align-items: center; }
+.stack .av { margin-inline-start: -8px; border: 2px solid var(--card); }
+.stack .av:first-child { margin-inline-start: 0; }
+
+/* جدول صغير للمعلومات */
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+.kv:last-child { border-bottom: 0; }
+.kv b { font-weight: 800; }
+
+/* حجز مساحة أرقام الرئيسية قبل وصولها: الصندوق ثابت الارتفاع، فاللي تحت ميتزحش (CLS = 0) */
+.home .headrow { min-height: 134px; }
+/* مربع هدف الأسبوع: حشو جوّه عشان النص ما يلمسش الحد، وخلفية عشان الظل ما يبانش من جوه */
+.home .goalbox { min-height: 33px; padding: 14px 16px; background: var(--card); }
+.home [data-nowslot] { min-height: 111px; display: flex; flex-direction: column; justify-content: center; }
+@media (min-width: 768px) {
+  .home .headrow { min-height: 76px; }
+  .home [data-nowslot] { min-height: 147px; }
+}
+@media (min-width: 1024px) {
+  .home .headrow { min-height: 142px; }
+  .home [data-nowslot] { min-height: 144px; }
+}
+.skl-week { display: block; width: 72px; height: 34px; margin-top: 6px; }
+.skl-goal { display: block; width: 58%; height: 12px; }
+
+/* كارت "دلوقتي أو بعدين" قبل وصول البيانات: بيملا المساحة المحجوزة بالظبط */
+.nowcard-skel { flex: 1; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.skl-line { height: 14px; border-radius: 8px; background: var(--surface-2); }
+.skl-line-t { width: 62%; }
+.skl-line-m { width: 40%; height: 11px; }
+
+/* إجمالي الساعات في «حسابي»: سطر مستقل تحت العنوان، مش مزنوق جنبه */
+/* الرقم الضخم له هالة 34px: 6px مسافة كانوا بيخلّوا الهالة تلمس العنوان فوقه */
+.prof-total { margin: 20px 0 18px; }

@@ -1,0 +1,227 @@
+/**
+ * الرئيسية: شريط ليموني فوق، رقم الجلسات الشغالة، صفوف الجلسات، وشريط أكشن تحت.
+ * لو مفيش جلسات خالص: نفس اللغة بس برقم 00 وثلاث بدايات سريعة (تصميم 03).
+ * كل رقم هنا من الداتابيز، ومفيش أي بيانات وهمية.
+ */
+import { esc, qs, metaHtml } from '../dom.js';
+import { lineHtml } from '../../lib/lines.js';
+import { t } from '../i18n.js';
+import { band, head, bigNum, sessionRow, num, actionBar, ctaBar } from '../design.js';
+import { clock, untilLabel, duration, streakText, relDay, countOf } from '../../lib/format.js';
+import { liveNow } from '../../data/live.js';
+import { fileIcon, downloadIcon } from '../fileicon.js';
+
+/** تحية حسب الوقت + اسم الطالب (صباح الخير قبل الضهر، مساء الخير بعده) */
+function greeting(ctx) {
+  const h = new Date().getHours();
+  const nm = String((ctx.me && ctx.me.full_name) || '').trim();
+  const base = t(h >= 5 && h < 12 ? 'd.goodMorning' : 'd.goodEvening');
+  return nm ? base + ' يا ' + nm : base;
+}
+
+/** رقم بصيغة 01/02 */
+function pad(n) { return String(n).padStart(2, '0'); }
+
+/** وقت نهاية الجلسة بنفس حساب الداتابيز */
+export function endsAt(s) {
+  const total = s.periods * s.period_minutes + Math.max(s.periods - 1, 0) * s.break_minutes;
+  return new Date(s.starts_at).getTime() + total * 60000;
+}
+
+/** هل الجلسة شغالة دلوقتي؟ */
+export function isLive(s) {
+  return Date.now() >= new Date(s.starts_at).getTime() && Date.now() <= endsAt(s);
+}
+
+/** ساعات ودقايق بالعربي: «14 ساعة و20 دقيقة» (أرقام لاتيني) */
+export function hoursLabel(minutes) {
+  return duration(minutes);
+}
+
+/** تفاصيل الفترات بالعربي الصريح */
+export function detailsOf(s) {
+  const parts = [countOf(s.periods, 'period') + ' × ' + countOf(s.period_minutes, 'minute')];
+  if (s.break_minutes) parts.push(t('d.breakWord', { n: duration(s.break_minutes) }));
+  return parts.join(' · ');
+}
+
+/** صف جلسة موحّد */
+export function sessionRowOf(s, i, short) {
+  const live = isLive(s);
+  const closed = Boolean(s.closed_at) || Date.now() > endsAt(s);
+  return sessionRow({
+    href: '#/session/' + s.id,
+    clock: clock(s.starts_at),
+    title: s.title,
+    details: short ? (countOf(s.periods, 'period') + ' × ' + countOf(s.period_minutes, 'minute')) : detailsOf(s),
+    who: (s.profiles && s.profiles.full_name) || '',
+    goal: s.goal || '',
+    inlineStatus: Boolean(short),
+    status: live ? 'live' : (closed ? 'off' : 'soon'),
+    statusText: live ? t('d.statusLive') : (closed ? t('d.closedNow') : untilLabel(s.starts_at))
+  });
+}
+
+/** كارت جلسة (بتستخدمه شاشة الجلسات) */
+export function sessionCard(s) {
+  return sessionRow(s, 1);
+}
+
+/** مواد المستخدم من الدفعة المسجلة في بروفايله */
+function mySubjects(ctx) {
+  const year = (ctx.tree || []).filter(function (y) { return y.id === (ctx.me || {}).year_id; })[0];
+  if (!year) return [];
+  const out = [];
+  (year.terms || []).forEach(function (term) {
+    (term.subjects || []).forEach(function (sub) { out.push({ id: sub.id, label: sub.name }); });
+  });
+  return out;
+}
+
+/** كارت الجلسة الشغالة أو الجاية — واحد بس */
+function nowOrNext(list) {
+  const live = list.filter(isLive)[0];
+  const next = list.filter(function (s) { return !isLive(s) && !s.closed_at; })[0];
+  const s = live || next;
+  if (!s) {
+    return '<div class="state-b nowslot-empty" style="text-align:right">' + esc(t('d.noSessions')) + '</div>';
+  }
+  return '<div class="nowcard">' + sessionRowOf(s, 0, true) + '</div>';
+}
+
+/**
+ * مكان الكارت قبل ما الجلسات توصل: نفس ارتفاع الكارت الحقيقي،
+ * فاللي يظهر بعدين ميزحش حاجة (CLS = 0) والشاشة متنطش.
+ */
+function nowSkeleton() {
+  return '<div class="nowcard nowcard-skel" aria-busy="true">' +
+      '<div class="skl-line skl-line-t"></div><div class="skl-line skl-line-m"></div>' +
+    '</div>';
+}
+
+/** هيكل مكان رقم "الأسبوع ده" قبل ما الإحصاءات توصل (المساحة محجوزة في CSS) */
+function skelWeek() {
+  return '<span class="skl-line skl-week" aria-hidden="true"></span>';
+}
+
+/** آخر ملفات اترفعت في المكتبة */
+function latestFiles(ctx) {
+  const files = (ctx.files || []).slice(0, 3);
+  if (!files.length) return '';
+  return '<div class="section">' + esc(t('d.latestFiles')) + '</div>' +
+    files.map(function (f) {
+      const sub = f.subjects ? f.subjects.name : '';
+      return '<a class="frow2" href="#/file/' + esc(f.id) + '">' +
+        '<span class="ftype">' + fileIcon(f.mime_type) + '</span>' +
+        '<span class="fb"><span class="ft">' + esc(f.title) + '</span>' +
+          metaHtml([sub, relDay(f.created_at)]) + '</span>' +
+        '<span class="fopen" aria-hidden="true">' + downloadIcon() + '</span></a>';
+    }).join('');
+}
+
+/** آخر نشاط: آخر جلسة خلصت */
+function lastActivity(ctx) {
+  const last = ctx.stats && ctx.stats.last;
+  if (!last) return '';
+  return '<div class="section">' + esc(t('d.lastActivity')) + '</div>' +
+    '<div class="actrow"><span class="actt">' + esc(last.title) + '</span>' +
+      // المدة بتظهر بس لو الحزمة رجّعت عدد الفترات (مش مطلوبة في آخر نشاط)
+      '<span class="actm">' + esc([relDay(last.starts_at),
+        last.periods ? duration(last.periods * last.period_minutes) : '']
+        .filter(Boolean).join(' · ')) + '</span></div>';
+}
+
+/** جملة «بعد انقطاع»: بتظهر لو آخر جلسة كانت من ٣ أيام أو أكتر */
+function gapLine(ctx) {
+  const last = ctx.stats && ctx.stats.last;
+  if (!last || !last.starts_at) return '';
+  const days = (Date.now() - new Date(last.starts_at).getTime()) / 86400000;
+  if (days < 3) return '';
+  return lineHtml('after_gap', ctx.me && ctx.me.full_name, 'gap:' + String(last.starts_at).slice(0, 10));
+}
+
+/** الرئيسية = نظرة عامة: الهدف، الجلسة الشغالة/الجاية، موادك، وزرار واحد */
+export function view(ctx) {
+  const list = ctx.sessions || [];
+  const loaded = Boolean(ctx.sessions);
+  const live = list.filter(isLive).length;
+  const statsReady = Boolean(ctx.stats);
+  const stats = ctx.stats || { weekMinutes: 0, goalHours: 20, hours: 0, streak: 0 };
+  const week = stats.weekMinutes || 0;
+  const subs = mySubjects(ctx);
+  const flame = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">' +
+    '<path d="M12 2c3 4 6 6 6 10a6 6 0 1 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 1-6 2-9z"/></svg>';
+  const streak = (ctx.stats && ctx.stats.streak) || 0;
+
+  const html = '<div class="page home">' +
+    band([live ? countOf(live, 'session') + ' ' + t('d.liveAdj') : t('home.bandNone')]) +
+    // سطر «بيدرسوا» مالوش معنى لو مفيش جلسة مفتوحة أصلاً: الشريط فوق بيقولها
+    '<div class="livebar"' + (loaded && live === 0 ? ' hidden' : '') + '>' +
+      '<span class="flame">' + flame + '</span>' +
+      '<span id="live-count">' + esc(t('d.studyingNone')) + '</span>' +
+      '<span class="live-dot" hidden></span></div>' +
+    // على الديسكتوب العمود بيتقسم نصين: الحالة والجلسة يمين، والمواد وآخر حركة شمال
+    '<div class="home-col home-col--a">' +
+    '<div class="headrow">' +
+      head('', greeting(ctx), { cls: 'one-line' }) +
+      '<span data-week>' + (statsReady ? bigNum(hoursLabel(week), t('d.thisWeek'), 'txt') : skelWeek()) + '</span>' +
+    '</div>' +
+    gapLine(ctx) +
+    // العنوان بيظهر بس لما يبقى تحته حاجة فعلية
+    ((loaded && !list.length) ? '' : '<div class="section">' + esc(t('d.nowOrNext')) + '</div>') +
+    '<div data-nowslot>' + (loaded ? nowOrNext(list) : nowSkeleton()) + '</div>' +
+    '</div>' +
+    '<div class="home-col home-col--b">' +
+    '<div class="section">' + esc(t('d.yourSubjects')) + '</div>' +
+    (subs.length ? '<div class="chiprow">' + subs.slice(0, 10).map(function (s) {
+      return '<a class="chip" href="#/library?subject=' + esc(s.id) + '">' + esc(s.label) + '</a>';
+    }).join('') + '</div>' :
+      '<div class="state-note">' + esc(t('d.noSubjects')) + '</div>') +
+    '<div data-tail>' + latestFiles(ctx) + lastActivity(ctx) + '</div>' +
+    '</div>' +
+    (streak ? '<div class="streakrow"><span class="flame">' + flame + '</span>' +
+      esc(streakText(streak)) + '</div>' : '') +
+    ctaBar(t('d.startOne'), '#/new') +
+    '</div>';
+  return {
+    html: html,
+    mount: function (root) {
+      const el = root.querySelector('#live-count');
+      function paint(v) {
+        const n = v.students || 0;
+        // الجلسات المفتوحة حاجة، واللي جوه الجلسات حاجة تانية: صفر لازم يتقال بالكلام
+        if (el) el.textContent = n === 0 ? t('d.studyingNone')
+          : (n === 1 ? t('d.studyingOne') : t('d.studyingNow', { n: n }));
+        // النقطة الخضراء معناها "فيه نشاط دلوقتي": مبتظهرش والرقم صفر
+        const dot = root.querySelector('.live-dot');
+        if (dot) dot.hidden = !(n > 0);
+        // فيه حد جوه؟ يبقى السطر يظهر حتى لو الجلسات اتأخرت في التحميل
+        const bar = root.querySelector('.livebar');
+        if (bar && n > 0) bar.hidden = false;
+      }
+      if (typeof ctx.hydrate === 'function') {
+        ctx.hydrate().then(function () {
+          const w = qs('[data-week]', root);
+          const tl = qs('[data-tail]', root);
+          if (w) w.innerHTML = bigNum(hoursLabel(ctx.stats.weekMinutes || 0), t('d.thisWeek'), 'txt');
+          if (tl) tl.innerHTML = latestFiles(ctx) + lastActivity(ctx);
+          // الكارت الحقيقي بدل المحجوز
+          const slot = qs('[data-nowslot]', root);
+          if (slot && ctx.sessions) slot.innerHTML = nowOrNext(ctx.sessions);
+          const bandEl = qs('.topband', root);
+          const liveN = (ctx.sessions || []).filter(isLive).length;
+          if (bandEl) bandEl.innerHTML = '<span>' + esc(liveN
+            ? countOf(liveN, 'session') + ' ' + t('d.liveAdj') : t('home.bandNone')) + '</span>';
+        });
+      }
+      liveNow().then(paint).catch(function () {});
+      // بدل قناة realtime على كل الجلسات: نداء واحد كل دقيقة (أرخص بكتير على السيرفر)
+      const poll = setInterval(function () {
+        if (document.hidden) return;
+        liveNow().then(paint).catch(function () {});
+      }, 60000);
+      const stop = function () { clearInterval(poll); };
+      return function () { if (stop) stop(); };
+    }
+  };
+}

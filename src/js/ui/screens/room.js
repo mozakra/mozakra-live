@@ -1,0 +1,455 @@
+/**
+ * غرفة الجلسة: تايمر الفترة الحالية، الأعضاء، الملف المثبت، الشات، وطلبات الانضمام.
+ * الشكل من تصميم المصمم (02 للجلسة الشغالة و11 للجلسة المقفولة).
+ */
+import { esc, qs, busy, safeMsg } from '../dom.js';
+import { t } from '../i18n.js';
+import { subscribeAll } from '../../data/live.js';
+import { toast, thumbUrl, confirmDialog } from '../components.js';
+import { head, row, rowBtn, lockIcon, num } from '../design.js';
+import { countOf } from '../../lib/format.js';
+import { lineHtml } from '../../lib/lines.js';
+import { showCelebration, showSessionEnd } from '../celebration.js';
+import { myStats } from '../../data/stats.js';
+import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
+  listMembers, listRequests } from '../../data/sessions.js';
+import { isLive, endsAt } from './home.js';
+import { chatBlock, mountChat } from './chat.js';
+import { mountShare, shareIcon } from '../share.js';
+import { avatarUrl } from '../../data/profiles.js';
+import { serverNow, syncClock } from '../../lib/clock.js';
+
+/** جلسات اتجرب الانضمام بيها باللينك */
+const joinedOnce = new Set();
+
+/** حالة الفترة الحالية: رقمها، الباقي فيها، وهل احنا في راحة */
+function periodState(s) {
+  const pLen = (s.period_minutes || 0) * 60000;
+  const bLen = (s.break_minutes || 0) * 60000;
+  const total = s.periods || 1;
+  const cycle = pLen + bLen;
+  const elapsed = Math.max(0, serverNow() - new Date(s.starts_at).getTime());
+  const index = Math.min(total, Math.floor(elapsed / cycle) + 1);
+  const within = elapsed - (index - 1) * cycle;
+  const inBreak = within > pLen;
+  // done = عدد الفترات اللي خلصت فعلًا (بما فيها اللي خلصت ودخلنا راحتها)
+  const done = Math.min(total, Math.floor(elapsed / cycle) + (inBreak ? 1 : 0));
+  return { index: index, total: total, done: done, remain: inBreak ? cycle - within : pLen - within, inBreak: inBreak };
+}
+
+/** ثواني → 32:14 */
+function clockOf(ms) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  const mm = String(m).padStart(2, '0');
+  const ss = String(sec).padStart(2, '0');
+  return h ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+}
+
+/**
+ * رأس الغرفة: اسم الجلسة سطر واحد بحجم كبير، تحته سطر رمادي (المادة · عدد الحاضرين)،
+ * وعلى الشمال الوقت المتبقي كرقم ليموني وتحته مدة الفترة نفسها. خط فاصل رفيع تحت، مفيش ظل.
+ */
+function roomHead(ctx, closed) {
+  const s = ctx.session;
+  const st = periodState(s);
+  const subj = (s.subjects && s.subjects.name) || '';
+  // صاحب الجلسة مش في جدول الأعضاء، لكنه حاضر: العدّاد مبيقلش عن 1 طول ما هو في الغرفة
+  const list = ctx.members || [];
+  const ownerIn = list.some(function (m) { return m.user_id === s.owner_id; });
+  const n = Math.max(1, list.length + (ownerIn ? 0 : 1));
+  const meta = [subj, t('d.attendeesN', { n: num(n) })].filter(Boolean).join(' · ');
+  return '<div class="rhead">' +
+    '<div class="rhead-main">' +
+      '<div class="rhead-t" title="' + esc(s.title) + '">' + esc(s.title) + '</div>' +
+      '<div class="rhead-m">' + esc(meta) + (closed ? ' · ' + esc(t('d.locked')) : '') + '</div>' +
+    '</div>' +
+    '<div class="rhead-side">' +
+      '<span class="rhead-of">' + esc(t('d.ofMinutes', { n: num(s.period_minutes) })) + '</span>' +
+    '</div>' +
+  '</div><div class="rhead-line"></div>';
+}
+
+/** صفوف الأعضاء: HOST للقوست و IN للباقي (وLEFT بعد القفل) */
+function memberRows(ctx, closed) {
+  const list = ctx.members.filter(function (m) { return !m.silent || m.user_id === ctx.me.id; });
+  const shown = list.slice(0, 3);
+  const rest = list.length - shown.length;
+  return shown.map(function (m, i) {
+    const name = (m.profiles && m.profiles.full_name) || '';
+    const isHost = m.user_id === ctx.session.owner_id;
+    return row({
+      num: String(i + 1).padStart(2, '0'),
+      title: name,
+      tag: closed ? (isHost ? t('d.host') : t('d.left')) : (isHost ? t('d.host') : t('d.in'))
+    });
+  }).join('') + (rest > 0 ? row({ title: '+' + rest + ' ' + t('d.in') }) : '');
+}
+
+/** بلوك الأعضاء بغلاف ثابت: بنحدّث جواه بس بدل إعادة رسم الغرفة كلها */
+function membersBlock(ctx, closed) {
+  return '<div data-members>' + memberRows(ctx, closed) + '</div>';
+}
+
+/** بلوك الجلسة المقفولة */
+function lockedBody(ctx) {
+  const st = periodState(ctx.session);
+  return '<div class="state-icon">' + lockIcon() + '</div>' +
+    '<div class="state-t">' + esc(t('d.lockedTitle')) + '</div>' +
+    '<div class="state-meta">' + esc(t('d.lockedMeta', { time: clockOf(st.remain), n: st.total })) + '</div>' +
+    lineHtml('session_end', ctx.me && ctx.me.full_name, ctx.session.id + ':end') +
+    membersBlock(ctx, true) +
+    '<div class="state-note">' + esc(t('d.lockedNote')) + '</div>';
+}
+
+/** هل الجلسة مجدولة ولسه ما بدأتش؟ */
+function notStarted(s) {
+  return serverNow() < new Date(s.starts_at).getTime();
+}
+
+/** بلوك الجلسة المجدولة: عدّاد تنازلي + زرار ستارت */
+function waitingBody(ctx, sessionId) {
+  const left = new Date(ctx.session.starts_at).getTime() - serverNow();
+  return (ctx.session.goal ? '<div class="room-goal"><span class="room-goal-l">' + esc(t('d.sessionGoal')) +
+      '</span><span class="room-goal-v">' + esc(ctx.session.goal) + '</span></div>' : '') +
+    '<div class="wait-kicker">' + esc(t('d.scheduled')) + '</div>' +
+    '<div class="timer" data-countdown>' + esc(clockOf(left)) + '</div>' +
+    '<div class="room-lines"><span data-startsin>' + esc(t('d.startsIn', { t: clockOf(left) })) + '</span></div>' +
+    membersBlock(ctx, false) +
+    chatBlock(ctx, sessionId);
+}
+
+/**
+ * شريط الأكشن الثابت تحت: الزرار الأساسي للغرفة (ستارت أو انضم) ظاهر على طول.
+ * بيرجع '' لو مفيش زرار أساسي في الحالة دي.
+ */
+function actionBar(ctx, closed) {
+  if (closed) return '';
+  const mine = ctx.session.owner_id === ctx.me.id;
+  if (mine && notStarted(ctx.session)) {
+    return '<div class="actionbar-fixed"><button type="button" class="btn-lemon" data-start>' +
+      esc(t('d.startNow')) + '</button></div>';
+  }
+  return '';
+}
+
+/** هل أنا عضو في الجلسة؟ */
+function isMember(ctx) {
+  return (ctx.members || []).some(function (m) { return m.user_id === ctx.me.id; });
+}
+
+/** بلوك الجلسة الشغالة */
+function liveBody(ctx, sessionId) {
+  const st = periodState(ctx.session);
+  const f = ctx.session.files;
+  // لحظة الجملة: في الراحة / أول عشر دقايق / وسط الجلسة
+  const elapsedMin = (serverNow() - new Date(ctx.session.starts_at).getTime()) / 60000;
+  const moment = st.inBreak ? 'break' : (elapsedMin < 10 ? 'session_start' : 'mid_session');
+  return (ctx.session.goal ? '<div class="room-goal"><span class="room-goal-l">' + esc(t('d.sessionGoal')) +
+      '</span><span class="room-goal-v">' + esc(ctx.session.goal) + '</span></div>' : '') +
+    '<div class="timer" data-timer>' + esc(clockOf(st.remain)) + '</div>' +
+    (st.inBreak
+      ? '<div class="room-lines"><span><b>' + esc(t('d.breakLabel')) + '</b> · ' +
+          esc(countOf(ctx.session.break_minutes || 0, 'minute')) + '</span>' +
+          '<span>' + esc(t('d.breakNow')) + '</span></div>' +
+          '<button type="button" class="btn-line mt" data-skipbreak>' + esc(t('d.skipBreak')) + '</button>'
+      : '<div class="room-lines"><span><b>' +
+          esc(t('d.periodOf', { a: st.index, b: st.total })) + '</b> · ' +
+          esc(countOf(ctx.session.period_minutes, 'minute')) +
+          '</span><span>' + esc(t('d.breakNext', { n: num(ctx.session.break_minutes || 0) })) +
+          '</span></div>') +
+    lineHtml(moment, ctx.me && ctx.me.full_name, sessionId + ':' + moment) +
+    membersBlock(ctx, false) +
+    (f && f.title ? '<div class="outline-card"><div><div class="oc-t">' + esc(f.title) + '</div>' +
+      '<div class="oc-m">' + esc(t('d.details')) + '</div></div>' +
+      '<a class="link-v" href="#/file/' + esc(ctx.session.file_id) + '">' + esc(t('d.open')) + '</a></div>' : '') +
+    chatBlock(ctx, sessionId);
+}
+
+/**
+ * طلبات الانضمام (لصاحب الجلسة): شريط ليموني مثبت فوق الصفحة، مش رسالة مدفونة في الشات.
+ * ظاهر مهما كان السكرول فين، وفيه اسم الشخص وزرار اقبل / ارفض.
+ */
+function requestsBlock(ctx) {
+  const reqs = ctx.requests || [];
+  if (!reqs.length) return '';
+  return '<div class="sysbar" id="sysbar">' + reqs.map(function (r) {
+    const p = r.profiles || {};
+    const yr = p.years || {};
+    const meta = [(yr.departments && yr.departments.name) || '', yr.name || '']
+      .filter(Boolean).join(' · ');
+    const attended = (p.session_members && p.session_members[0] && p.session_members[0].count) || 0;
+    const pic = thumbUrl(avatarUrl(p.avatar_path), 48);
+    const initial = String(p.full_name || '؟').trim().charAt(0);
+    return '<div class="sysbar-row">' +
+      '<span class="sysbar-av">' + (pic ? '<img src="' + esc(pic) + '" alt="" width="32" height="32" loading="lazy">' : esc(initial)) + '</span>' +
+      '<span class="sysbar-t"><b>' + esc(p.full_name || '') + '</b> ' +
+        esc(t('d.wantsJoin')) +
+        (meta ? '<span class="sysbar-m">' + esc(meta) + '</span>' : '') +
+        (attended ? '<span class="sysbar-m">' + esc(t('d.attendedN', { n: num(attended) })) + '</span>' : '') +
+        (r.note ? '<span class="sysbar-n">' + esc(r.note) + '</span>' : '') + '</span>' +
+      '<span class="sysbar-a">' +
+        '<button type="button" class="chip on" data-accept="' + esc(r.id) + '">' + esc(t('session.accept')) + '</button>' +
+        '<button type="button" class="chip" data-reject="' + esc(r.id) + '">' + esc(t('session.reject')) + '</button>' +
+      '</span></div>';
+  }).join('') + '</div>';
+}
+
+/** بلوك الدخول لغير الأعضاء (والأدمن: صامت أو عادي) */
+function entryBlock(ctx, closed) {
+  if (closed) return '';
+  if (ctx.me.role === 'admin') {
+    return '<div class="section">' + esc(t('admin.chooseEntry')) + '</div>' +
+      '<button type="button" class="btn-line mt" data-enter="silent">' + esc(t('admin.silentEnter')) + '</button>' +
+      '<button type="button" class="btn-line mt8" data-enter="normal">' + esc(t('admin.normalEnter')) + '</button>';
+  }
+  if (ctx.myRequest === 'pending') return '<div class="state-note">' + esc(t('session.pending')) + '</div>';
+  return '<form id="join-form" class="mt">' +
+    '<div class="frow"><span class="frow-l">' + esc(t('session.joinNote')) + '</span>' +
+    '<span class="frow-v"><input name="note" maxlength="140" placeholder="' +
+      esc(t('d.joinNotePh')) + '"></span></div>' +
+    '<div class="state-note">' + esc(t('d.joinNoteHint')) + '</div>' +
+    '<button class="btn-lemon mt" type="submit">' + esc(t('session.join')) + '</button></form>';
+}
+
+/** شاشة الغرفة */
+export function view(ctx, sessionId) {
+  const s = ctx.session;
+  const mine = s.owner_id === ctx.me.id;
+  const member = mine || ctx.members.some(function (m) { return m.user_id === ctx.me.id; });
+  const closed = Boolean(s.closed_at) || serverNow() > endsAt(s);
+
+  const waiting = !closed && notStarted(s);
+  const bar = actionBar(ctx, closed);
+  const reqBar = requestsBlock(ctx);
+  const body = '<div class="page page--plain' + (bar ? ' has-actionbar' : '') +
+    (reqBar ? ' has-sysbar' : '') + '">' + reqBar + roomHead(ctx, closed) +
+    (closed ? lockedBody(ctx) : waiting ? waitingBody(ctx, sessionId) : liveBody(ctx, sessionId)) +
+    (!member ? entryBlock(ctx, closed) : '') +
+    (closed ? '<a class="btn-lemon mt" href="#/new">' + esc(t('d.openPeriod')) + '</a>' : '') +
+    (mine && !closed ? '<button type="button" class="room-close" data-close="1">' +
+      esc(t('session.close')) + '</button>' : '') +
+    '</div>' + bar;
+
+  return {
+    html: body,
+    mount: function (root) { mount(root, ctx, sessionId, member, closed); }
+  };
+}
+
+/**
+ * ربط أزرار طلبات الانضمام. بيتنادى بعد كل تحديث للشريط،
+ * وعلامة data-bound بتمنع ربط نفس الزرار مرتين.
+ */
+function bindRequests(root, ctx, sessionId, closed) {
+  (ctx.requests || []).forEach(function (r) {
+    const a = qs('[data-accept="' + r.id + '"]', root);
+    if (a && !a.dataset.bound) {
+      a.dataset.bound = '1';
+      a.addEventListener('click', async function () {
+        busy(a, true);
+        try {
+          await acceptRequest(r.id);
+          patchRequests(root, ctx, sessionId, (ctx.requests || []).filter(function (x) {
+            return x.id !== r.id;
+          }), closed);
+          const members = await listMembers(sessionId);
+          ctx.members = members || [];
+          const box = qs('[data-members]', root);
+          if (box) box.innerHTML = memberRows(ctx, closed);
+        } catch (e) { toast(safeMsg(e)); busy(a, false); }
+      });
+    }
+    const b = qs('[data-reject="' + r.id + '"]', root);
+    if (b && !b.dataset.bound) {
+      b.dataset.bound = '1';
+      b.addEventListener('click', async function () {
+        busy(b, true);
+        try {
+          await rejectRequest({ id: r.id });
+          patchRequests(root, ctx, sessionId, (ctx.requests || []).filter(function (x) {
+            return x.id !== r.id;
+          }), closed);
+        } catch (e) { toast(safeMsg(e)); busy(b, false); }
+      });
+    }
+  });
+}
+
+/** تحديث شريط الطلبات لوحده من غير لمس باقي الشاشة */
+function patchRequests(root, ctx, sessionId, reqs, closed) {
+  ctx.requests = reqs;
+  const page = qs('.page', root);
+  const old = qs('#sysbar', root);
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  const html = requestsBlock(ctx);
+  if (page && html) {
+    page.insertAdjacentHTML('afterbegin', html);
+    page.classList.add('has-sysbar');
+  } else if (page) {
+    page.classList.remove('has-sysbar');
+  }
+  bindRequests(root, ctx, sessionId, closed);
+}
+
+/**
+ * تحديث جزئي للغرفة: بنجيب الأعضاء والطلبات ونحدّث بلوكهم بس.
+ * مفيش إعادة رسم كاملة، فالزرار والشات والتايمر بيفضلوا زي ما هما.
+ */
+function softPatch(root, ctx, sessionId, closed, member) {
+  let timer = null;
+  let reloaded = false;      // رندر تغيّر العضوية مرة واحدة بس
+  let running = false;
+  let again = false;
+  async function run() {
+    if (running) { again = true; return; }
+    running = true;
+    try {
+      const res = await Promise.all([listMembers(sessionId), listRequests(sessionId)]);
+      ctx.members = res[0] || [];
+      // بقيت عضو؟ (الطلب اتقبل) → الشاشة كلها بتتغير (الشات بيفتح) فبنعيد الرسم مرة واحدة
+      const nowMember = ctx.session.owner_id === ctx.me.id ||
+        ctx.members.some(function (m) { return m.user_id === ctx.me.id; });
+      if (nowMember !== member && !reloaded) { reloaded = true; ctx.reload(); return; }
+      const box = qs('[data-members]', root);
+      if (box) box.innerHTML = memberRows(ctx, closed);
+      patchRequests(root, ctx, sessionId, res[1] || [], closed);
+    } catch (e) {
+      // لو التحديث الجزئي فشل منسيبش الشاشة تبوظ: بنسيب اللي معروض زي ما هو
+    }
+    running = false;
+    if (again) { again = false; run(); }
+  }
+  return function () { clearTimeout(timer); timer = setTimeout(run, 250); };
+}
+
+/** ربط الأحداث: تايمر حي، طلبات، إغلاق، دخول، وانضمام */
+function mount(root, ctx, sessionId, member, closed) {
+  // الغرفة لايف: ستارت من صاحب الجلسة، طلب انضمام جديد، عضو اتقبل، أو الجلسة اتقفلت
+  const soft = softPatch(root, ctx, sessionId, closed, member);
+  // الشات على نفس قناة الغرفة (قناة واحدة لكل غرفة بدل اتنين)
+  let chatApi = null;
+  ctx.onLeave(subscribeAll(function (info) {
+    // تغيير في الجلسة نفسها (بدأت/اتقفلت) بيغيّر شكل الشاشة كلها → تحميل كامل مرة واحدة.
+    // أي حدث تاني (عضو/طلب/إعادة اتصال) بيتحدّث بلوكه بس من غير أي رندر.
+    if (info && info.table === 'sessions') { ctx.reload(); return; }
+    soft();
+  // الشات مش هنا: عنده قناته لوحده في js/data/chat.js، ووجوده هنا كان بيشغّل استعلامين زيادة لكل رسالة
+  }, ['sessions', 'session_members', 'session_requests', 'chat_messages'], sessionId,
+    function (row) { if (chatApi) chatApi.onInsert(row); }));
+  // جلسة مجدولة: عدّاد تنازلي لحد البداية + زرار ستارت لصاحب الجلسة
+  const count = qs('[data-countdown]', root);
+  if (count) {
+    const left = new Date(ctx.session.starts_at).getTime() - Date.now();
+    const label = qs('[data-startsin]', root);
+    const id = setInterval(function () {
+      const ms = new Date(ctx.session.starts_at).getTime() - serverNow();
+      count.textContent = clockOf(ms);
+      if (label) label.textContent = t('d.startsIn', { t: clockOf(ms) });
+      if (ms <= 0) { clearInterval(id); ctx.reload(); }
+    }, 1000);
+    ctx.onLeave(function () { clearInterval(id); });
+    if (left <= 0) ctx.reload();
+  }
+  const skipBtn = qs('[data-skipbreak]', root);
+  if (skipBtn) skipBtn.addEventListener('click', async function () {
+    busy(skipBtn, true);
+    try {
+      await skipBreak(sessionId, periodState(ctx.session).remain);
+      ctx.reload();
+    } catch (e) { toast(safeMsg(e)); busy(skipBtn, false); }
+  });
+
+  const joinBar = qs('[data-joinbar]', root);
+  if (joinBar) joinBar.addEventListener('click', function () {
+    const form = qs('#join-form', root);
+    if (!form) return;
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const note = qs('input[name="note"]', form);
+    if (note) note.focus();
+  });
+
+  const startBtn = qs('[data-start]', root);
+  if (startBtn) startBtn.addEventListener('click', async function () {
+    busy(startBtn, true);
+    try { await startNow(sessionId); ctx.reload(); }
+    catch (e) { toast(safeMsg(e)); busy(startBtn, false); }
+  });
+
+  // نضبط فرق الساعة مرة واحدة قبل ما التايمر يبدأ
+  syncClock().catch(function () {});
+  const timer = qs('[data-timer]', root);
+  if (timer && !closed) {
+    // احتفال بعد نهاية كل فترة: مرة بعد الفترة الأولى (قبل الراحة) ومرة بعد الأخيرة
+    // الاحتفال كان بيتبع remain<=0 وinBreak=false: نافذة أقل من ثانية، والتيك بيوصل بعدها
+    // فالاحتفال كان بيتفوّت. بنتابع عدد الفترات اللي خلصت بدل كده.
+    let lastDone = periodState(ctx.session).done;
+    const id = setInterval(function () {
+      const st = periodState(ctx.session);
+      timer.textContent = clockOf(st.remain);
+      if (st.done <= lastDone) return;
+      lastDone = st.done;
+      const name = ctx.me && ctx.me.full_name;
+      const s = ctx.session;
+      // احتفال عادي بعد كل فترة، إلا الأخيرة: الأخيرة ليها احتفال نهاية الجلسة الكبير
+      // القرار على عدد الفترات اللي خلصت، مش على index (اللي بيقف عند total
+      // فكان بيعرض احتفال نهاية الجلسة بعد الفترة الأولى لما الراحة صفر)
+      if (st.done < st.total) {
+        showCelebration(sessionId, 'celebration_regular', name);
+        return;
+      }
+      const minutes = (s.periods || 1) * (s.period_minutes || 0);
+      const info = { minutes: minutes, periods: s.periods || 1, periodMinutes: s.period_minutes || 0, name: name };
+      // هدف الأسبوع بيتقرأ من إحصائيات الطالب لحظة نهاية الجلسة
+      myStats().then(function (stats) {
+        info.weeklyGoal = (stats.weekMinutes || 0) + minutes >= (stats.goalHours || 20) * 60;
+        showSessionEnd(info);
+      }).catch(function () { showSessionEnd(info); });
+    }, 1000);
+    ctx.onLeave(function () { clearInterval(id); });
+  }
+  mountShare(root);
+  // جلسة "باللينك": أي حد يفتح اللينك وهو مسجل يدخل على طول
+  if (!member && !closed && ctx.session.visibility === 'link' && !joinedOnce.has(sessionId)) {
+    joinedOnce.add(sessionId);
+    joinByLink(sessionId).then(function () { ctx.reload(); }).catch(function () {});
+  }
+  if (member) chatApi = mountChat(root, ctx, sessionId);
+
+  bindRequests(root, ctx, sessionId, closed);
+
+  // قفل الجلسة: بتتمسح من الداتابيز، وساعات المشاركين بتتسجل في حساباتهم قبل الحذف
+  const closeBtn = qs('[data-close]', root);
+  if (closeBtn) closeBtn.addEventListener('click', async function () {
+    const ok = await confirmDialog(t('session.closeConfirm'), 'd.closeYes');
+    if (!ok) return;
+    busy(closeBtn, true);
+    try {
+      const mins = await closeSession(sessionId);
+      toast(t('session.closedGone', { n: mins }));
+      location.hash = '#/sessions';      // الغرفة مبقتش موجودة بعد الحذف
+    } catch (e) {
+      toast(safeMsg(e));
+      busy(closeBtn, false);
+    }
+  });
+
+  Array.prototype.forEach.call(root.querySelectorAll('[data-enter]'), function (btn) {
+    btn.addEventListener('click', async function () {
+      busy(btn, true);
+      try { await adminJoin(sessionId, btn.getAttribute('data-enter') === 'silent'); ctx.reload(); }
+      catch (e) { toast(safeMsg(e)); busy(btn, false); }
+    });
+  });
+
+  const joinForm = qs('#join-form', root);
+  if (joinForm) joinForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const btn = qs('button', joinForm);
+    busy(btn, true);
+    try { await requestJoin(sessionId, joinForm.note.value); toast(t('session.pending')); ctx.reload(); }
+    catch (err) { toast(safeMsg(err)); busy(btn, false); }
+  });
+}

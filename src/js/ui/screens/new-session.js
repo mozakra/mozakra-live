@@ -1,0 +1,288 @@
+/**
+ * إنشاء جلسة (تصميم 05): القسم → السنة → الترم → المادة (مفلترة بالترم)، المدة، الفترات،
+ * وقت البداية، الهدف. الترم اختيار عادي بيفلتر المواد، وتغييره بيفضّي المادة.
+ */
+import { esc, qs, busy, safeMsg } from '../dom.js';
+import { t } from '../i18n.js';
+import { band, head, fieldCol, chips } from '../design.js';
+import { clock, durText, countOf } from '../../lib/format.js';
+import { createSession } from '../../data/sessions.js';
+import { startState, startBlock, mountStart, readStart } from './start-picker.js';
+import { dd, mountDropdowns, ddValue } from '../dropdown.js';
+import { numField, mountNumFields } from '../numfield.js';
+
+/** سنوات القسم المختار */
+function yearsOf(tree, deptId) {
+  return (tree || []).filter(function (y) { return !deptId || y.department_id === deptId; });
+}
+
+/** الترمات بتاعة الدفعة */
+function termsOf(tree, yearId) {
+  const y = (tree || []).filter(function (x) { return x.id === yearId; })[0];
+  return y ? (y.terms || []) : [];
+}
+
+/** إجمالي دقايق الجلسة: الفترات + الراحات اللي بينها */
+function totalMinutes(periods, minutes, breakMin) {
+  return periods * minutes + Math.max(periods - 1, 0) * breakMin;
+}
+
+/** وقت النهاية: البداية + إجمالي الدقايق */
+function endFor(startMs, periods, minutes, breakMin) {
+  return new Date(startMs + totalMinutes(periods, minutes, breakMin) * 60000);
+}
+
+/** الشاشة */
+export function newView(ctx) {
+  const tree = ctx.tree || [];
+  const depts = ctx.departments || [];
+  const me = ctx.me || {};
+  const state = {
+    dept: '',          // مفيش اختيار تلقائي: المستخدم هو اللي يختار
+    year: '',
+    term: '',          // الترم اختيار، وبيفلتر المواد
+    subject: '',       // الاختيار بيتحفظ هنا عشان أي إعادة رسم متضيّعوش
+    periods: 2,
+    minutes: 40,
+    breakMin: 10,
+    goal: ''
+  };
+  const start = startState();
+  const subsCache = {};   // termId → مواد الترم (من السيرفر)
+  let loading = '';       // الترم اللي بيتحمّل دلوقتي
+
+  const html = '<div class="page">' +
+    '<div class="topband"><span>' + esc(t('d.newSession')) + '</span><span class="sep">·</span>' +
+      '<span id="ns-band"></span></div>' +
+    head('', t('d.newSession')) +
+    '<div style="margin-top:22px">' +
+      // أول استخدام: هدف + مدة + زرار. الباقي في «خيارات متقدمة» مطوية
+      '<div class="frow-col"><span class="frow-l">' + esc(t('d.sessionGoal')) + '</span>' +
+        '<input id="ns-goal" class="fld" maxlength="90" placeholder="' + esc(t('d.sessionGoalPh')) + '"></div>' +
+      numField({ name: 'minutes', label: t('d.periodUnit'), value: state.minutes,
+        min: 5, max: 90, step: 5, unit: t('d.minWord'), presets: [15, 25, 40, 50] }) +
+      '<div class="summary"><span class="summary-l" id="ns-sum"></span>' +
+        '<span class="summary-t" id="ns-tot"></span>' +
+        '<span class="summary-v" id="ns-end"></span></div>' +
+      '<div id="ns-msg"></div>' +
+      '<button type="button" class="btn-lemon mt" data-create>' + esc(t('d.startSession')) + '</button>' +
+      '<div class="state-note">' + esc(t('d.startSessionHint')) + '</div>' +
+      '<details class="adv"><summary>' + esc(t('d.advanced')) + '</summary>' +
+        (depts.length ? fieldCol(t('d.department'), chips('dept', depts.map(function (d) {
+          return { id: d.id, label: d.name, on: d.id === state.dept };
+        }))) : '') +
+        '<div id="ns-year-slot"></div>' +
+        '<div id="ns-subject-slot"></div>' +
+        // الحدود اللي اتقررت: 1-6 فترات، 5-90 دقيقة للفترة، 0-30 دقيقة راحة
+        numField({ name: 'periods', label: t('d.periods'), value: state.periods,
+          min: 1, max: 6, unit: t('d.periodsWord') }) +
+        numField({ name: 'breakMin', label: t('d.breakLen'), value: state.breakMin,
+          min: 0, max: 30, step: 5, unit: t('d.minWord'), presets: [5, 10, 15, 20] }) +
+        startBlock(start) +
+      '</details>' +
+    '</div></div>';
+
+  return {
+    html: html,
+    mount: function (root) {
+      /** جلب مواد الترم من السيرفر مرة واحدة، وبعدها بنعيد الرسم */
+      /** مواد الترم من الشجرة اللي المكتبة بتقرأ منها — نفس المصدر، مفيش استعلام مباشر */
+      function loadSubs(termId) {
+        if (!termId) return;
+        if (!subsCache[termId]) {
+          const out = [];
+          (tree || []).forEach(function (y) {
+            (y.terms || []).forEach(function (tm) {
+              if (tm.id !== termId) return;
+              (tm.subjects || []).forEach(function (sub) { out.push({ id: sub.id, label: sub.name }); });
+            });
+          });
+          subsCache[termId] = out;
+        }
+        loading = '';
+        refresh();
+      }
+
+      /** إعادة رسم السنة والمواد + صندوق الملخص */
+      /** زرار النشر مقفول لحد ما كل الحقول المطلوبة تتحدد يدويًا */
+      function syncCreate() {
+        const goalEl = qs('#ns-goal', root);
+        // الإجباري: هدف الجلسة + طريقة البداية. القسم/السنة/الترم/المادة اختياريين
+        // الإجباري الوحيد: هدف الجلسة. طريقة البداية ليها افتراضي («لما أدوس ابدأ»)
+        const ready = Boolean(goalEl && goalEl.value.trim());
+        const btn = qs('[data-create]', root);
+        if (!btn) return;
+        btn.disabled = !ready;
+        btn.setAttribute('aria-disabled', ready ? 'false' : 'true');
+        // الزرار المقفول بيقول المطلوب بالاسم، مش «ناقص: ...»
+        btn.textContent = ready ? t('d.startSession') : t('d.writeGoal');
+      }
+
+      function refresh() {
+        // السنة مش بتظهر غير لما يختار قسم
+        const ys = state.dept ? yearsOf(tree, state.dept) : [];
+        // فحص null: الشيب ممكن يتدوس بعد ما الشاشة تكون اتغيّرت، والعنصر مش موجود
+        const yearSlot = qs('#ns-year-slot', root);
+        if (yearSlot) {
+          yearSlot.innerHTML = ys.length
+            ? fieldCol(t('d.year'), chips('year', ys.map(function (y, i) {
+              return { id: y.id, label: String(i + 1), on: y.id === state.year };
+            }))) : '';
+        }
+        // الترتيب: السنة ← الترم (اختيار) ← المادة (مفلترة بالترم)
+        const terms = state.year ? termsOf(tree, state.year) : [];
+        const subs = state.term ? (subsCache[state.term] || []) : [];
+        const waiting = Boolean(state.term && loading === state.term && !subsCache[state.term]);
+        let picks = '';
+        if (terms.length) {
+          picks += '<div class="frow"><span class="frow-l">' + esc(t('d.term')) + '</span>' +
+            dd('term', t('d.term'), terms.map(function (x, i) {
+              return { id: x.id, label: String(i + 1) + ' · ' + x.name };
+            }), state.term, t('d.pickTerm')) + '</div>';
+        }
+        if (state.term && waiting) {
+          picks += '<div class="state-note">' + esc(t('d.loadingSubjects')) + '</div>';
+        } else if (state.term) {
+          picks += subs.length
+            ? '<div class="frow"><span class="frow-l">' + esc(t('session.subject')) + '</span>' +
+              dd('subject', t('session.subject'),
+                [{ id: '', label: t('d.noSubject') }].concat(subs), state.subject, t('d.pickSubject')) + '</div>'
+            // مفيش مواد = ملاحظة محايدة مش خطأ: المادة اختيارية والزرار شغال
+            : '<div class="state-note">' + esc(t('d.noSubjectsForTerm')) + '</div>';
+        }
+        const subjSlot = qs('#ns-subject-slot', root);
+        if (!subjSlot) return;   // الشاشة اتغيّرت: مفيش حاجة نرسمها ومش هنكسر
+        subjSlot.innerHTML = picks;
+        paintSummary();
+        // ربط تغيير المادة بتحديث حالة الزرار (من غير إعادة رسم تفضّي الاختيار)
+        mountDropdowns(subjSlot, function (name, val) {
+          if (name === 'term') {
+            state.term = val;
+            state.subject = '';       // تغيير الترم بيمسح المادة
+            refresh();
+            loadSubs(val);
+            return;
+          }
+          if (name !== 'subject') return;
+          state.subject = val;
+          syncCreate();
+        });
+        syncCreate();
+        const pick = readStart(start);
+        const why = {
+          mode: t('d.pickStart'),
+          at: t('d.pickWhen'),
+          past: t('d.pastTime'),
+          range: t('d.delayInvalid')
+        };
+        qs('#ns-end', root).textContent = pick.ok
+          ? t('d.endsAt', { time: clock(endFor(pick.at.getTime(), state.periods, state.minutes,
+            state.breakMin).toISOString()) })
+          : (why[pick.why] || t('d.delayInvalid'));
+      }
+
+      /**
+       * سطر الملخص: «4 فترات × 40 دقيقة + 3 راحات × 10» وتحته الإجمالي بالساعات.
+       * الراحات بتتحسب بين الفترات بس (فترة أقل بواحد)، ونفس حساب وقت النهاية.
+       */
+      function paintSummary() {
+        const brk = Math.max(state.periods - 1, 0);
+        // صيغة جمع واحدة لكل عدد: فترتين / فترات / فترة، وراحة واحدة / راحتين، ودقيقتين / دقايق
+        const line = countOf(state.periods, 'period') + ' × ' + countOf(state.minutes, 'minute') +
+          (brk ? ' + ' + countOf(brk, 'break') + ' × ' + countOf(state.breakMin, 'minute') : '');
+        const sumEl = qs('#ns-sum', root);
+        if (sumEl) sumEl.textContent = line;
+        const totEl = qs('#ns-tot', root);
+        if (totEl) {
+          totEl.textContent = t('d.totalIs', {
+            d: durText(totalMinutes(state.periods, state.minutes, state.breakMin))
+          });
+        }
+        // الشريط العلوي بيعرض نفس الاختيار الحالي مش قيمة ثابتة
+        const bandEl = qs('#ns-band', root);
+        if (bandEl) bandEl.textContent = line;
+      }
+
+      root.addEventListener('click', function (e) {
+        const b = e.target.closest('[data-chip]');
+        if (!b) return;
+        const group = b.getAttribute('data-chip');
+        const val = b.getAttribute('data-val');
+        Array.prototype.forEach.call(root.querySelectorAll('[data-chip="' + group + '"]'), function (o) {
+          o.classList.remove('on');
+        });
+        b.classList.add('on');
+        if (group === 'dept') {
+          state.dept = val;
+          state.year = '';        // اختيار القسم بيفضّي السنة والترم والمواد
+          state.term = '';
+          state.subject = '';
+        }
+        if (group === 'year') { state.year = val; state.term = ''; state.subject = ''; }
+        refresh();
+      });
+
+      // الحقول الرقمية: كل تغيير بيعيد حساب الملخص ووقت النهاية
+      // نفس الحدود بالظبط وقت الكتابة اليدوية كمان (مش بس في الزرار)
+      mountNumFields(root, {
+        periods: { min: 1, max: 6 },
+        minutes: { min: 5, max: 90 },
+        breakMin: { min: 0, max: 30 }
+      }, function (name, val) {
+        if (name === 'periods') state.periods = val;
+        if (name === 'minutes') state.minutes = val;
+        if (name === 'breakMin') state.breakMin = val;
+        refresh();
+      });
+
+      const goalInput = qs('#ns-goal', root);
+      if (goalInput) goalInput.addEventListener('input', syncCreate);
+
+      mountStart(root, start, refresh);
+      qs('[data-create]', root).addEventListener('click', function (e) {
+        create(e.currentTarget, root, state, start);
+      });
+      refresh();
+      if (state.term) loadSubs(state.term);
+    }
+  };
+}
+
+/** تنفيذ الإنشاء */
+async function create(btn, root, state, start) {
+  const subjectId = state.subject || ddValue(root, 'subject');
+  const subjectTitle = (root.querySelector('[data-dd="subject"] .dd-t') || {}).textContent || '';
+  const msg = qs('#ns-msg', root);
+  const goalEl = qs('#ns-goal', root);
+  msg.innerHTML = '';
+  const goal = goalEl ? goalEl.value.trim() : '';
+  if (!goal) {
+    msg.innerHTML = '<div class="form-err">' + esc(t('d.goalRequired')) + '</div>';
+    if (goalEl) goalEl.focus();
+    return;
+  }
+  const pick = readStart(start);
+  if (!pick.ok) {
+    msg.innerHTML = '<div class="form-err">' + esc(t('d.delayInvalid')) + '</div>';
+    return;
+  }
+  // القسم/السنة/الترم/المادة اختياريين: الجلسة بتتعمل من غير مادة لو المستخدم مش عارفها
+  const title = subjectTitle || goal;
+  busy(btn, true);
+  try {
+    const created = await createSession({
+      subjectId: subjectId || null,
+      title: title,
+      goal: goal,
+      startsAt: pick.at.toISOString(),
+      periods: state.periods,
+      periodMinutes: state.minutes,
+      breakMinutes: state.breakMin,
+      visibility: 'cohort'
+    });
+    window.location.hash = '#/session/' + created.id;
+  } catch (err) {
+    msg.innerHTML = '<div class="form-err">' + esc(safeMsg(err)) + '</div>';
+    busy(btn, false);
+  }
+}

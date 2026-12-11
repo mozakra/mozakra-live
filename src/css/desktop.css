@@ -1,0 +1,83 @@
+/* ===== ديسكتوب حقيقي (1180+): المحتوى يستغل الشاشة، والفراغات طبيعية =====
+   قبل كده كان كل حاجة محشورة في عمود 530-560 بكسل في نص شاشة 1490، والباقي فاضي.
+   دلوقتي الرئيسية شبكة عمودين، والزرار جنب المحتوى مش في قاع الشاشة. */
+
+/* على اللاب (1024+): العمود أوسع شوية، والرئيسية بتتقسم نصين */
+@media (min-width: 1024px) {
+  /* بلوكات الرئيسية جوّه عمودين: مسافات متساوية من فوق لتحت */
+  .home-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .home-col > * { margin-top: 0; margin-bottom: 0; }
+  .home-col > .section { margin-top: 2px; }
+  /* الرأس مش محتاج 134 بكسل فاضي حواليه */
+  .page.home .headrow { min-height: 0; }
+}
+
+@media (min-width: 1180px) {
+  /* الرئيسية: عمود واحد أوسع (960) بدل 530.
+     جرّبت عمودين 479+479 وطلع مضغوط: الاسم الكبير والرقم بيطلعوا بره العمود
+     ويتراكبوا مع عمود المواد. العمود الواحد الأوسع أأمن ومفيش تراكب. */
+  .page.home {
+    max-width: 960px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    padding-bottom: 40px;
+  }
+  .page.home > .ctabar { margin-top: 8px; }
+  .page.home .headrow { min-height: 0; }
+  /* التحية فوق والرقم تحتها على الديسكتوب كمان: كانوا على سطر واحد وبيتقروا كجملة واحدة */
+  .page.home .headrow { flex-direction: column; align-items: flex-start; row-gap: 8px; }
+  .page.home .headrow [data-week] { flex: 0 0 auto; }
+  .page.home .headrow, .page.home .headrow .head { min-width: 0; }
+  /* عنوان «آخر الملفات» كان بيسيب فراغ كبير قبل أول كارت */
+  .page.home [data-tail] .section { margin-bottom: 4px; }
+  .page.home [data-tail] .frow2:first-of-type { margin-top: 0; }
+
+  /* باقي الشاشات (مكتبة، جلسات، حسابي): عمود أوسع من مقاس الموبايل */
+  .page:not(.home) { max-width: 780px; }
+}
+
+/* ===== شاشات عريضة (1600+): العمود يكبر عشان مايفضلش فراغ ميت جنب الشريط =====
+   على 1920 كان العمود 960 والمحتوى بيخلص عند ~1010 والشريط بيبدأ عند ~1320،
+   فكان فيه ~310 بكسل فاضية في النص وبيبان كأن الشاشة فيها حاجتين منفصلين. */
+@media (min-width: 1600px) {
+  /* 1400 بسقف: لو الشاشة أضيق من كده نطرح الشريط (272) وهامش 160 */
+  .page.home { max-width: min(1400px, calc(100vw - 272px - 160px)); }
+  .page:not(.home) { max-width: min(1040px, calc(100vw - 272px - 200px)); }
+}
+
+/* ===== موبايل ضيق (390 وأقل): الاسم الطويل والرقم مش بيتزاحموا، والشيبس ما تتقطعش ===== */
+@media (max-width: 430px) {
+  /* التحية فوق والرقم تحتها: كان الاسم الطويل بيتقطع والرقم يزنق عليه */
+  .page.home .headrow { flex-direction: column; align-items: stretch; row-gap: 10px; }
+  .page.home .headrow .head { flex: 0 0 auto; min-width: 0; }
+  .page.home .headrow [data-week] { flex: 0 0 auto; align-self: flex-start; }
+  .page.home .h1 { font-size: 30px; line-height: 1.25; }
+  /* الشيبس على سطرين بدل ما تخرج بره الشاشة (كان آخر شيب بيتقطع) */
+  .page.home .chiprow { flex-wrap: wrap; overflow-x: visible; }
+  .page.home .chiprow .chip { white-space: normal; }
+  /* المساحة المحجوزة لكارت «دلوقتي» كانت بتسيب فراغ كبير في الشاشة الفاضية */
+  .page.home [data-nowslot] { min-height: 0; }
+}
+
+/* ===== التحية والرقم فوق بعض في أي عرض فوق 430 =====
+   من 600 لـ1180 كانوا على سطر واحد، والتحية بتلف سطرين فالرقم بيدخل فيها (شوف 768). */
+@media (min-width: 431px) {
+  .page.home .headrow { flex-direction: column; align-items: flex-start; row-gap: 8px; }
+  .page.home .headrow .head { min-width: 0; }
+}
+
+/* ===== الشرايح بتلف بدل ما تتقطع (431-1023) =====
+   كانت سطر واحد بيتسحب أفقي، فأول شريحة بتظهر مقطوعة زي «ology 1» على 768. */
+@media (min-width: 431px) and (max-width: 1023px) {
+  .page.home .chiprow { flex-wrap: wrap; overflow-x: visible; }
+  .page.home .chiprow .chip { white-space: normal; }
+}
+
+/* ===== الشرايح بتلف في كل العروض =====
+   على 1280 (مقاس لابتوب شائع) كان الصف بيتقطع: 6 من 9 شرايح ظاهرة والباقي مخفي
+   بره الصندوق، فالطالب مش عارف إن فيه مواد تانية. اللف مضمون في أي عرض. */
+.page.home .chiprow { flex-wrap: wrap; overflow-x: visible; }
+.page.home .chiprow .chip { white-space: normal; }

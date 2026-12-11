@@ -1,0 +1,223 @@
+/**
+ * الجلسات: إنشاء، قراءة، طلبات انضمام، قبول/رفض، إغلاق.
+ * كل العمليات على الداتابيز هنا، والواجهة بتستدعي الدوال دي بس.
+ */
+import { requireDb, humanError, getAuthUser } from '../lib/supabase.js';
+import * as cache from './cache.js';
+import { getBundle } from './bundle.js';
+
+const ROW = 'id, title, goal, starts_at, periods, period_minutes, break_minutes, visibility, closed_at, ' +
+  'owner_id, file_id, subject_id, profiles!sessions_owner_id_fkey(full_name, avatar_path), ' +
+  'subjects(name), files(title)';
+
+/**
+ * تنضيف الجلسات القديمة (أكتر من 6 ساعات) — بينده مرة مع كل فتحة للتطبيق.
+ * الدالة في الداتابيز بتسجل ساعات المشاركين الأول وبعدين بتمسح.
+ */
+export function purgeStale() {
+  const sb = requireDb();
+  sb.rpc('purge_stale_sessions').then(function (r) {
+    if (!r.error) cache.clear();
+  }, function () {});
+}
+
+/** الجلسات الجاية (بعد الوقت الحالي) — بكاش 20 ثانية عشان التنقل يبقى سريع */
+export function listUpcoming() {
+  // كاش + منع تكرار: الشاشة والـprefetch بيطلبوها في نفس اللحظة
+  return cache.once('sessions:upcoming', 20000, async function () {
+    // الطريق الأساسي: حزمة الرئيسية (طلب واحد بدل تلاتة).
+    // لو الدالة مش موجودة على الداتابيز (نسخة قديمة) بنرجع للاستعلام المباشر.
+    try {
+      const b = await getBundle();
+      return b.upcoming;
+    } catch (e) { /* بنكمل على الاستعلام القديم */ }
+    const sb = requireDb();
+    const { data, error } = await sb.from('sessions').select(ROW)
+      .gte('starts_at', new Date(Date.now() - 3 * 3600 * 1000).toISOString())
+      .order('starts_at').limit(50);
+    if (error) throw new Error(humanError(error));
+    return data || [];
+  });
+}
+
+/** دخول الأدمن لجلسة: صامت (مش بيظهر في الأعضاء) أو عادي */
+export async function adminJoin(sessionId, silent) {
+  const sb = requireDb();
+  const { data: auth } = await getAuthUser();
+  const { error } = await sb.from('session_members')
+    .upsert({ session_id: sessionId, user_id: auth.user.id, silent: Boolean(silent) },
+      { onConflict: 'session_id,user_id' });
+  if (error) throw new Error(humanError(error));
+}
+
+/**
+ * جلسة واحدة. آخر نسخة ناجحة بتتحفظ محليًا، ولو النت قطع بنعرض المحفوظة
+ * بدل ما نقول للمستخدم إن الجلسة مش موجودة — الجلسة المفتوحة متضيعش.
+ */
+export async function getSession(id) {
+  const sb = requireDb();
+  const key = 'sesh:last-session:' + id;
+  const { data, error } = await sb.from('sessions').select(ROW).eq('id', id).maybeSingle();
+  if (error) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* التخزين المحلي مقفول: بنكمل للخطأ العادي */ }
+    throw new Error(humanError(error));
+  }
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* مساحة ممتلئة */ }
+  return data;
+}
+
+/** إنشاء جلسة جديدة */
+export async function createSession(input) {
+  const sb = requireDb();
+  const { data: auth } = await getAuthUser();
+  const { data, error } = await sb.from('sessions').insert({
+    owner_id: auth.user.id,
+    subject_id: input.subjectId || null,
+    file_id: input.fileId || null,
+    title: input.title.trim(),
+    goal: input.goal ? input.goal.trim() : null,
+    starts_at: new Date(input.startsAt).toISOString(),
+    periods: input.periods,
+    period_minutes: input.periodMinutes,
+    break_minutes: input.breakMinutes,
+    visibility: input.visibility || 'cohort'
+  }).select('id').single();
+  if (error) throw new Error(humanError(error));
+  cache.clear();   // الجلسة الجديدة تظهر في القايمة على طول، من غير ما نستنى الكاش
+  return data;
+}
+
+/**
+ * إغلاق الجلسة = حذفها من الداتابيز.
+ * الدالة في الداتابيز بتسجل دقايق كل مشارك في حسابه (total_minutes + streak_days)
+ * وبعدين بتمسح الجلسة ومعاها الأعضاء والطلبات والشات. بترجع عدد الدقايق المتسجلة.
+ */
+export async function closeSession(id) {
+  const sb = requireDb();
+  const { data, error } = await sb.rpc('close_session', { sid: id });
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+  return Number(data) || 0;
+}
+
+/**
+ * بدء الجلسة بدري: بنخلي وقت البداية = دلوقتي، فالتايمر يبدأ من اللحظة دي.
+ * مسموح لصاحب الجلسة بس (نفس سياسة التحديث في الداتابيز).
+ */
+export async function startNow(id) {
+  const sb = requireDb();
+  const { error } = await sb.from('sessions').update({ starts_at: new Date().toISOString() }).eq('id', id);
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+}
+
+/**
+ * تخطي الراحة: بنقدّم وقت بداية الجلسة بمقدار اللي فاضل من الراحة،
+ * فالراحة تخلص دلوقتي والفترة الجاية تبدأ على طول.
+ */
+export async function skipBreak(id, remainMs) {
+  const s = await getSession(id);
+  const next = new Date(new Date(s.starts_at).getTime() - Math.max(0, Math.round(remainMs)));
+  const { error } = await requireDb().from('sessions')
+    .update({ starts_at: next.toISOString() }).eq('id', id);
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+}
+
+/**
+ * دخول جلسة "باللينك" من غير طلب: الدالة في الداتابيز بتتحقق إن الجلسة مفتوحة
+ * ومتاحة باللينك، وبعدها بتضيف العضو. الجلسات المحدودة بدفعتها لسه بتحتاج موافقة.
+ */
+export async function joinByLink(id) {
+  const { error } = await requireDb().rpc('join_by_link', { sid: id });
+  if (error) throw new Error(humanError(error));
+  cache.clear();
+}
+
+/** أعضاء الجلسة */
+export async function listMembers(sessionId) {
+  const sb = requireDb();
+  const { data, error } = await sb.from('session_members')
+    .select('user_id, joined_at, silent, profiles!session_members_user_id_fkey(full_name, avatar_path)').eq('session_id', sessionId);
+  if (error) throw new Error(humanError(error));
+  return data || [];
+}
+
+/** طلبات الانضمام المعلّقة (تظهر لصاحب الجلسة) */
+export async function listRequests(sessionId) {
+  const sb = requireDb();
+  // استعلام واحد: الطلب + بروفايل الطالب (قسمه وسنته) + عدد الجلسات اللي حضرها
+  const rich = 'id, user_id, note, status, created_at, ' +
+    'profiles!session_requests_user_id_fkey(full_name, avatar_path, years(name, departments(name)), session_members(count))';
+  const plain = 'id, user_id, note, status, created_at, ' +
+    'profiles!session_requests_user_id_fkey(full_name, avatar_path)';
+  const res = await sb.from('session_requests')
+    .select(rich).eq('session_id', sessionId).eq('status', 'pending').order('created_at');
+  if (!res.error) return res.data || [];
+  // لو العدّاد المتداخل مش مدعوم، بنرجع للاستعلام البسيط بدل ما الشاشة تقع
+  const simple = await sb.from('session_requests')
+    .select(plain).eq('session_id', sessionId).eq('status', 'pending').order('created_at');
+  if (simple.error) throw new Error(humanError(simple.error));
+  return simple.data || [];
+}
+
+/** طلب انضمام بجملة واحدة */
+export async function requestJoin(sessionId, note) {
+  const sb = requireDb();
+  const { data: auth } = await getAuthUser();
+  const { error } = await sb.from('session_requests').insert({
+    session_id: sessionId, user_id: auth.user.id, note: note ? note.trim().slice(0, 140) : null
+  });
+  if (error) throw new Error(humanError(error));
+}
+
+/** حالة طلبي أنا في الجلسة: pending / accepted / rejected / none */
+export async function myRequest(sessionId) {
+  const sb = requireDb();
+  const { data: auth } = await getAuthUser();
+  const { data, error } = await sb.from('session_requests')
+    .select('status').eq('session_id', sessionId).eq('user_id', auth.user.id).maybeSingle();
+  if (error) throw new Error(humanError(error));
+  return data ? data.status : 'none';
+}
+
+/** قبول طلب: دالة واحدة في الداتابيز بتحوله لمقبول وتضيف العضو (صاحب الجلسة بس) */
+export async function acceptRequest(requestId) {
+  const { error } = await requireDb().rpc('accept_request', { rid: requestId });
+  if (error) throw new Error(humanError(error));
+}
+
+/** رفض طلب: بيتمسح خالص (مفيش أثر ولا إشعار) */
+export async function rejectRequest(request) {
+  const sb = requireDb();
+  const { error } = await sb.from('session_requests').delete().eq('id', request.id);
+  if (error) throw new Error(humanError(error));
+}
+
+/** خروجي من جلسة (كعضو) */
+export async function leaveSession(sessionId) {
+  const sb = requireDb();
+  const { data: auth } = await getAuthUser();
+  const { error } = await sb.from('session_members').delete()
+    .eq('session_id', sessionId).eq('user_id', auth.user.id);
+  if (error) throw new Error(humanError(error));
+}
+
+/** آخر نسخة محفوظة من الغرفة (جلسة + أعضاء + طلبات) عشان تفتح فوراً */
+export function cachedRoom(id) {
+  try {
+    const raw = localStorage.getItem('sesh:room:' + id);
+    if (!raw) return null;
+    const box = JSON.parse(raw);
+    if (!box || !box.session) return null;
+    return box;
+  } catch (e) { return null; }
+}
+
+/** حفظ لقطة الغرفة بعد أي تحميل ناجح */
+export function saveRoom(id, box) {
+  try { localStorage.setItem('sesh:room:' + id, JSON.stringify(box)); } catch (e) { /* مساحة ممتلئة */ }
+}

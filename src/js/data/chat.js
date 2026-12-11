@@ -1,0 +1,55 @@
+/**
+ * شات الجلسة.
+ * القراءة والكتابة لأعضاء الجلسة المقبولين بس (والأمان في RLS).
+ * التحديث بيجي push من Supabase Realtime — مفيش أي polling.
+ */
+import { requireDb, humanError, getAuthUser } from '../lib/supabase.js';
+import { CONFIG } from '../lib/config.js';
+
+const ROW = 'id, body, created_at, user_id, profiles!chat_messages_user_id_fkey(full_name, avatar_path)';
+
+/** آخر رسايل الجلسة بالترتيب الزمني */
+export async function listMessages(sessionId) {
+  const sb = requireDb();
+  const { data, error } = await sb.from('chat_messages').select(ROW)
+    .eq('session_id', sessionId)
+    .order('created_at', { ascending: false })
+    .limit(CONFIG.CHAT_MAX_ROWS);
+  if (error) throw new Error(humanError(error));
+  return (data || []).reverse();
+}
+
+/** إرسال رسالة (بعد التحقق من الطول ومنع الفاضي) — بترجع الصف اللي اتسجل */
+export async function sendMessage(sessionId, body) {
+  const text = String(body || '').trim();
+  if (!text) throw new Error('الرسالة فاضية');
+  if (text.length > CONFIG.CHAT_MAX_LEN) throw new Error('الرسالة طويلة أوي');
+  const sb = requireDb();
+  const { data: auth } = await getAuthUser();
+  const { data, error } = await sb.from('chat_messages').insert({
+    session_id: sessionId, user_id: auth.user.id, body: text
+  }).select(ROW).single();
+  if (error) throw new Error(humanError(error));
+  return data;
+}
+
+/**
+ * الاشتراك في رسايل الجلسة عبر Realtime — مستمع واحد لكل غرفة.
+ * بيرجع دالة إلغاء الاشتراك، والواجهة بتناديها لما تسيب الشاشة.
+ */
+export function subscribeMessages(sessionId, onInsert) {
+  const sb = requireDb();
+  // لو في قناة قديمة بنفس الموضوع (إعادة دخول سريعة) بنشيلها الأول عشان مايبقاش فيه مستمعين متراكبين
+  try {
+    sb.getChannels().forEach(function (c) {
+      if (c.topic === 'realtime:chat:' + sessionId) sb.removeChannel(c);
+    });
+  } catch (e) { /* النسخة القديمة من المكتبة مش فيها getChannels */ }
+  const channel = sb.channel('chat:' + sessionId)
+    .on('postgres_changes', {
+      event: 'INSERT', schema: 'public', table: 'chat_messages',
+      filter: 'session_id=eq.' + sessionId
+    }, function (payload) { onInsert(payload.new); })
+    .subscribe();
+  return function unsubscribe() { sb.removeChannel(channel); };
+}

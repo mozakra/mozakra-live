@@ -1,0 +1,191 @@
+/**
+ * تجهيز بيانات كل شاشة: بتحمّل اللي الشاشة محتاجاه من طبقة الداتا،
+ * وبترجع سياق واحد { data + view + reload }.
+ */
+import { listUpcoming, getSession, listMembers, listRequests, myRequest, cachedRoom, saveRoom } from '../data/sessions.js';
+import { listFiles, getFile, ratingOf, listRecordings } from '../data/library.js';
+import { myStats } from '../data/stats.js';
+import * as home from './screens/home.js';
+import * as sessions from './screens/sessions.js';
+import * as newSession from './screens/new-session.js';
+import * as room from './screens/room.js';
+import * as library from './screens/library.js';
+import * as upload from './screens/upload.js';
+import * as fileScreen from './screens/file.js';
+import * as profile from './screens/profile.js';
+import { goneView, missingView } from './screens/gone.js';
+import { listDepartments } from '../data/catalog.js';
+import { t } from './i18n.js';
+
+/**
+ * تسخين بيانات الرئيسية: الجلسات والأرقام والملفات والأقسام والتسجيلات.
+ * كلها مستقلة عن الملف الشخصي والشجرة، فبنبدأها من غير ما نستنى الموجة الأولى.
+ */
+export function warmHome() {
+  listUpcoming().catch(function () {});
+  myStats().catch(function () {});
+  listFiles({}).catch(function () {});
+  listDepartments().catch(function () {});
+  listRecordings().catch(function () {});
+}
+
+/** حماية من حلقات الرندر: فاصل 1500ms بين أي إعادتي رسم كاملتين على مستوى التطبيق */
+let lastReload = 0;
+
+/** سياق أساسي: المستخدم + إعادة التحميل + تفكيك الاشتراكات */
+export function baseCtx(me, extra) {
+  const ctx = {
+    me: me,
+    reload: function () {
+      const now = Date.now();
+      if (now - lastReload < 1500) return;   // طلب رندر أسرع من كده = حلقة، بيترمي
+      lastReload = now;
+      window.dispatchEvent(new Event('mozakra:render'));
+    },
+    reloadTree: function () { window.dispatchEvent(new Event('mozakra:refresh-tree')); },
+    onLeave: function (fn) { ctx._cleanup.push(fn); },
+    _cleanup: []
+  };
+  return Object.assign(ctx, extra || {});
+}
+
+/** يبني سياق الشاشة المطلوبة حسب المسار */
+export async function buildCtx(r, me, tree) {
+  if (r.name === 'sessions') {
+    const ctx = baseCtx(me, { sessions: await listUpcoming() });
+    ctx.view = sessions.listView(ctx);
+    return ctx;
+  }
+  if (r.name === 'new') {
+    const depts = await listDepartments();
+    const ctx = baseCtx(me, { tree: tree, departments: depts });
+    ctx.view = newSession.newView(ctx);
+    return ctx;
+  }
+  if (r.name === 'library') {
+    const q = r.query.get('q') || '';
+    const subjectId = r.query.get('subject') || '';
+    // التلاتة مستقلين: بالتوازي بدل ما يستنوا بعض (كان 3 رحلات ورا بعض)
+    const all = await Promise.all([
+      listFiles({ search: q, subjectId: subjectId }),
+      listRecordings(),
+      listDepartments()
+    ]);
+    const files = all[0], recs = all[1], depts = all[2];
+    const ctx = baseCtx(me, {
+      tree: tree, q: q, subjectId: subjectId, files: files, recordings: recs, departments: depts
+    });
+    ctx.search = function (text, subj) {
+      const parts = [];
+      if (text) parts.push('q=' + encodeURIComponent(text));
+      if (subj) parts.push('subject=' + subj);
+      location.hash = '#/library' + (parts.length ? '?' + parts.join('&') : '');
+    };
+    ctx.view = library.view(ctx);
+    return ctx;
+  }
+  if (r.name === 'upload') {
+    // الأقسام محتاجة لفلتر الرفع (قسم ← سنة ← ترم ← مادة)
+    const ctx = baseCtx(me, { tree: tree, departments: await listDepartments() });
+    ctx.view = upload.uploadView(ctx);
+    return ctx;
+  }
+  if (r.name === 'file') {
+    const both = await Promise.all([getFile(r.id), ratingOf(r.id)]);
+    if (!both[0]) {
+      // الملف مش موجود (اتمسح أو اللينك قديم): شاشة عربي واضحة، مفيش أي تفاصيل تقنية
+      const miss = baseCtx(me, {});
+      miss.view = missingView('d.fileGone', 'd.fileGoneNote', '#/library', t('d.backLibrary'));
+      return miss;
+    }
+    const ctx = baseCtx(me, { file: both[0], rating: both[1] });
+    ctx.view = fileScreen.view(ctx, r.id);
+    return ctx;
+  }
+  if (r.name === 'session') {
+    // الغرفة بتفتح من آخر لقطة محفوظة فوراً، والتحديث بيحصل في الخلفية
+    const snap = cachedRoom(r.id);
+    if (snap) {
+      const c = baseCtx(me, {
+        session: snap.session, members: snap.members || [], myRequest: snap.myRequest || null,
+        requests: snap.requests || [], closed: Boolean(snap.session.closed_at)
+      });
+      c.view = room.view(c, r.id);
+      c.refresh = function () {
+        return Promise.all([getSession(r.id).catch(function () { return null; }), listMembers(r.id).catch(function () { return []; })])
+          .then(function (res) {
+            if (!res[0]) return 'gone';
+            saveRoom(r.id, { session: res[0], members: res[1], myRequest: snap.myRequest || null, requests: snap.requests || [] });
+            const changed = JSON.stringify(res[0]) !== JSON.stringify(snap.session);
+            return changed ? 'changed' : 'same';
+          });
+      };
+      return c;
+    }
+    let s = null;
+    try { s = await getSession(r.id); } catch (e) { s = null; }
+    if (!s) {
+      // الجلسة دي اتقفلت واتمسحت: رسالة واضحة بدل شاشة خطأ
+      const gone = baseCtx(me, {});
+      gone.view = goneView();
+      return gone;
+    }
+    const rest = await Promise.all([
+      listMembers(r.id),
+      myRequest(r.id),
+      s.owner_id === me.id ? listRequests(r.id) : Promise.resolve([])
+    ]);
+    const ctx = baseCtx(me, {
+      session: s, members: rest[0], myRequest: rest[1], requests: rest[2],
+      closed: Boolean(s.closed_at)
+    });
+    // لقطة للفتحة الجاية: تفتح من غير ما تستنى الشبكة
+    saveRoom(r.id, { session: s, members: rest[0], myRequest: rest[1], requests: rest[2] });
+    ctx.view = room.view(ctx, r.id);
+    return ctx;
+  }
+  if (r.name === 'profile') {
+    const both = await Promise.all([myStats(), listDepartments()]);
+    const ctx = baseCtx(me, { tree: tree, stats: both[0], departments: both[1] });
+    ctx.view = profile.view(ctx);
+    return ctx;
+  }
+  if (r.name === 'admin') {
+    // لوحة الأدمن مش بتفتح في أول ثانية: بنحمّلها عند الطلب بس
+    const [admin, data] = await Promise.all([
+      import('./screens/admin.js'),
+      import('../data/admin.js')
+    ]);
+    const tab = r.query.get('tab') || 'stats';
+    const add = r.query.get('add') || '';
+    const ctx = baseCtx(me, { tree: tree, tab: tab, add: add });
+    if (me.role === 'admin') {
+      const jobs = [data.adminStats()];
+      if (tab === 'users' || tab === 'requests') jobs.push(data.adminUsersPage({ status: tab === 'requests' ? 'pending' : null }).then(function (p) { return p.rows; }));
+      if (tab === 'files') jobs.push(data.adminFiles());
+      if (tab === 'sessions') jobs.push(data.adminSessions());
+      if (tab === 'tree') jobs.push(listDepartments());
+      const out = await Promise.all(jobs);
+      ctx.stats = out[0];
+      if (tab === 'users' || tab === 'requests') ctx.users = out[1];
+      if (tab === 'files') ctx.allFiles = out[1];
+      if (tab === 'sessions') ctx.allSessions = out[1];
+      if (tab === 'tree') ctx.departments = out[1];
+    }
+    ctx.view = admin.view(ctx);
+    return ctx;
+  }
+  // الشاشة بتترسم على طول بمكان محجوز للكارت، والجلسات والإحصاءات بعد الرسم.
+  const ctx = baseCtx(me, { sessions: null, stats: null, files: [], filesCount: 0, tree: tree });
+  ctx.view = home.view(ctx);
+  ctx.hydrate = function () {
+    return Promise.all([listUpcoming(), myStats(), listFiles({})]).then(function (r) {
+      ctx.sessions = r[0] || [];
+      ctx.stats = r[1];
+      ctx.files = r[2] || [];
+      ctx.filesCount = ctx.files.length;
+      return ctx;
+    }).catch(function () { return ctx; });
+  };
+  return ctx;
+}

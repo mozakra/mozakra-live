@@ -1,0 +1,170 @@
+/* الصفوف والقوائم والشرائح: كل عنصر متكرر في التصميم عنده ستايل واحد هنا. */
+
+/* صف قائمة: رقم ليموني، عنوان، ميتا مونو، وزرار على الجناب */
+.drow { display: flex; align-items: center; gap: 14px; padding: 17px 0; border-bottom: 1px solid var(--hair); }
+.drow-n { font-family: var(--mono); font-size: 12px; color: var(--lemon); align-self: flex-start; padding-top: 5px; flex: 0 0 auto; }
+.drow-b { flex: 1; min-width: 0; text-align: right; }
+.drow-t { font-size: 17.5px; font-weight: 800; letter-spacing: -.2px; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drow-m { font-family: var(--mono); font-size: 11px; color: var(--muted2); margin-top: 7px;
+  display: block; letter-spacing: .04em; }
+.drow-tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; color: var(--muted2); flex: 0 0 auto; }
+.drow-act { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line2);
+  display: grid; place-items: center; color: var(--lemon); font-size: 19px; flex: 0 0 42px;
+  background: transparent; cursor: pointer; font-family: inherit; }
+.drow-act.sq { width: 46px; height: 46px; border-radius: 0; background: var(--lemon);
+  color: var(--on-lemon); border: 0; font-size: 19px; }
+.drow-act.violet { color: var(--violet2); border-color: var(--line2); }
+a.drow, a.drow:hover { color: inherit; }
+
+/* شرائح الاختيار */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+.chip { border: 1px solid var(--line2); background: transparent; color: var(--ink);
+  font-family: inherit; font-size: 13.5px; font-weight: 800; padding: 10px 16px;
+  cursor: pointer; border-radius: 2px; }
+.chip.on { background: var(--violet2); border-color: var(--violet2); color: var(--on-lemon); }
+
+/* صف حقل: لابل يمين وقيمة شمال */
+.frow { display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 17px 0; border-bottom: 1px solid var(--hair); }
+.frow-l { font-size: 13px; color: var(--muted2); flex: 0 0 auto; }
+.frow-v { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px;
+  min-width: 0; flex: 1; justify-content: flex-start; }
+.frow-v .chev { color: var(--violet2); font-size: 15px; }
+.frow-v input, .frow-v select { background: transparent; border: 0; color: var(--ink);
+  font-family: inherit; font-size: 16px; font-weight: 800; text-align: right; padding: 4px 0;
+  min-width: 0; flex: 1; }
+.frow-v input.mono { font-family: var(--mono); letter-spacing: .06em; }
+.frow-v input:focus, .frow-v select:focus { outline: 0; border-bottom: 1px solid var(--violet2); }
+.frow-col { display: block; padding: 17px 0; border-bottom: 1px solid var(--hair); }
+.frow-col .frow-l { display: block; margin-bottom: 12px; text-align: right; }
+
+/* صندوق ملخص بإطار ليموني */
+.summary { border: 1px solid var(--lemon); padding: 16px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; margin-top: 22px; }
+.summary-v { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--lemon); }
+.summary-l { font-size: 12.5px; color: var(--muted2); }
+
+/* كارت بإطار ليموني (ملخص مثبت للجلسة) */
+.outline-card { border: 1px solid var(--lemon); padding: 16px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; margin: 22px 0; }
+.outline-card .oc-t { font-size: 16.5px; font-weight: 800; }
+.outline-card .oc-m { font-size: 11.5px; color: var(--muted2); margin-top: 6px; }
+
+/* كارت جملة (تشجيع/هزار/نص شرعي): النص عربي، والمرجع بييجي صغير تحته */
+.line-card { margin: 16px 0 2px; padding: 13px 14px; border: 1px dashed var(--hair);
+  border-radius: var(--r-btn); background: var(--surface-2); }
+.line-card .ln-t { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.75; color: var(--text); }
+.line-card .ln-n { font-weight: 800; }
+.line-card .ln-ref { display: block; margin-top: 6px; font-size: 11px; color: var(--muted2); }
+
+/* شاشة الاحتفال بعد نهاية الفترة */
+.cele-card { text-align: center; }
+.cele-badge { width: 56px; height: 56px; margin: 2px auto 14px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--lemon); color: var(--on-lemon);
+  font-size: 28px; font-weight: 800; }
+.cele-card .line-card { margin: 0 0 14px; text-align: right; border-style: solid; }
+
+/* احتفال نهاية الجلسة: شاشة كاملة، الأرقام هي البطل، وحركة أقوى من كارت الفترة */
+.bigcele { position: fixed; inset: 0; z-index: 220; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(circle at 50% 32%, rgba(15, 122, 66, .26), rgba(0, 0, 0, .84) 62%); }
+.bigcele-card { width: 100%; max-width: 420px; text-align: center; padding: 24px 20px 18px;
+  background: var(--card); border: 1px solid var(--lemon); border-radius: var(--r-card);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .45);
+  animation: bigCeleIn .62s cubic-bezier(.2, .9, .25, 1) both; }
+.bigcele-badge { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%; display: grid;
+  place-items: center; background: var(--lemon); color: var(--on-lemon); font-size: 36px; font-weight: 900; }
+.bigcele-k { font-size: 15px; font-weight: 800; color: var(--muted2); }
+.bigcele-n { font-size: clamp(34px, 11vw, 58px); font-weight: 900; line-height: 1.1;
+  margin: 6px 0 2px; color: var(--lemon); }
+.bigcele-s { font-size: 13px; color: var(--muted2); }
+.bigcele-t { font-size: 17px; font-weight: 700; line-height: 1.75; margin: 16px 0 18px; }
+.bigcele .line-card { margin: 16px 0 18px; text-align: right; border-style: solid; }
+@keyframes bigCeleIn {
+  from { opacity: 0; transform: translateY(22px) scale(.8); }
+  to { opacity: 1; transform: none; }
+}
+
+/* فلاتر فورم الرفع: صفين على الموبايل (قسم + سنة / ترم + مادة) عشان القيم تبان كاملة */
+.fdroprow.up2 { flex-wrap: wrap; }
+.fdroprow.up2 .fdrop-h { flex: 1 1 calc(50% - 4px); }
+@media (min-width: 768px) {
+  .fdroprow.up2 { flex-wrap: nowrap; }
+  .fdroprow.up2 .fdrop-h { flex: 1 1 0; }
+}
+
+/* التايمر الضخم */
+.timer { font-family: var(--mono); font-size: 64px; font-weight: 700; color: var(--lemon);
+  line-height: 1; text-align: center; letter-spacing: -2px;
+  text-shadow: 0 0 44px rgba(216, 255, 62, .45); }
+.timer-l { text-align: center; font-size: 12.5px; color: var(--muted2); margin-top: 14px; }
+
+/* إحصائيات ٣ أعمدة */
+.stats { display: flex; align-items: stretch; margin: 24px 0 8px; }
+.stat { flex: 1; text-align: center; padding: 2px 8px; border-inline-start: 1px solid var(--hair); }
+.stat:first-child { border: 0; }
+.stat-n { font-family: var(--mono); font-size: 26px; font-weight: 700; line-height: 1; }
+.stat-l { font-size: 11.5px; color: var(--muted2); margin-top: 9px; }
+
+/* شريط تقدم رفيع */
+.meter { height: 3px; background: var(--hair); margin-top: 10px; }
+.meter > i { display: block; height: 3px; background: var(--lemon); }
+.meter-row { display: flex; justify-content: space-between; font-family: var(--mono);
+  font-size: 11px; color: var(--muted2); }
+
+/* مربعات الألوان (أدمن) */
+.swatches { display: flex; gap: 10px; }
+.swatch { width: 34px; height: 34px; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.swatch.on { border-color: #FFFFFF; }
+
+/* صندوق إضافة شبتر */
+.addtag { display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px dashed var(--line2); background: transparent; color: var(--ink);
+  font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 16px; width: 100%;
+  cursor: pointer; margin: 18px 0; }
+.addtag .plus { color: var(--violet2); font-size: 18px; }
+
+/* مربع كتابة الرسالة في الغرفة */
+.composer { position: fixed; inset-inline: 0; bottom: calc(var(--tab-h, 62px) + 12px + env(safe-area-inset-bottom));
+  z-index: 55; display: flex; gap: 10px;
+  align-items: center; padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg); max-width: 520px; margin: 0 auto; }
+.composer input { flex: 1; background: transparent; border: 1px solid var(--line2); color: var(--ink);
+  font-family: inherit; font-size: 14px; padding: 14px; min-width: 0; }
+.composer input::placeholder { color: var(--muted2); }
+.composer .send { width: 46px; height: 46px; background: var(--lemon); color: var(--on-lemon);
+  border: 0; display: grid; place-items: center; font-size: 20px; font-weight: 700;
+  flex: 0 0 46px; cursor: pointer; }
+
+/* رسايل الشات */
+/* ملاحظة: مفيش padding/border على .msg هنا. الفقاعة معرّفة في screens.css
+   (12px 14px)، والقاعدة القديمة هنا كانت بتلغيها فالكلام يلزق في حرف الفقاعة. */
+.msg-h { font-size: 12.5px; font-weight: 800; color: var(--violet2); margin-bottom: 5px; }
+.msg-b { font-size: 14.5px; line-height: 1.65; }
+.msg-mine .msg-h { color: var(--lemon); }
+
+/* ===== صف الجلسة الواضح: ساعة كبيرة، تفاصيل عربي صريحة، شيب حالة، واسم في سطر ===== */
+.srow2 { display: flex; align-items: flex-start; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
+.srow2-clock { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--lemon);
+  line-height: 1.1; flex: 0 0 auto; padding-top: 2px; }
+.srow2-b { flex: 1; min-width: 0; text-align: right; display: flex; flex-direction: column; gap: 7px; }
+.srow2-t { font-size: 17.5px; font-weight: 800; letter-spacing: -.2px; }
+.srow2-m { font-size: 13.5px; color: var(--muted2); line-height: 1.5; }
+.srow2-who { font-size: 13px; color: var(--muted2); }
+.chipst { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800;
+  padding: 5px 10px; border-radius: 2px; flex: 0 0 auto; align-self: flex-start; }
+.chipst.live { background: var(--lemon); color: var(--on-lemon); }
+.chipst.soon { border: 1px solid var(--violet2); color: var(--violet2); }
+.chipst.off { border: 1px solid var(--line2); color: var(--muted2); }
+
+/* سطرين معلومات الجلسة تحت التايمر */
+.room-lines { text-align: center; margin-top: 14px; }
+.room-lines b { color: var(--ink); font-weight: 800; }
+.room-lines span { display: block; font-size: 13.5px; color: var(--muted2); line-height: 1.9; }
+
+/* خيارات متقدمة: مطوية، ومابتزحمش أول استخدام */
+.adv { margin: 18px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.adv > summary { cursor: pointer; font-weight: 700; font-size: 15px; list-style: none; }
+.adv > summary::-webkit-details-marker { display: none; }
+.adv > summary::after { content: " +"; font-weight: 700; }
+.adv[open] > summary::after { content: " −"; }

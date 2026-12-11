@@ -1,0 +1,102 @@
+/* ===== التصميم النهائي من المصمم: أسود + ليموني فسفوري + بنفسجي للمسات =====
+   الملف ده الأساس: الألوان، إطار الصفحة، الشريط الليموني، العنوان الضخم، وشريط الأكشن.
+   بيتحمّل بعد الملفات القديمة فبيغلبها. */
+:root {
+  /* الألوان مصدرها واحد: base.css (الافتراضي) وtheme.css (الأشكال) */
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pad: 18px;
+  --bar-h: 88px;
+}
+html, body { background: var(--bg); }
+body { color: var(--ink); }
+.page { max-width: 520px; margin: 0 auto; padding: 0 var(--pad) calc(var(--bar-h) + 42px); }
+.page--plain { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+/* الشريط الليموني اللي فوق: حالة سريعة بنص أسود */
+.topband {
+  background: var(--lemon); color: var(--on-lemon);
+  margin: 0 0 22px;   /* على نفس هامش المحتوى، مش بعرض الشاشة */
+  padding: 13px var(--pad) 12px;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 0 10px; font-size: 12.5px; font-weight: 800;
+}
+.topband .sep { opacity: .42; font-weight: 700; }
+
+/* كيكر لاتيني صغير + عنوان ضخم */
+.kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; color: var(--lemon); text-transform: uppercase; }
+.kicker.violet { color: var(--violet2); }
+.kicker.muted { color: var(--muted2); }
+.h1 { font-size: 38px; line-height: 1.02; font-weight: 900; letter-spacing: -1.2px; margin: 7px 0 0; }
+.h1.sm { font-size: 29px; }
+.head { text-align: right; min-width: 0; }
+.head .kicker { display: block; margin-bottom: 7px; }
+
+/* الرقم الضخم الليموني */
+.bignum { font-family: var(--mono); font-weight: 700; font-size: 74px; line-height: .9; color: var(--lemon);
+  text-shadow: 0 0 34px rgba(216, 255, 62, .38); }
+.bignum.sm { font-size: 54px; }
+/* رقم مكتوب بالكلام (ساعة ودقيقة): مش 74px، وإلا بيكسر السطر */
+.bignum.txt { font-size: 26px; line-height: 1.35; letter-spacing: 0; }
+.bignum-l { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; color: var(--muted2); margin-top: 12px; }
+
+/* صف العنوان: رقم على جنب + عنوان على الجنب التاني */
+.headrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 4px 0 24px; }
+.headrow .head { flex: 1; min-width: 0; }
+.headrow > span { flex: 0 0 auto; }
+
+/* شريط الأكشن الليموني تحت (ثابت) */
+.actionbar {
+  position: fixed; inset-inline: 0; bottom: 64px; z-index: 55;
+  background: var(--lemon); color: var(--on-lemon);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 14px var(--pad) calc(14px + env(safe-area-inset-bottom));
+  max-width: 520px; margin: 0 auto;
+}
+.actionbar .ab-txt { text-align: right; flex: 1; min-width: 0; }
+.actionbar-t { display: block; font-size: 21px; font-weight: 900; letter-spacing: -.3px; }
+.actionbar-h { display: block; font-size: 11.5px; opacity: .72; margin-top: 2px; font-weight: 600; }
+.actionbar-i { flex: 0 0 auto; font-size: 26px; font-weight: 700; line-height: 1; }
+.actionbar-side { font-size: 12px; font-weight: 800; text-decoration: underline; opacity: .8; flex: 0 0 auto; }
+
+/* أزرار بنفس اللغة */
+.btn-lemon { display: block; width: 100%; background: var(--lemon); color: var(--on-lemon); border: 0;
+  font-family: inherit; font-size: 16px; font-weight: 900; padding: 15px; cursor: pointer; }
+.btn-lemon:disabled { opacity: .55; }
+.btn-line { display: block; width: 100%; background: transparent; color: var(--ink);
+  border: 1px solid var(--line2); font-family: inherit; font-size: 14px; font-weight: 700;
+  padding: 14px; cursor: pointer; }
+.btn-line.violet { color: var(--violet2); border-color: var(--line2); }
+.link-v { color: var(--violet2); font-weight: 800; font-size: 12.5px; }
+.section { font-size: 12px; color: var(--muted2); margin: 22px 0 10px; }
+.divider { height: 1px; background: var(--hair); border: 0; margin: 0; }
+.form-err { color: var(--err); font-size: 12.5px; font-weight: 700; margin-top: 12px; }
+
+/* ===== مواصفات Sesh v1 (Sesh-spec-ar.pdf): 5 أحجام خط، سلّم 4px، radius 2، خطأ بنفسجي ===== */
+:root {
+  --t1: 28px; --t1-lh: 34px;
+  --t2: 20px; --t2-lh: 26px;
+  --t3: 16px; --t3-lh: 26px;
+  --t4: 13px; --t4-lh: 21px;
+  --t5: 11px; --t5-lh: 18px;
+  --err: #E08B72;
+}
+body, .page, p, span, div, a, button, input, select, textarea { letter-spacing: 0; }
+.h1 { font-size: var(--t1); line-height: var(--t1-lh); font-weight: 700; letter-spacing: 0; margin: 8px 0 0; }
+.h1.sm { font-size: var(--t2); line-height: var(--t2-lh); }
+.bignum { font-size: var(--t1); line-height: var(--t1-lh); font-weight: 700; }
+.bignum.sm { font-size: var(--t2); line-height: var(--t2-lh); }
+.bignum-l { font-size: var(--t5); line-height: var(--t5-lh); letter-spacing: .4px; margin-top: 4px; }
+.kicker { font-size: var(--t5); line-height: var(--t5-lh); letter-spacing: .4px; font-weight: 700; text-transform: none; }
+.topband { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; }
+.section { font-size: var(--t4); line-height: var(--t4-lh); margin: 24px 0 8px; }
+.actionbar-t { font-size: var(--t3); line-height: var(--t3-lh); font-weight: 700; }
+.actionbar-h { font-size: var(--t5); line-height: var(--t5-lh); }
+.form-err { color: var(--err); font-size: var(--t4); line-height: var(--t4-lh); }
+.link-v { font-size: var(--t4); line-height: var(--t4-lh); }
+.btn-lemon, .actionbar, .qact { border-radius: 2px; min-height: 44px; }
+.btn-lemon { font-size: var(--t3); line-height: var(--t3-lh); font-weight: 700; }
+.chip, .fdrop { border-radius: 2px; }
+.chip { min-height: 36px; font-size: var(--t4); line-height: var(--t4-lh); }
+.tabbar, .tabbar a { border-radius: 0; }
+.frow-l, .frow-v { font-size: var(--t3); line-height: var(--t3-lh); }
+input, select, textarea { min-height: 44px; font-size: var(--t3); }

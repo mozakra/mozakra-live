@@ -1,0 +1,36 @@
+/* الوضع النهاري (اختياري من الإعدادات): نفس الهوية على خلفية فاتحة */
+[data-theme="light"] {
+  --ink: var(--on-lemon);
+  --muted: #5C5C55;
+  --bg: var(--bg);
+  --card: #FFFFFF;
+  --line: #E4E4DA;
+  --g50: var(--surface-2);
+  --g900: var(--on-accent);
+  --sh: 0 8px 22px rgba(0, 0, 0, .08);
+  --sh-sm: 0 2px 8px rgba(0, 0, 0, .06);
+}
+
+[data-theme="light"] body { background: var(--bg); color: var(--ink); }
+[data-theme="light"] .inp,
+[data-theme="light"] select.inp,
+[data-theme="light"] textarea.inp { background: var(--card); color: var(--ink); border-color: var(--line); }
+[data-theme="light"] .btn-ghost { background: var(--card); color: var(--ink); }
+[data-theme="light"] .btn-danger { background: var(--surface-2); color: var(--err); }
+[data-theme="light"] .toast { background: var(--on-lemon); color: var(--bg); }
+[data-theme="light"] .form-err { background: var(--surface-2); color: var(--err); }
+[data-theme="light"] .form-ok { background: var(--surface-2); color: var(--on-accent); }
+[data-theme="light"] .pill.muted { background: var(--surface-2); color: var(--muted); }
+[data-theme="light"] .pill.live { background: var(--surface-2); color: var(--on-accent); }
+[data-theme="light"] .seg { background: var(--surface-2); }
+[data-theme="light"] .seg-btn.on { background: var(--card); color: var(--on-accent); }
+[data-theme="light"] .switch { background: var(--line2); }
+[data-theme="light"] .star { color: var(--line2); }
+[data-theme="light"] .msg { background: var(--surface-2); color: var(--ink); }
+[data-theme="light"] .msg.me { background: var(--lemon); color: var(--on-accent); }
+[data-theme="light"] .room-head { background: linear-gradient(150deg, var(--on-lemon), var(--on-accent)); }
+[data-theme="light"] .upload-box { border-color: var(--line); }
+[data-theme="light"] .av { background: var(--surface-2); color: var(--on-accent); }
+[data-theme="light"] .file-ic { background: var(--surface-2); color: var(--on-accent); }
+[data-theme="light"] .back { background: var(--card); }
+[data-theme="light"] .nav-item.on { color: var(--on-accent); background: var(--surface-2); }

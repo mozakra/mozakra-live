@@ -1,0 +1,292 @@
+/* شاشات: الدخول، الجلسة، الشات، المكتبة، حسابي، الأدمن */
+
+/* الدخول والتسجيل */
+.auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.auth-card { width: 100%; max-width: 420px; }
+.auth-logo { font-size: 26px; font-weight: 800; color: var(--g800); text-align: center; margin-bottom: 4px; }
+.auth-t { text-align: center; font-weight: 800; font-size: 17px; margin-bottom: 16px; }
+.auth-alt { text-align: center; font-size: 13px; margin-top: 14px; }
+.auth-alt a { color: var(--g700); font-weight: 800; }
+.form-err {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surface-2); border: 1px solid var(--hair); border-radius: 2px;
+  padding: 11px 12px; font-size: 13px; line-height: 1.5; color: var(--muted2); margin-top: 12px;
+}
+/* أيقونة صغيرة رمادية جوه رسالة الخطأ (مفيش ألوان بره البراند) */
+.page .form-err, .form-err { color: var(--muted2); }
+.form-err::before {
+  content: ''; flex: 0 0 auto; width: 14px; height: 14px; margin-top: 2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A9A92' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v5M12 16.5v.01'/%3E%3C/svg%3E") no-repeat center/contain;
+}
+.form-ok { background: var(--g50); color: var(--g800); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 12px; }
+
+/* الغرفة والشات */
+.room-head { background: linear-gradient(150deg, var(--lemon), var(--ok)); color: #fff; border-radius: 20px; padding: 18px; }
+.room-head .s-title { color: #fff; font-size: 18px; }
+.room-head .s-when { color: rgba(255, 255, 255, .85); }
+.chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto;
+  padding: 4px 2px 8px; }
+.msg { max-width: 75%; padding: 12px 14px; border-radius: 12px; font-size: 16px; line-height: 1.6;
+  background: var(--surface-2); border: 1px solid var(--hair); text-align: right; align-self: flex-start; }
+.msg.me { align-self: flex-end; background: var(--card); border-color: var(--lemon); color: var(--ink); }
+.msg-by { display: block; font-size: 11px; line-height: 18px; letter-spacing: .4px;
+  font-weight: 700; opacity: .8; margin-bottom: 4px; }
+.chat-form { display: flex; gap: 8px; margin-top: 10px; }
+.chat-form .inp { flex: 1; }
+.chat-locked { text-align: center; font-size: 12.5px; color: var(--muted); padding: 10px; }
+
+/* المكتبة */
+.search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.search-row .inp { flex: 1; }
+.upload-box { border: 1.5px dashed var(--line); border-radius: 16px; padding: 16px; text-align: center; }
+
+/* حسابي */
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.set-row:last-child { border-bottom: 0; }
+.seg { display: inline-flex; background: var(--bg); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg-btn { border: 0; background: none; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); padding: 7px 12px; border-radius: 10px; cursor: pointer; }
+.seg-btn.on { background: var(--card); color: var(--g800); box-shadow: var(--sh-sm); }
+.switch { width: 46px; height: 26px; border-radius: 999px; background: var(--line2); border: 0; position: relative; cursor: pointer; }
+.switch i { position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: .18s; }
+.switch.on { background: var(--g700); }
+.switch.on i { inset-inline-start: 23px; }
+.avatar-row { display: flex; align-items: center; gap: 14px; }
+.avatar-row .av-lg { width: 64px; height: 64px; font-size: 24px; }
+
+/* الأدمن */
+.tree-year { font-weight: 800; font-size: 14px; margin-top: 4px; }
+.tree-term { font-size: 13px; font-weight: 700; color: var(--g700); margin-top: 8px; }
+.tree-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; }
+.add-row { display: flex; gap: 8px; margin-top: 8px; }
+.add-row .inp { flex: 1; }
+
+/* تابات لوحة الأدمن */
+.tabs { overflow-x: auto; gap: 6px; padding: 4px 0; }
+.tab { flex: 0 0 auto; padding: 8px 12px; border-radius: 999px; font-size: 13px;
+  color: var(--muted); background: var(--card); border: 1px solid var(--line); text-decoration: none; }
+.tab.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+
+/* أرقام الإحصائيات */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--card); border-radius: 12px; padding: 12px; text-align: center; }
+.stat-v { font-size: 22px; font-weight: 700; }
+.stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* هدف الجلسة مثبت فوق المؤقت */
+.room-goal { display: flex; flex-direction: column; gap: 4px; text-align: right; padding: 12px 14px;
+  border: 1px solid var(--hair); border-inline-start: 2px solid var(--lemon); margin-bottom: 18px; }
+.room-goal-l { font-size: 11px; line-height: 18px; letter-spacing: .4px; font-weight: 700; color: var(--muted2); }
+.room-goal-v { font-size: 16px; line-height: 1.6; color: var(--ink); }
+
+/* اختيار بداية الجلسة: راديو + خانة دقايق يكتبها المستخدم */
+.radio-row { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--t3); line-height: var(--t3-lh); }
+.radio-row input[type="radio"] { width: 18px; height: 18px; accent-color: var(--lemon); flex: none; }
+.num-inp { width: 68px; text-align: center; font: inherit; color: var(--ink); background: transparent;
+  border: 1px solid var(--line2); border-radius: 2px; padding: 8px 6px; }
+.num-inp::-webkit-outer-spin-button, .num-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ===== حقل رقم حر (فترات / مدة / راحة) ===== */
+.numf { display: flex; align-items: center; gap: 8px; }
+.numf-b { width: 40px; height: 40px; flex: 0 0 auto; border: 1px solid var(--hair); background: transparent;
+  color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
+.numf-b:active { border-color: var(--lemon); color: var(--lemon); }
+.numf-i { width: 64px; height: 40px; text-align: center; font: inherit; font-weight: 800; font-size: 17px;
+  color: var(--text); background: transparent; border: 1px solid var(--hair); }
+.numf-i:focus { border-color: var(--lemon); outline: 0; }
+.numf-i::-webkit-outer-spin-button, .numf-i::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.numf-u { font-size: 13px; color: var(--muted2); }
+.numf-pres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.numf-p { min-width: 46px; height: 32px; border: 1px solid var(--hair); background: transparent;
+  color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.numf-p.on { border-color: var(--lemon); color: var(--lemon); }
+.numf-warn { min-height: 16px; margin-top: 4px; font-size: 12px; color: var(--violet); }
+.summary-t { display: block; font-size: 13px; color: var(--muted2); margin-top: 2px; }
+
+/* الجلسة المجدولة: كيكر فوق العدّاد */
+.wait-kicker { margin-top: 22px; color: var(--muted2); font-size: var(--t4); line-height: var(--t4-lh); }
+
+/* زرار مشاركة لينك الجلسة على صف القايمة */
+.row-share { position: relative; }
+.row-share .drow { padding-inline-end: 46px; }
+.row-share-btn { position: absolute; inset-inline-end: 0; top: 12px; width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center; background: transparent;
+  border: 1px solid var(--line2); border-radius: 2px; color: var(--muted2); }
+
+/* أدوات صف الجلسة: زر انضم/افتح الغرفة + مشاركة */
+.row-tools { position: absolute; inset-inline-end: 0; top: 10px; display: flex; align-items: center; gap: 8px; }
+.row-cta { height: 34px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid var(--lemon);
+  border-radius: 2px; color: var(--lemon); font-size: var(--t5); line-height: var(--t5-lh); text-decoration: none; }
+.row-share-btn { position: static; width: 34px; height: 34px; }
+.row-share .drow { padding-inline-end: 0; }
+.srow2-goal { color: var(--muted2); font-size: var(--t5); line-height: var(--t5-lh); }
+
+/* شريط الأكشن الثابت تحت في الغرفة: الزرار الأساسي ظاهر على طول */
+.actionbar-fixed { position: fixed; inset-inline: 0; bottom: var(--tab-h, 62px); z-index: 65;
+  background: var(--bg); border-top: 1px solid var(--hair);
+  padding: 12px var(--pad) calc(16px + env(safe-area-inset-bottom)); }
+.actionbar-fixed .btn-lemon { display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 640px; margin: 0 auto; min-height: 52px; }
+.page--plain.has-actionbar { padding-bottom: 120px; }
+.has-actionbar .composer { bottom: calc(var(--tab-h, 62px) + 84px); }
+
+/* زرار النشر وهو مقفول لحد ما الاختيارات تتم */
+.btn-lemon[disabled], .btn-lemon[aria-disabled="true"] { opacity: .38; pointer-events: none; }
+
+/* شريط أحداث النظام (طلب دخول): مثبت فوق، ليموني خفيف، ومش بيغطي حاجة */
+.sysbar { position: fixed; inset-inline: 0; top: 0; z-index: 40;
+  background: rgba(216,255,62,.14); border-bottom: 1px solid var(--lemon);
+  padding: 8px var(--pad, 16px); backdrop-filter: blur(6px); }
+.sysbar-row { display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  padding: 4px 0; }
+.sysbar-t { font-size: 13px; line-height: 1.5; color: var(--ink); }
+.sysbar-n { display: block; font-size: 11.5px; color: var(--muted2); }
+.sysbar-a { display: flex; gap: 6px; flex-shrink: 0; }
+.page.has-sysbar { padding-top: 64px; }
+
+/* زرار نزّل لآخر رسالة: بيظهر بس لما تكون طالع فوق وفيه رسايل جديدة */
+.jump-latest { position: fixed; inset-inline-end: 16px;
+  bottom: calc(var(--tab-h, 62px) + 76px + env(safe-area-inset-bottom));
+  z-index: 30; display: inline-flex; align-items: center; gap: 8px;
+  background: var(--lemon); color: var(--on-lemon); border: 0; border-radius: 999px;
+  padding: 9px 14px; font-size: 12.5px; font-weight: 800; font-family: inherit;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.jump-latest .jl-n { min-width: 18px; height: 18px; border-radius: 9px; background: var(--on-lemon);
+  color: var(--lemon); font-size: 11px; display: inline-flex; align-items: center;
+  justify-content: center; padding: 0 5px; }
+.jump-latest[hidden] { display: none; }
+
+/* ===== dropdown مخصص (بدل select المتصفح) ===== */
+.dd { position: relative; }
+.dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--surface-2); border: 1px solid var(--hair); color: var(--muted2); border-radius: 2px;
+  padding: 13px 14px; font: inherit; font-size: 14.5px; text-align: right; cursor: pointer; }
+.dd-btn.has { color: var(--ink); border-color: var(--line2); }
+.dd.open .dd-btn { border-color: var(--lemon); }
+.dd-btn svg { color: var(--muted2); flex: none; }
+.dd.open .dd-btn svg { transform: rotate(180deg); }
+.dd-panel { position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 60;
+  background: var(--surface-2); border: 1px solid var(--hair); border-radius: 2px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.65); max-height: 260px; overflow-y: auto; padding: 4px; }
+.dd-panel[hidden] { display: none; }
+.dd-o { display: block; width: 100%; text-align: right; background: transparent; border: 0;
+  color: var(--ink); font: inherit; font-size: 14px; padding: 12px 12px; border-radius: 2px; cursor: pointer; }
+.dd-o:hover { background: var(--surface-2); }
+.dd-o.on { color: var(--lemon); font-weight: 800; }
+
+/* حقول بعرض السطر: خلفية سودا وحدود رفيعة ونص أبيض — مفيش شكل المتصفح */
+.fld, .frow-col > input:not(.num-inp), .frow-col > textarea {
+  width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--line2);
+  border-radius: 2px; padding: 13px 14px; font-family: inherit; font-size: 15px;
+  -webkit-appearance: none; appearance: none;
+}
+.fld::placeholder, .frow-col > input::placeholder, .frow-col > textarea::placeholder { color: var(--muted2); }
+.fld:focus, .frow-col > input:not(.num-inp):focus, .frow-col > textarea:focus {
+  outline: 0; border-color: var(--lemon);
+}
+/* سطر الترم: بيتحدد من المادة، مش اختيار */
+/* حقول وقت محدد: يوم / ساعة / دقيقة في صف واحد */
+.at-grid { display: grid; grid-template-columns: 1fr 88px 88px; gap: 10px; margin-top: 12px; }
+.at-col .frow-l { display: block; margin-bottom: 8px; }
+@media (max-width: 420px) { .at-grid { grid-template-columns: 1fr 76px 76px; gap: 8px; } }
+
+/* شريط طلبات الانضمام: صورة/حرف + اسم + قسم وسنة + عدد الجلسات */
+.sysbar-av { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--hair); color: var(--lemon); font-weight: 800; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; }
+.sysbar-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sysbar-m { display: block; font-size: 11.5px; color: var(--muted2); margin-top: 2px; }
+.sysbar-row { display: flex; align-items: flex-start; gap: 10px; }
+.sysbar-t { flex: 1; min-width: 0; }
+
+/* رسالة في الطريق ورسالة فشلت (زرار إعادة إرسال) */
+.msg-pending .msg-b { opacity: .55; }
+.msg-fail .msg-b { border-color: var(--err); }
+.msg-retry { margin-top: 6px; background: none; border: 1px solid var(--err); color: var(--err);
+  border-radius: 2px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+
+/* ===== شات بشكل واتساب: فقاعات، تجميع، وقت ===== */
+.chat-list { display: flex; flex-direction: column; }
+.msg { max-width: 78%; width: fit-content; padding: 8px 12px; border: 0; border-bottom: 0;
+  border-radius: 16px; font-size: 15px; line-height: 1.5; }
+.msg-mine { align-self: flex-end; background: var(--lemon); color: var(--on-lemon); }
+.msg:not(.msg-mine) { align-self: flex-start; background: var(--surface-2); color: var(--ink); }
+.msg-first { margin-top: 12px; }
+.msg-cont { margin-top: 2px; }
+.msg-h { font-size: 11px; font-weight: 700; color: var(--muted2); margin: 0 0 3px; }
+.msg-mine .msg-h { color: rgba(10, 10, 11, .6); }
+.msg-b { border: 0; padding: 0; font-size: inherit; line-height: inherit; color: inherit; }
+.msg-t { display: inline-block; font-size: 10px; margin-inline-start: 8px; opacity: .55; }
+.msg-first:not(.msg-mine) { border-start-start-radius: 4px; }
+.msg-first.msg-mine { border-start-end-radius: 4px; }
+@media (min-width: 768px) { .composer { max-width: 680px; } }
+
+/* وقت الرسالة: سطر لوحده جوه الفقاعة، ومابيتقصش أبدًا */
+.msg-t { display: block; white-space: nowrap; font-size: 10px; line-height: 1; margin-top: 4px;
+  text-align: end; opacity: .55; }
+.msg-b { overflow-wrap: anywhere; }
+
+/* زرار "اقفل الجلسة": زرار واضح بعرض محتواه، آخر الشاشة على اليمين */
+.room-close { display: block; width: fit-content; margin-top: 24px; margin-inline-end: auto;
+  padding: 10px 16px; background: none; border: 1px solid var(--hair); border-radius: 2px;
+  color: var(--muted2); font: inherit; font-size: 13px; cursor: pointer; }
+.room-close:hover { color: var(--ink); border-color: var(--line2); }
+
+/* ===== رأس الغرفة ===== */
+.rhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 8px; }
+.rhead-main { min-width: 0; flex: 1; }
+.rhead-t { font-size: 22px; font-weight: 800; line-height: 1.25; color: var(--ink);
+  overflow-wrap: anywhere; word-break: break-word; }
+.rhead-m { font-size: 12px; color: var(--muted2); margin-top: 6px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.rhead-side { flex: 0 0 auto; text-align: end; }
+.rhead-time { display: block; font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--lemon); }
+.rhead-of { display: block; font-size: 11px; color: var(--muted2); margin-top: 2px; white-space: nowrap; }
+.rhead-line { height: 1px; background: var(--hair); margin: 12px 0 0; }
+
+/* ===== صندوق الرسالة: صندوق واحد والزرار جواه ===== */
+.composer { display: flex; align-items: center; gap: 4px; height: 48px; padding: 4px;
+  background: var(--surface-2); border: 1px solid var(--hair); border-radius: 24px; inset-inline: 12px; }
+.composer input { flex: 1; height: 40px; padding: 0 12px; background: transparent; border: 0;
+  border-radius: 20px; color: var(--ink); font: inherit; }
+.composer input:focus { outline: none; }
+.composer .send { width: 40px; height: 40px; border-radius: 20px; flex: 0 0 auto; }
+@media (min-width: 768px) {
+  .composer { max-width: 680px; margin-inline: auto; inset-inline: 0; }
+}
+
+/* ===== بانر انقطاع الشبكة ===== */
+.netbar { position: fixed; inset-inline: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  z-index: 60; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px; background: var(--violet); color: var(--on-lemon); font-size: 13px; font-weight: 700; }
+.netbar[hidden] { display: none; }
+.netbar-d { width: 8px; height: 8px; border-radius: 50%; background: var(--on-lemon); opacity: .55; }
+
+/* المكتبة: البحث والزرار الثانوي في صف واحد */
+.libtop { display: flex; align-items: center; gap: 8px; }
+.libtop .searchbar { flex: 1 1 0; min-width: 0; width: auto; }
+.libtop .searchbar input { width: 100%; min-width: 0; }
+.libtop #lib-up { flex: 0 0 auto; width: auto; min-width: 0; white-space: nowrap;
+  padding: 0 14px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* شريط «فيه نسخة جديدة جاهزة»: شريط رفيع فوق الشاشة، والمحتوى بينزل تحته.
+   قبل كده كان كارت ثابت فوق المحتوى، وكان بيغطي عنوان الجلسة على الموبايل
+   وخانة الكتابة على الديسكتوب — دلوقتي مفيش تراكب مع أي حاجة. */
+.newver {
+  position: fixed; inset-inline: 0; top: 0; z-index: 300;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #0F7A42; color: #fff; padding: 7px var(--pad, 16px);
+  font-size: 13px; font-weight: 700; box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+.newver-t { line-height: 1.35; }
+.newver-go {
+  flex: 0 0 auto; background: #fff; color: #0F7A42; border: 0; border-radius: 8px;
+  padding: 7px 16px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+/* 16px زيادة عن ارتفاع الشريط: ده نفس الهامش السالب بتاع .topband فبيبقى ملزوق فيه بالظبط */
+body.has-newver .page { padding-top: calc(var(--newver-h, 40px) + 16px); }
+
+/* على اللاب (1024+): السايدبار على اليمين بعرض 248px، فالشريط يبدأ من عمود
+   المحتوى عشان مايغطيش شعار Sesh — نفس قاعدة .composer و.actionbar. */
+@media (min-width: 1024px) {
+  body:not(.auth) .newver { inset-inline-start: 248px; }
+}

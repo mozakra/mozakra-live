@@ -1,0 +1,183 @@
+/**
+ * شات الجلسة (زي واتساب): الرسالة تظهر فورًا قبل رد السيرفر، وبعدها تتأكد
+ * أو تتعلّم كفاشلة مع زرار إعادة إرسال. رسايل غيرك تتضاف كعنصر جديد بس،
+ * من غير أي إعادة رسم للشات ولا للغرفة. مستمع واحد بس على القناة.
+ */
+import { esc, qs, safeMsg } from '../dom.js';
+import { t } from '../i18n.js';
+import { toast } from '../components.js';
+import { CONFIG } from '../../lib/config.js';
+import { listMessages, sendMessage } from '../../data/chat.js';
+
+/** بلوك الشات: الرسايل + مربع الكتابة الثابت تحت */
+export function chatBlock(ctx, sessionId) {
+  // صاحب الجلسة مش في قايمة الأعضاء، فهو منضم بطبيعته
+  const owner = Boolean(ctx.session && ctx.session.owner_id === ctx.me.id);
+  const joined = owner || (ctx.members || []).some(function (m) { return m.user_id === ctx.me.id; });
+  return '<div id="chat-box" class="chat-list"></div>' +
+    '<button type="button" class="jump-latest" id="jump-latest" hidden>' +
+      '<span>' + esc(t('d.jumpLatest')) + '</span><span class="jl-n" id="jl-n">0</span></button>' +
+    (ctx.closed
+      ? '<div class="state-note">' + esc(t('chat.closed')) + '</div>'
+      : !joined
+      ? '<div class="state-note">' + esc(t('chat.joinFirst')) + '</div>'
+      : '<form class="composer" id="chat-form">' +
+          '<input id="chat-input" maxlength="' + CONFIG.CHAT_MAX_LEN + '" autocomplete="off" placeholder="' +
+            esc(t('chat.placeholder')) + '">' +
+          '<button class="send" type="submit" aria-label="' + esc(t('chat.send')) + '">&#8593;</button>' +
+        '</form>');
+}
+
+/** ربط الشات: تحميل مرة واحدة، اشتراك واحد، وإرسال متفائل */
+export function mountChat(root, ctx, sessionId, opts) {
+  const box = qs('#chat-box', root);
+  if (!box) return;
+  const form = qs('#chat-form', root);
+  const input = qs('#chat-input', root);
+  const myId = ctx.me.id;
+  const jump = qs('#jump-latest', root);
+  const jumpN = qs('#jl-n', root);
+  const pending = [];        // الرسايل اللي لسه بتتأكد عند السيرفر
+  // أسماء الأعضاء جاهزة عندنا، فبنستخدمها لأي رسالة جديدة بدل ما نعمل كويري لكل رسالة
+  let lastUid = null;        // آخر مرسل، عشان نجمّع رسايل نفس الشخص
+  const names = {};
+  (ctx.members || []).forEach(function (m) {
+    if (m.profiles && m.profiles.full_name) names[m.user_id] = m.profiles.full_name;
+  });
+  let unseen = 0;
+
+  /** هل المستخدم واقف على آخر الشات؟ (بهامش 80px) */
+  function nearBottom() {
+    return window.innerHeight + window.scrollY >= document.body.scrollHeight - 80;
+  }
+
+  /** نزّل لآخر رسالة */
+  function toBottom() {
+    window.scrollTo(0, document.body.scrollHeight);
+    unseen = 0;
+    if (jumpN) jumpN.textContent = '0';
+    if (jump) jump.hidden = true;
+  }
+
+  /** بعد إضافة رسالة: ننزل لو احنا في الآخر، وإلا نعدّ ونظهر الزرار */
+  function afterAppend(wasAtBottom) {
+    if (wasAtBottom) { toBottom(); return; }
+    unseen += 1;
+    if (jumpN) jumpN.textContent = String(unseen);
+    if (jump) jump.hidden = false;
+  }
+
+  /** وقت الرسالة 14:32 (أرقام لاتينية) */
+  function clockTxt(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  /**
+   * عنصر رسالة واحدة. لو نفس المرسل اللي قبله: مفيش اسم ومفيش ذيل والمسافة 2px،
+   * ولو مرسل جديد: مسافة 12px واسم (لغيرك بس) وذيل.
+   */
+  function msgEl(m, mine) {
+    const div = document.createElement('div');
+    const first = m.user_id !== lastUid;
+    lastUid = m.user_id;
+    div.className = 'msg' + (mine ? ' msg-mine' : '') + (first ? ' msg-first' : ' msg-cont');
+    const name = (m.profiles && m.profiles.full_name) || '';
+    div.innerHTML = (mine || !first || !name ? '' : '<div class="msg-h">' + esc(name) + '</div>') +
+      '<div class="msg-b">' + esc(m.body) +
+        '<span class="msg-t">' + esc(clockTxt(m.created_at)) + '</span></div>';
+    if (m.id) div.dataset.id = m.id;
+    return div;
+  }
+
+  /** إضافة رسالة من غير أي مسح للي موجود */
+  function append(m) {
+    const atBottom = nearBottom();
+    const ph = box.querySelector('.state-note');
+    if (ph) ph.remove();
+    const mine = m.user_id === myId;
+    const el = msgEl(m, mine);
+    box.appendChild(el);
+    afterAppend(atBottom);
+    return el;
+  }
+
+  if (jump) jump.addEventListener('click', toBottom);
+
+  // سجل الرسايل: مرة واحدة عند فتح الغرفة
+  listMessages(sessionId).then(function (rows) {
+    if (!rows.length) {
+      box.innerHTML = '<div class="state-note">' + esc(t('d.chatEmpty')) + '</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    rows.forEach(function (m) { frag.appendChild(msgEl(m, m.user_id === myId)); });
+    box.appendChild(frag);
+    toBottom();
+  }).catch(function (e) { toast(safeMsg(e)); });
+
+  /** رسالة جديدة جاية من قناة الغرفة الموحّدة */
+  function onInsert(row) {
+    if (!row) return;
+    // نفس الرسالة بالظبط (نفس الـid) موجودة عندنا؟ يبقى الصدى ده مكرر وبنرميه
+    if (row.id && box.querySelector('[data-id="' + row.id + '"]')) return;
+    // رسالتنا هي؟ بنأكد الرسالة المتفائلة بدل ما نضيف نسخة تانية
+    if (row.user_id === myId) {
+      const hit = pending.filter(function (p) { return !p.done && p.body === row.body; })[0];
+      if (hit) {
+        hit.done = true;
+        hit.el.classList.remove('msg-pending');
+        if (row.id) hit.el.dataset.id = row.id;
+        return;
+      }
+    }
+    append({ user_id: row.user_id, body: row.body, created_at: row.created_at,
+      profiles: { full_name: names[row.user_id] || '' } });
+  }
+
+  /** إرسال مع إعادة محاولة */
+  async function push(text, el) {
+    el.classList.remove('msg-fail');
+    el.classList.add('msg-pending');
+    const old = el.querySelector('.msg-retry');
+    if (old) old.remove();
+    const rec = { body: text, el: el, done: false };
+    pending.push(rec);
+    try {
+      const row = await sendMessage(sessionId, text);
+      rec.done = true;
+      el.classList.remove('msg-pending');
+      if (row && row.id) el.dataset.id = row.id;
+    } catch (err) {
+      el.classList.remove('msg-pending');
+      el.classList.add('msg-fail');
+      const again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'msg-retry';
+      again.textContent = t('d.resend');
+      again.addEventListener('click', function () { push(text, el); });
+      el.appendChild(again);
+      toast(safeMsg(err));
+    }
+  }
+
+  if (form && input) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      const atBottom = nearBottom();
+      const ph = box.querySelector('.state-note');
+      if (ph) ph.remove();
+      const el = msgEl({ body: text, user_id: myId, created_at: new Date().toISOString() }, true);
+      el.classList.add('msg-pending');
+      box.appendChild(el);
+      afterAppend(atBottom);
+      input.value = '';          // بتتفضى بعد ما الرسالة ظهرت
+      input.focus();
+      push(text, el);
+    });
+    input.focus();
+  }
+  return { onInsert: onInsert };
+}

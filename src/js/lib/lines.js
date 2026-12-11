@@ -1,0 +1,108 @@
+/**
+ * اختيار جملة من بنك الجمل للحظة الحالية.
+ *
+ * القواعد:
+ * - الاسم الأول بس، وملفوف في <bdi> كماركب (مش محارف عزل، لأن esc بيمسحهم).
+ * - لو الاسم مش متاح بنستخدم text_no_name مش الجملة اللي فيها {name}.
+ * - الاختيار عشوائي، ومفيش جملة تتكرر ورا اللي قبلها (آخر جملة محفوظة في المتصفح).
+ * - النص الشرعي بيتعرض زي ما هو بالحرف، والمرجع بيتحط جنبه صغير.
+ * - الجمل مؤلَّفة بالعربي المصري، فمش بتتعرض في الواجهة الإنجليزية.
+ */
+import { esc } from '../ui/dom.js';
+import { BANK } from '../data/lines-bank.js';
+import { store } from './store.js';
+
+const LAST = 'sesh.line.last';
+// الغرفة بتعيد الرسم كل ثانية: الجملة بتتختار مرة واحدة لكل مفتاح وبتفضل زي ما هي
+const shown = {};
+
+function lastId() {
+  try { return localStorage.getItem(LAST) || ''; } catch (e) { return ''; }
+}
+
+function saveLast(id) {
+  try { localStorage.setItem(LAST, id); } catch (e) { /* التخزين ممكن يكون مقفول */ }
+}
+
+/** الاسم الأول بس */
+export function firstName(full) {
+  const parts = String(full || '').trim().split(/\s+/);
+  return parts[0] || '';
+}
+
+/** جملة للحظة معيّنة، أو null لو مفيش جمل للحظة دي */
+export function lineFor(moment, key) {
+  const k = key || moment;
+  if (shown[k]) return shown[k];
+  const pool = BANK.filter(function (l) { return l.moment === moment; });
+  if (!pool.length) return null;
+  const prev = lastId();
+  const fresh = pool.filter(function (l) { return l.id !== prev; });
+  const list = fresh.length ? fresh : pool;
+  const pick = list[Math.floor(Math.random() * list.length)];
+  shown[k] = pick;
+  saveLast(pick.id);
+  return pick;
+}
+
+/** HTML كارت جملة معيّنة */
+export function lineCardHtml(line, name) {
+  if (!line || store.lang() !== 'ar') return '';
+  const n = firstName(name);
+  let body;
+  if (line.uses_name && n) {
+    // الاسم بيتلف في <bdi> عشان مايتقلبش لو كان لاتيني أو فيه أرقام
+    body = line.text.split('{name}').map(esc).join('<bdi class="ln-n">' + esc(n) + '</bdi>');
+  } else {
+    body = esc(line.text_no_name || line.text.replace(/\{name\}\s*،?\s*/g, ''));
+  }
+  const ref = (line.source && line.source.display)
+    ? '<span class="ln-ref">' + esc(line.source.display) + '</span>' : '';
+  return '<div class="line-card"><p class="ln-t">' + body + '</p>' + ref + '</div>';
+}
+
+/** HTML كارت الجملة للحظة الحالية، أو '' لو مفيش جمل للحظة دي */
+export function lineHtml(moment, name, key) {
+  return lineCardHtml(lineFor(moment, key), name);
+}
+
+// الجمل المستخدمة في كل جلسة: الاحتفال بيظهر بعد كل فترة، ومفيش جملة تتكرر في نفس الجلسة
+const usedInSession = {};
+
+/**
+ * جملة الاحتفال: صيغة اللحظة، ولو استخدمت قبل كده في نفس الجلسة بنختار
+ * جملة احتفال تانية لسه ما اتقالتش (البنك فيه جملة واحدة لكل لحظة احتفال).
+ */
+export function celebrationHtml(sessionId, moment, name) {
+  if (store.lang() !== 'ar') return '';
+  const key = sessionId || 'session';
+  const used = usedInSession[key] || (usedInSession[key] = []);
+  const pool = BANK.filter(function (l) { return l.moment === moment; });
+  if (!pool.length) return '';
+  let pick = pool.filter(function (l) { return used.indexOf(l.id) === -1; })[0];
+  if (!pick) {
+    pick = BANK.filter(function (l) {
+      return l.moment.indexOf('celebration') === 0 && used.indexOf(l.id) === -1;
+    })[0] || pool[0];
+  }
+  used.push(pick.id);
+  return lineCardHtml(pick, name);
+}
+
+/**
+ * لحظة الاحتفال بعد إغلاق الجلسة — بتتحدد من حالة الطالب مش بالعشوائية:
+ * أول جلسة خالص ← أول جلسة النهاردة ← هدف الأسبوع ← رجوع بعد انقطاع ← جلسة عادية.
+ * stats لازم تكون الحالة *قبل* إغلاق الجلسة دي، وmins الدقايق اللي اتقفلت بيها.
+ */
+export function celebrationMoment(stats, mins) {
+  const s = stats || {};
+  const goalMin = (s.goalHours || 20) * 60;
+  const last = s.last && s.last.starts_at ? new Date(s.last.starts_at) : null;
+  if (!s.sessions) return 'celebration_first_ever';
+  const sameDay = Boolean(last) && last.toDateString() === new Date().toDateString();
+  if (!sameDay) return 'celebration_first_today';
+  if ((s.weekMinutes || 0) + (mins || 0) >= goalMin) return 'celebration_weekly_goal';
+  const gapDays = last ? (Date.now() - last.getTime()) / 86400000 : 0;
+  if (gapDays >= 3) return 'celebration_return';
+  return 'celebration_regular';
+}
