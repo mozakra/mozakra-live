@@ -150,7 +150,8 @@ export function listView(ctx) {
         if (!sid || btn.disabled) return;
         btn.disabled = true;
         hideClosure(sid).then(function (ok) {
-          if (ok) { if (btn.parentNode) btn.parentNode.remove(); }
+          // إعادة تحميل القايمة: لو الصف كان الأخير، الحالة الفاضية تظهر صح
+          if (ok) ctx.reload();
           else { btn.disabled = false; toast(t('d.hideFailed')); }
         }, function (e) {
           btn.disabled = false;
