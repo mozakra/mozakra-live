@@ -102,7 +102,7 @@ export function view(ctx) {
     '</div>' +
     (subs.length ? '<div class="section">' + esc(t('d.subjects')) + '</div>' +
       chips('sub', subs.slice(0, 6).map(function (s) { return { id: s.id, label: s.label }; })) : '') +
-    row({ title: t('d.department'), action: '<span class="muted small">' + esc(deptTxt) + '</span>' }) +
+    row({ title: t('d.department'), action: '<span class="muted small" data-dept-val="1">' + esc(deptTxt) + '</span>' }) +
     row({ title: t('d.nameAndPhoto'), action: '<button type="button" class="link-v" data-edit="1">' +
       esc(t('d.edit')) + '</button>' }) +
     // المظهر: فاتح/داكن — بيتحفظ على الحساب لو العمود موجود، وفي المتصفح على طول
@@ -209,6 +209,19 @@ function mount(root, ctx) {
     try { if (saved) setMe(saved); } catch (err2) { /* الكاش مش حرج */ }
     toast(t('profile.saved'));
     busy(btn, false);
+    // الشاشة تتحدث في مكانها على طول: الفورم يقفل وصف «القسم» ياخد القيمة الجديدة،
+    // من غير ما نستنى إعادة رسم كاملة (كانت بتترمي لو حصلت أسرع من فاصل الرندر)
+    try {
+      if (saved) {
+        form.classList.add('hidden');
+        const cell = qs('[data-dept-val]', root);
+        const d = ((ctx.departments || []).filter(function (x) { return x.id === saved.department_id; })[0] || {}).name;
+        if (cell && d) cell.textContent = d;
+        const note = root.querySelector('.state-note');
+        const yr = (saved.years && saved.years.name) || '';
+        if (note) note.textContent = [saved.full_name, d || '', yr].filter(Boolean).join(' · ');
+      }
+    } catch (err4) { /* تحديث الشاشة مش حرج */ }
     try { ctx.reload(); } catch (err3) { /* إعادة الرسم مش خطأ حفظ */ }
   });
 
