@@ -81,7 +81,14 @@ export function view(ctx) {
   const subs = mySubjects(ctx);
   const year = (ctx.tree || []).filter(function (y) { return y.id === me.year_id; })[0];
   const deptId = me.department_id || (year ? year.department_id : '');
-  const dept = ((ctx.departments || []).filter(function (d) { return d.id === deptId; })[0] || {}).name || '';
+  let dept = ((ctx.departments || []).filter(function (d) { return d.id === deptId; })[0] || {}).name || '';
+  // لو القسم مش في قايمة الأقسام، بندوّر عليه في الشجرة قبل ما نكتب «—»
+  if (!dept && deptId) {
+    dept = ((ctx.tree || []).filter(function (n) { return n.id === deptId; })[0] || {}).name || '';
+  }
+  if (!dept && year && year.department_id) {
+    dept = ((ctx.tree || []).filter(function (n) { return n.id === year.department_id; })[0] || {}).name || '';
+  }
   // الأقسام لسه ما وصلتش؟ منكتبش «—» (الطالب يفتكر إن الحفظ ضاع) — بنسيبها فاضية لحد ما توصل
   const deptsReady = Array.isArray(ctx.departments) && ctx.departments.length > 0;
   const deptTxt = dept || (deptsReady ? '—' : '');
@@ -119,7 +126,6 @@ export function view(ctx) {
         '<button type="button" class="btn-line" data-out-no>' + esc(t('d.cancel')) + '</button>' +
         '<button type="button" class="btn-danger" data-out-yes>' + esc(t('d.outYes')) + '</button>' +
       '</div></div></div>' +
-    '<div class="state-note">' + esc([me.full_name, dept, year ? year.name : ''].filter(Boolean).join(' · ')) + '</div>' +
     '</div>';
 
   return { html: html, mount: function (root) { mount(root, ctx); } };

@@ -202,7 +202,7 @@ function lockedBody(ctx) {
   const st = periodState(ctx.session);
   // الوقت الفاضل مش رقم محسوب: لو عرضناه بخط كبير الطالب هيقراه «درست 14 دقيقة ونص».
   // بنعرض الدقايق اللي اتسجلت فعلًا (لو معروفين)، وإلا الجملة النصية بس.
-  const mins = closedMins(ctx.session.id);
+  const mins = closedMins(ctx.session.id) || Number((ctx.closure && ctx.closure.credited_minutes) || 0);
   const meta = [mins ? t('d.minutesShort', { n: mins }) : '',
     t('d.lockedDone', { n: countOf(st.total, 'period') })].filter(Boolean).join(' · ');
   // وقت البدء ووقت القفل بالساعة (مش تاريخ بس)
@@ -247,7 +247,6 @@ function waitingBody(ctx, sessionId) {
   return goalCard(ctx.session) +
     '<div class="wait-kicker">' + esc(t('d.scheduled')) + '</div>' +
     '<div class="timer" data-countdown>' + esc(clockOf(left)) + '</div>' +
-    '<div class="room-lines"><span data-startsin>' + esc(t('d.startsIn', { t: clockOf(left) })) + '</span></div>' +
     '<div class="room-quote" data-quote="1"></div>' +
     membersBlock(ctx, false) +
     leaveRow(ctx, false) +

@@ -2,7 +2,7 @@
  * تجهيز بيانات كل شاشة: بتحمّل اللي الشاشة محتاجاه من طبقة الداتا،
  * وبترجع سياق واحد { data + view + reload }.
  */
-import { listUpcoming, listClosures, getSession, listMembers, listRequests, myRequest, cachedRoom, saveRoom, myMembership, peekSession } from '../data/sessions.js';
+import { listUpcoming, listClosures, getSession, listMembers, listRequests, myRequest, cachedRoom, saveRoom, myMembership, peekSession, closureOf } from '../data/sessions.js';
 import { listFiles, getFile, ratingOf, listRecordings } from '../data/library.js';
 import { myStats } from '../data/stats.js';
 import * as home from './screens/home.js';
@@ -138,10 +138,13 @@ export async function buildCtx(r, me, tree) {
       c.view = missingView('d.sessionMissing', 'd.sessionMissingNote', '#/sessions?tab=done', t('nav.sessions'));
       return c;
     }
+    // الدقايق المحسوبة بتيجي من صف السجل نفسه، مش من ذاكرة المتصفح
+    const cl = await closureOf(r.id).catch(function () { return null; });
     const c = baseCtx(me, {
       session: hs, members: ms || [], requests: [], myRequest: null,
       closed: true, readonly: true
     });
+    c.closure = cl;
     c.view = room.view(c, r.id);
     return c;
   }

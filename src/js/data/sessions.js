@@ -64,6 +64,21 @@ export function listClosures() {
 }
 
 /**
+ * صف السجل لجلسة واحدة: الدقايق المحسوبة وقت الإغلاق.
+ * صفحة الهيستوري كانت بتقرا الدقايق من sessionStorage (بتتكتب لحظة الإغلاق بس)،
+ * فأي فتح من السجل بعدها كان بيقول «خلصت فترة» من غير الدقايق رغم إنها في الداتابيز.
+ */
+export async function closureOf(sessionId) {
+  const sb = requireDb();
+  const { data, error } = await sb.from('session_closures')
+    .select('session_id, credited_minutes, closed_at')
+    .eq('session_id', sessionId)
+    .maybeSingle();
+  if (error) return null;
+  return data || null;
+}
+
+/**
  * إخفاء صف من «خلصت»: PATCH على session_closures بـarchived_at.
  * مفيش DELETE خالص — الصف بيفضل في الداتابيز والأرشيف بيخفيه من القايمة بس.
  * لو الصف مش بتاع المستخدم، RLS بترجع 0 صفوف (مش خطأ).
