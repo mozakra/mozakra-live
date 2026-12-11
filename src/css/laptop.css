@@ -45,8 +45,7 @@
     padding: 16px 16px; background: rgba(255, 255, 255, .02);
   }
   .nowcard .srow2 { border-bottom: 0; padding: 0; align-items: center; }
-  .nowcard .srow2-clock { font-size: 28px; order: 2; margin-inline-start: 12px; }
-  .nowcard .srow2-b { order: 1; }
+  .nowcard .srow2-clock { font-size: 28px; margin-inline-start: 12px; }
 
   /* الزر الأساسي: 48px بالظبط، بعرض العمود، جوه تسلسل المحتوى */
   /* الزر الرئيسي يفضل في الشاشة: كان static فالزرار يطلع بره الشاشة على 1280×900 */

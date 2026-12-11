@@ -43,7 +43,9 @@ export function hoursLabel(minutes) {
 
 /** تفاصيل الفترات بالعربي الصريح */
 export function detailsOf(s) {
-  const parts = [countOf(s.periods, 'period') + ' × ' + countOf(s.period_minutes, 'minute')];
+  // فترة واحدة: «فترة واحدة، 25 دقيقة» بدل «×» اللي بتتقري عملية حسابية
+  const sep = s.periods > 1 ? ' × ' : '، ';
+  const parts = [countOf(s.periods, 'period') + sep + countOf(s.period_minutes, 'minute')];
   if (s.break_minutes) parts.push(t('d.breakWord', { n: duration(s.break_minutes) }));
   return parts.join(' · ');
 }
@@ -56,9 +58,11 @@ export function sessionRowOf(s, i, short) {
     href: '#/session/' + s.id,
     clock: clock(s.starts_at),
     title: s.title,
-    details: short ? (countOf(s.periods, 'period') + ' × ' + countOf(s.period_minutes, 'minute')) : detailsOf(s),
+    details: short ? (countOf(s.periods, 'period') + (s.periods > 1 ? ' × ' : '، ') +
+      countOf(s.period_minutes, 'minute')) : detailsOf(s),
     who: (s.profiles && s.profiles.full_name) || '',
-    goal: s.goal || '',
+    // الهدف مبيتكررش لو هو نفسه عنوان الجلسة
+    goal: (s.goal && s.goal.trim() !== String(s.title || '').trim()) ? s.goal : '',
     inlineStatus: Boolean(short),
     status: live ? 'live' : (closed ? 'off' : 'soon'),
     statusText: live ? t('d.statusLive') : (closed ? t('d.closedNow') : untilLabel(s.starts_at))

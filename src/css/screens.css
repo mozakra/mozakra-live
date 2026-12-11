@@ -216,8 +216,8 @@
 .msg-mine .msg-h { color: rgba(10, 10, 11, .6); }
 .msg-b { border: 0; padding: 0; font-size: inherit; line-height: inherit; color: inherit; }
 .msg-t { display: inline-block; font-size: 12px; margin-inline-start: 8px; opacity: .55; }
-.msg-first:not(.msg-mine) { border-start-start-radius: 4px; }
-.msg-first.msg-mine { border-start-end-radius: 4px; }
+.msg-first:not(.msg-mine) { border-start-start-radius: 12px; }
+.msg-first.msg-mine { border-start-end-radius: 12px; }
 @media (min-width: 768px) { .composer { max-width: 680px; } }
 
 /* وقت الرسالة: سطر لوحده جوه الفقاعة، ومابيتقصش أبدًا */
