@@ -945,7 +945,9 @@ function mount(root, ctx, sessionId, member, closed) {
       if (roomTimerId) { clearInterval(roomTimerId); roomTimerId = null; }
       // الجلسة بقت بتتقفل بـclosed_at والصف بيفضل: بنعرض الملخص في نفس المكان.
       // 0 معناها إنها كانت مقفولة قبل كده — مش خطأ ومفيش دقايق تتضاف
+      // 0 مش فشل: معناها إن الرصيد اليومي (600 دقيقة) خلص — بنقولها زي ما هي
       if (mins > 0) toast(t('session.closedGone', { n: mins }));
+      else toast(t('d.closedNoMinutes'));
       // شاشة القفلة بتعرض الدقايق المحسوبة — بنحتفظ بيها للرسمة اللي بعد الإغلاق
       try { sessionStorage.setItem('sesh.closedMins:' + sessionId, String(mins || 0)); } catch (e) {}
       ctx.reload();

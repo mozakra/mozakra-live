@@ -54,11 +54,29 @@ export function listClosures() {
     const { data, error } = await sb.from('session_closures')
       .select('session_id, title, starts_at, closed_at, planned_minutes, credited_minutes')
       .eq('owner_id', auth.user.id)
+      // الصفوف المؤرشفة (اتخفت من المستخدم) مش بتظهر في «خلصت»
+      .is('archived_at', null)
       .order('closed_at', { ascending: false })
       .limit(50);
     if (error) throw new Error(humanError(error));
     return data || [];
   });
+}
+
+/**
+ * إخفاء صف من «خلصت»: PATCH على session_closures بـarchived_at.
+ * مفيش DELETE خالص — الصف بيفضل في الداتابيز والأرشيف بيخفيه من القايمة بس.
+ * لو الصف مش بتاع المستخدم، RLS بترجع 0 صفوف (مش خطأ).
+ */
+export async function hideClosure(sessionId) {
+  const sb = requireDb();
+  const { data, error } = await sb.from('session_closures')
+    .update({ archived_at: new Date().toISOString() })
+    .eq('session_id', sessionId)
+    .select('session_id');
+  if (error) throw new Error(humanError(error));
+  cache.clear('sessions:closures');
+  return Boolean(data && data.length);
 }
 
 /** دخول الأدمن لجلسة: صامت (مش بيظهر في الأعضاء) أو عادي */

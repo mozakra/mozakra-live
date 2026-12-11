@@ -3,13 +3,15 @@
  * الفلترة كلها في الذاكرة: تبديل الشيب أو البحث بيعيد رسم الجزء المتغير بس،
  * من غير أي طلب شبكة ومن غير إعادة رسم الشاشة كلها (ده اللي كان بيخلي التبديل بطيء).
  */
-import { esc } from '../dom.js';
+import { esc, safeMsg } from '../dom.js';
 import { t12 } from '../../lib/format.js';
 import { t } from '../i18n.js';
 import { subscribeAll } from '../../data/live.js';
 import { band, head, fab, bigNum } from '../design.js';
 import { isLive, sessionRowOf } from './home.js';
 import { mountShare, shareIcon } from '../share.js';
+import { hideClosure } from '../../data/sessions.js';
+import { toast } from '../components.js';
 
 const state = { q: '', quick: '' };
 
@@ -93,11 +95,15 @@ function doneRowsHtml(rows) {
   return rows.map(function (c) {
     const mins = Number(c.credited_minutes || 0);
     // الصف بيفتح صفحة قراءة فقط للجلسة المقفولة (شات + ملف + أعضاء)
-    return '<a class="hrow" href="#/history/' + esc(c.session_id || '') + '">' +
-      '<div class="hrow-t">' + esc(c.title || '') + '</div>' +
-      '<div class="hrow-m">' + esc(stampOf(c.closed_at)) +
-        (mins ? ' · ' + esc(t('d.minutesShort', { n: mins })) : '') + '</div>' +
-      '</a>';
+    return '<div class="hrow-wrap">' +
+      '<a class="hrow" href="#/history/' + esc(c.session_id || '') + '">' +
+        '<div class="hrow-t">' + esc(c.title || '') + '</div>' +
+        '<div class="hrow-m">' + esc(stampOf(c.closed_at)) +
+          (mins ? ' · ' + esc(t('d.minutesShort', { n: mins })) : '') + '</div>' +
+      '</a>' +
+      '<button type="button" class="hrow-hide" data-hide="' + esc(c.session_id || '') + '">' +
+        esc(t('d.hideRow')) + '</button>' +
+      '</div>';
   }).join('');
 }
 
@@ -135,6 +141,22 @@ export function listView(ctx) {
     mount: function (root) {
       // القايمة بتتحدّث لايف: جلسة اتنشرت / اتقفلت / حد انضم
       ctx.onLeave(subscribeAll(function () { ctx.reload(); }));
+      // «إخفاء» على صف في «خلصت»: PATCH على session_closures (مفيش DELETE)
+      root.addEventListener('click', function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-hide]') : null;
+        if (!btn) return;
+        ev.preventDefault();
+        const sid = btn.getAttribute('data-hide');
+        if (!sid || btn.disabled) return;
+        btn.disabled = true;
+        hideClosure(sid).then(function (ok) {
+          if (ok) { if (btn.parentNode) btn.parentNode.remove(); }
+          else { btn.disabled = false; toast(t('d.hideFailed')); }
+        }, function (e) {
+          btn.disabled = false;
+          toast(safeMsg(e));
+        });
+      });
       let timer = null;
 
       /** إعادة رسم الجزء المتغير بس من البيانات اللي في الذاكرة */

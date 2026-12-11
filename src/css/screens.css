@@ -159,6 +159,15 @@
   justify-content: center; padding: 0 5px; }
 .jump-latest[hidden] { display: none; }
 
+/* صف «خلصت» + زرار الإخفاء جنبه (الصف نفسه لينك، فالزرار لازم يبقى بره اللينك) */
+.hrow-wrap { display: flex; align-items: stretch; gap: 8px; }
+.hrow-wrap .hrow { flex: 1 1 auto; min-width: 0; }
+.hrow-hide { flex: 0 0 auto; align-self: center; background: transparent; border: 1px solid var(--hair);
+  color: var(--muted2); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 12px;
+  font-weight: 700; cursor: pointer; }
+.hrow-hide:disabled { opacity: .5; }
+.hrow-hide:hover { color: var(--ink); border-color: var(--line2); }
+
 /* ===== dropdown مخصص (بدل select المتصفح) ===== */
 .dd { position: relative; }
 .dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
