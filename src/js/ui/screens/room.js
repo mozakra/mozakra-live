@@ -7,7 +7,7 @@ import { t } from '../i18n.js';
 import { subscribeAll } from '../../data/live.js';
 import { toast, thumbUrl, confirmDialog } from '../components.js';
 import { head, row, rowBtn, lockIcon, num } from '../design.js';
-import { countOf } from '../../lib/format.js';
+import { countOf, t12 } from '../../lib/format.js';
 import { lineHtml, lineById } from '../../lib/lines.js';
 import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
@@ -187,13 +187,18 @@ function lockedBody(ctx) {
   const mins = closedMins(ctx.session.id);
   const meta = [mins ? t('d.minutesShort', { n: mins }) : '',
     t('d.lockedDone', { n: countOf(st.total, 'period') })].filter(Boolean).join(' · ');
+  // وقت البدء ووقت القفل بالساعة (مش تاريخ بس)
+  const times = [ctx.session.starts_at ? t('d.startedAt', { time: t12(new Date(ctx.session.starts_at)) }) : '',
+    ctx.session.closed_at ? t('d.closedAt', { time: t12(new Date(ctx.session.closed_at)) }) : '']
+    .filter(Boolean).join(' · ');
   return '<div class="state-icon">' + lockIcon() + '</div>' +
     '<div class="state-t">' + esc(t('d.lockedTitle')) + '</div>' +
     '<div class="state-meta">' + esc(meta) + '</div>' +
+    (times ? '<div class="state-meta">' + esc(times) + '</div>' : '') +
     lineHtml('session_end', ctx.me && ctx.me.full_name, ctx.session.id + ':end') +
     membersBlock(ctx, true) +
-    '<div class="state-note">' + esc(t('d.lockedNote')) + '</div>' +
-    '<div class="state-note">' + esc(t('d.savedInHistory')) + '</div>' +
+    '<div class="state-note">' + esc(t(ctx.readonly ? 'd.readOnlyNote' : 'd.lockedNote')) + '</div>' +
+    (ctx.readonly ? '' : '<div class="state-note">' + esc(t('d.savedInHistory')) + '</div>') +
     // صفحة القراءة من السجل: الملف لو موجود، والشات كامل للقراءة (مفيش كومبوزر)
     (ctx.session.file_id && ctx.session.files
       ? '<a class="frow" href="#/file/' + esc(ctx.session.file_id) + '">' +
