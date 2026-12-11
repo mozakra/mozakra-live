@@ -354,7 +354,7 @@ body.hdr-min .rhead-mini { display: block; align-self: center; flex: 0 0 auto;
   font-variant-numeric: tabular-nums; }
 body.hdr-min .rhead-line { margin-top: 8px; }
 body.hdr-min .timer, body.hdr-min .tbar { display: none; }
-body.hdr-min .room-quote { max-height: 0; min-height: 0; opacity: 0; margin-top: 0; }
+body.hdr-min .room-quote { max-height: 0; min-height: 0; opacity: 0; margin-top: 0; overflow: hidden; }
 /* الجملة الجديدة بتظهر بهدوء (fade قصير) من غير أي حركة في المكان */
 @keyframes lnFade { from { opacity: 0; } to { opacity: 1; } }
 body.in-room .room-quote .line-card { animation: lnFade 260ms ease-out both; }

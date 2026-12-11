@@ -67,12 +67,28 @@ let userPromise = null;   // الطلب الجاري: أي نداء متوازي
 let watching = false;
 const USER_TTL = 5 * 60 * 1000;
 
+/**
+ * الـid الحقيقي للحساب الحالي من الجلسة المحفوظة (من غير شبكة).
+ * الكاش بتاع 5 دقايق كان بيرجّع حساب قديم لو المستخدم بدّل حسابه في نفس المتصفح،
+ * والكتابة كانت بتروح بـowner_id غلط → 403 من الـRLS.
+ */
+async function liveUserId(sb) {
+  try {
+    const s = await sb.auth.getSession();
+    const u = s && s.data && s.data.session && s.data.session.user;
+    return u && u.id ? u.id : '';
+  } catch (e) { return ''; }
+}
+
 export async function getAuthUser() {
   const sb = db();
   if (!sb) return { data: { user: null }, error: new Error('مفيش اتصال بقاعدة البيانات') };
-  if (userCache && Date.now() - userCacheAt < USER_TTL) {
+  const live = await liveUserId(sb);
+  // الكاش مسموح بس لو هو نفس الحساب اللي في الجلسة دلوقتي
+  if (userCache && Date.now() - userCacheAt < USER_TTL && (!live || live === userCache.id)) {
     return { data: { user: userCache }, error: null };
   }
+  if (userCache && live && live !== userCache.id) { userCache = null; userCacheAt = 0; }
   if (userPromise) return userPromise;
   userPromise = (async function () {
   // النداء اللي بدأ من الـHTML: لو موجود، بنستخدم نتيجته بدل رحلة شبكة تانية.
@@ -80,7 +96,7 @@ export async function getAuthUser() {
   if (early) {
     window.__seshEarlyUser = null;
     const u = await early;
-    if (u && u.id) {
+    if (u && u.id && (!live || u.id === live)) {
       userCache = u; userCacheAt = Date.now();
       return { data: { user: u }, error: null };
     }
