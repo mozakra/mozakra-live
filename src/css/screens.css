@@ -350,6 +350,8 @@ body.in-room .page { height: var(--vvh, 100dvh); display: flex; flex-direction: 
 body.in-room .page > * { flex: 0 0 auto; min-height: 0; }
 body.in-room #chat-box.chat-list { flex: 1 1 auto; min-height: 0; max-height: none;
   overflow-y: auto; overscroll-behavior: contain; }
+/* أي عنصر فوق الشات يقدر يتقلّص: مفيش حد بياخد ارتفاع ثابت يزحم الشات */
+body.in-room .page > * { flex-shrink: 1; }
 /* مربع الكتابة آخر عنصر في الـflex، مش ثابت فوق المحتوى */
 /* الكيبورد مفتوح (body.kb من JS): الشات ياخد المساحة، والعناصر الديكورية
    (الاقتباس/تفاصيل/خروج) تتشال مؤقتًا عشان مكان الكتابة وآخر رسالة يفضلوا ظاهرين. */
@@ -371,6 +373,9 @@ body.kb .page .room-ctl { margin: 2px 0 0; }
   /* نفس تقليص الكيبورد: الشاشة القصيرة (كيبورد أو موبايل صغير) الشات فيها أولوية */
   .page .tbar, .page .room-lines, .page .paused-note { display: none; }
 }
+/* التايمر بيتناسب مع الارتفاع المتاح بدل رقم ثابت: لما المساحة تقل (كيبورد،
+   موبايل صغير) بيصغر لوحده من غير أي كلاس من الـJS. */
+body.in-room .timer { font-size: clamp(26px, 7.5vh, 64px); line-height: 1.1; }
 /* زرار «نزّل لآخر رسالة» مثبّت من الشاشة الكاملة — بنرفعه بقدر الكيبورد */
 body.kb .jump-latest { bottom: calc(var(--kb-h, 0px) + 72px); }
 
