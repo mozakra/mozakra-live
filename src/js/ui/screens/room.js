@@ -555,15 +555,22 @@ function mount(root, ctx, sessionId, member, closed) {
   const chatBox = qs('#chat-box', root);
   if (chatBox) {
     let userAt = 0;
+    let lastTop = chatBox.scrollTop;
     ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
       chatBox.addEventListener(ev, function () { userAt = Date.now(); }, { passive: true });
     });
     chatBox.addEventListener('scroll', function () {
+      const top = chatBox.scrollTop;
+      const dy = top - lastTop;
+      lastTop = top;
+      // سكرول مش من المستخدم (رسالة جديدة / re-render / زرار): بنسجّل المكان بس ومش بنغيّر حاجة
       if (Date.now() - userAt > 700) return;
-      const min = chatBox.scrollTop > 24;
-      if (min !== document.body.classList.contains('hdr-min')) {
-        document.body.classList.toggle('hdr-min', min);
-      }
+      const on = document.body.classList.contains('hdr-min');
+      // أول الشات: مفرد دايمًا مهما حصل
+      if (top <= 0) { if (on) document.body.classList.remove('hdr-min'); return; }
+      // عتبة 10px عشان الاهتزاز في التاتش ما يخليش الهيدر يرقص
+      if (!on && dy > 10) document.body.classList.add('hdr-min');
+      else if (on && dy < -10) document.body.classList.remove('hdr-min');
     }, { passive: true });
     ctx.onLeave(function () { document.body.classList.remove('hdr-min'); });
   }
