@@ -36,7 +36,7 @@
   --r1: 8px;
   --r2: 12px;
   --r3: 16px;
-  --r4: 2px;             /* الحد الحاد بتاع الهوية */
+  --r4: 12px;             /* الحد الحاد بتاع الهوية */
 
   /* الخط */
   --font: 'IBM Plex Sans Arabic', system-ui, sans-serif;

@@ -1,22 +1,22 @@
 /* شاشات الحالة: تحميل بهيكل، خطأ شبكة، جلسة مقفولة، وحالة فاضية.
    كلها بنفس لغة التصميم: كيكر مونو، عنوان ضخم، وأيقونة بنفسجية. */
 
-.state-icon { display: flex; justify-content: center; margin: 30px 0 20px; }
+.state-icon { display: flex; justify-content: center; margin: 32px 0 20px; }
 .state-icon svg { width: 62px; height: 62px; }
 .state-t { text-align: center; font-size: 28px; font-weight: 800; letter-spacing: -.6px; }
 .state-b { text-align: center; font-size: 13px; color: var(--muted2); line-height: 1.9; margin-top: 12px; }
-.state-btn { margin-top: 26px; }
-.state-note { text-align: center; font-size: 13px; color: var(--muted2); margin-top: 18px; }
+.state-btn { margin-top: 24px; }
+.state-note { text-align: center; font-size: 13px; color: var(--muted2); margin-top: 16px; }
 .state-meta { text-align: center; font-family: var(--mono); font-size: 13px; color: var(--violet2);
-  margin-top: 14px; letter-spacing: .08em; }
+  margin-top: 16px; letter-spacing: .08em; }
 
 /* هيكل تحميل متحرك */
 .sk { background: linear-gradient(90deg, var(--surface-2), var(--line2), var(--surface-2));
   background-size: 200% 100%; animation: skmove 1.3s linear infinite; }
 @keyframes skmove { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-.sk-row { display: flex; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
+.sk-row { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--hair); }
 .sk-c { width: 46px; height: 46px; border-radius: 50%; flex: 0 0 46px; }
-.sk-lines { flex: 1; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+.sk-lines { flex: 1; display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
 .sk-l1 { height: 15px; width: 62%; }
 .sk-l2 { height: 11px; width: 38%; }
 .sk-num { width: 26px; height: 11px; flex: 0 0 26px; }
@@ -24,25 +24,25 @@
 
 /* شريط تقدم الحالة */
 .statebar { display: flex; justify-content: space-between; font-family: var(--mono);
-  font-size: 12px; color: var(--muted2); margin-top: 26px; }
+  font-size: 12px; color: var(--muted2); margin-top: 24px; }
 
 /* الحالة الفاضية الكبيرة: رقم 00 + عنوان + صفوف بداية */
-.bigempty { text-align: center; margin: 10px 0 6px; }
+.bigempty { text-align: center; margin: 12px 0 6px; }
 .bigempty .bignum { font-size: 64px; }
 .bigempty-l { font-family: var(--mono); font-size: 12px; color: var(--muted2);
-  margin-top: 14px; letter-spacing: .12em; }
+  margin-top: 16px; letter-spacing: .12em; }
 
 /* شاشة حالة الحساب (قيد المراجعة / موقوف): في نص الشاشة مش لازقة في الحد */
 .statuspage { min-height: calc(100dvh - 72px); display: flex; flex-direction: column;
   align-items: center; justify-content: center; padding: 24px 18px 96px; }
 .statuspage .state-t { font-size: 20px; }
-.statuspage .state-note { max-width: 300px; line-height: 1.95; margin-top: 14px; }
+.statuspage .state-note { max-width: 300px; line-height: 1.95; margin-top: 16px; }
 .statuspage .btn-line { margin-top: 8px; width: 100%; max-width: 260px; }
 
-.statuspage .statusform { width: 100%; max-width: 320px; margin-top: 22px; margin-bottom: 2px; }
+.statuspage .statusform { width: 100%; max-width: 320px; margin-top: 24px; margin-bottom: 4px; }
 .statuspage .statusform .inp { width: 100%; }
 .statuspage .statusform .label { font-size: 13px; color: var(--muted2); }
-.statuspage .statusform .state-note { min-height: 18px; margin-top: 10px; }
+.statuspage .statusform .state-note { min-height: 18px; margin-top: 12px; }
 
 /* قايمة الأعضاء في لوحة الأدمن: الإيميل الطويل يلتف، والأزرار تتحت بعضها على الموبايل */
 #au-list .kv { gap: 8px; }

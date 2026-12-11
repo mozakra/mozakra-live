@@ -4,14 +4,14 @@
 
 @media (min-width: 1024px) {
   /* العمود: 720px في وسط المساحة اللي جنب الشريط الجانبي */
-  .page { max-width: 720px; margin-inline: auto; padding: 22px 24px 64px; }
+  .page { max-width: 720px; margin-inline: auto; padding: 24px 24px 64px; }
 
   /* الحالات الفاضية ما تاخدش نص الشاشة: مفيش فراغ رأسي أكبر من 32px */
   .state-note { min-height: 0; padding: 8px 0; }
   .state-b { min-height: 120px; }
 
   /* الرئيسية: تسلسل واحد بمسافات متساوية (14px) بدل هوامش كل عنصر لوحده */
-  .page.home { display: flex; flex-direction: column; gap: 14px; }
+  .page.home { display: flex; flex-direction: column; gap: 16px; }
   .page.home > * { margin-top: 0; margin-bottom: 0; }
   .page.home > .section { margin-top: 8px; }      /* 14 + 8 = 22px، أقل من 32 */
   body.has-cta .page.home { padding-bottom: 32px; } /* الزر بقى جوه المحتوى */
@@ -41,8 +41,8 @@
 
   /* كارت الجلسة الشغالة: إطار واحد حوالين الاسم والوقت والأزرار */
   .nowcard {
-    border: 1px solid var(--hair); border-radius: 2px;
-    padding: 14px 16px; background: rgba(255, 255, 255, .02);
+    border: 1px solid var(--hair); border-radius: 12px;
+    padding: 16px 16px; background: rgba(255, 255, 255, .02);
   }
   .nowcard .srow2 { border-bottom: 0; padding: 0; align-items: center; }
   .nowcard .srow2-clock { font-size: 28px; order: 2; margin-inline-start: 12px; }
@@ -60,10 +60,10 @@
   /* المكتبة: كل ملف كارت مستقل بدل صف ملزوق بخط تحته */
   .page > .frow2 {
     border: 1px solid var(--hair); border-radius: var(--r-card);
-    background: var(--card); padding: 14px 16px; margin: 0 0 10px;
+    background: var(--card); padding: 16px 16px; margin: 0 0 10px;
   }
   /* الفلاتر: أزرار منفصلة مدوّرة بدل شريط مقسّم */
-  .fdroprow { gap: 10px; }
+  .fdroprow { gap: 12px; }
   .fdroprow .dd-btn { flex: 1 1 0; border-radius: var(--r-inp); background: var(--card); border: 1px solid var(--hair); }
 
   /* شاشة الدخول: من غير شريط جانبي خالص */

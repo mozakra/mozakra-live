@@ -16,7 +16,7 @@ body { color: var(--ink); }
 .topband {
   background: var(--lemon); color: var(--on-lemon);
   margin: 0 0 22px;   /* على نفس هامش المحتوى، مش بعرض الشاشة */
-  padding: 13px var(--pad) 12px;
+  padding: 12px var(--pad) 12px;
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
   gap: 0 10px; font-size: 13px; font-weight: 800;
 }
@@ -26,10 +26,10 @@ body { color: var(--ink); }
 .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; color: var(--lemon); text-transform: uppercase; }
 .kicker.violet { color: var(--violet2); }
 .kicker.muted { color: var(--muted2); }
-.h1 { font-size: 28px; line-height: 1.02; font-weight: 800; letter-spacing: -1.2px; margin: 7px 0 0; }
+.h1 { font-size: 28px; line-height: 1.02; font-weight: 800; letter-spacing: -1.2px; margin: 8px 0 0; }
 .h1.sm { font-size: 28px; }
 .head { text-align: right; min-width: 0; }
-.head .kicker { display: block; margin-bottom: 7px; }
+.head .kicker { display: block; margin-bottom: 8px; }
 
 /* الرقم الضخم الليموني */
 .bignum { font-family: var(--font); font-variant-numeric: tabular-nums; font-weight: 700;
@@ -40,7 +40,7 @@ body { color: var(--ink); }
 .bignum-l { font-family: var(--font); font-variant-numeric: tabular-nums; letter-spacing: 0; font-size: 12px; color: var(--muted2); margin-top: 12px; }
 
 /* صف العنوان: رقم على جنب + عنوان على الجنب التاني */
-.headrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 4px 0 24px; }
+.headrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 4px 0 24px; }
 .headrow .head { flex: 1; min-width: 0; }
 .headrow > span { flex: 0 0 auto; }
 
@@ -48,26 +48,26 @@ body { color: var(--ink); }
 .actionbar {
   position: fixed; inset-inline: 0; bottom: 64px; z-index: 55;
   background: var(--lemon); color: var(--on-lemon);
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  padding: 14px var(--pad) calc(14px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px var(--pad) calc(14px + env(safe-area-inset-bottom));
   max-width: 520px; margin: 0 auto;
 }
 .actionbar .ab-txt { text-align: right; flex: 1; min-width: 0; }
 .actionbar-t { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
-.actionbar-h { display: block; font-size: 12px; opacity: .72; margin-top: 2px; font-weight: 700; }
+.actionbar-h { display: block; font-size: 12px; opacity: .72; margin-top: 4px; font-weight: 700; }
 .actionbar-i { flex: 0 0 auto; font-size: 28px; font-weight: 700; line-height: 1; }
 .actionbar-side { font-size: 12px; font-weight: 800; text-decoration: underline; opacity: .8; flex: 0 0 auto; }
 
 /* أزرار بنفس اللغة */
 .btn-lemon { display: block; width: 100%; background: var(--lemon); color: var(--on-lemon); border: 0;
-  font-family: inherit; font-size: 15px; font-weight: 800; padding: 15px; cursor: pointer; }
+  font-family: inherit; font-size: 15px; font-weight: 800; padding: 16px; cursor: pointer; }
 .btn-lemon:disabled { opacity: .55; }
 .btn-line { display: block; width: 100%; background: transparent; color: var(--ink);
   border: 1px solid var(--line2); font-family: inherit; font-size: 13px; font-weight: 700;
-  padding: 14px; cursor: pointer; }
+  padding: 16px; cursor: pointer; }
 .btn-line.violet { color: var(--violet2); border-color: var(--line2); }
 .link-v { color: var(--violet2); font-weight: 800; font-size: 13px; }
-.section { font-size: 12px; color: var(--muted2); margin: 22px 0 10px; }
+.section { font-size: 12px; color: var(--muted2); margin: 24px 0 10px; }
 .divider { height: 1px; background: var(--hair); border: 0; margin: 0; }
 .form-err { color: var(--err); font-size: 13px; font-weight: 700; margin-top: 12px; }
 
@@ -93,9 +93,9 @@ body, .page, p, span, div, a, button, input, select, textarea { letter-spacing: 
 .actionbar-h { font-size: var(--t5); line-height: var(--t5-lh); }
 .form-err { color: var(--err); font-size: var(--t4); line-height: var(--t4-lh); }
 .link-v { font-size: var(--t4); line-height: var(--t4-lh); }
-.btn-lemon, .actionbar, .qact { border-radius: 2px; min-height: 44px; }
+.btn-lemon, .actionbar, .qact { border-radius: 12px; min-height: 44px; }
 .btn-lemon { font-size: var(--t3); line-height: var(--t3-lh); font-weight: 700; }
-.chip, .fdrop { border-radius: 2px; }
+.chip, .fdrop { border-radius: 12px; }
 .chip { min-height: 36px; font-size: var(--t4); line-height: var(--t4-lh); }
 .tabbar, .tabbar a { border-radius: 0; }
 .frow-l, .frow-v { font-size: var(--t3); line-height: var(--t3-lh); }

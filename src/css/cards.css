@@ -4,11 +4,11 @@
   box-shadow: var(--sh-sm); margin-bottom: 12px;
 }
 .block-h { font-size: 13px; font-weight: 800; }
-.card-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.card-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .link { color: var(--g700); font-weight: 800; font-size: 13px; }
 
-.empty { text-align: center; padding: 26px 18px; }
-.empty-t { font-weight: 800; font-size: 15px; margin-bottom: 6px; }
+.empty { text-align: center; padding: 24px 18px; }
+.empty-t { font-weight: 800; font-size: 15px; margin-bottom: 8px; }
 
 /* صورة رمزية */
 .av {
@@ -41,7 +41,7 @@
 .file-body { flex: 1; min-width: 0; }
 /* block مش inline: الاسم والتاريخ كانوا بيتزحلقوا جنب العنوان ويلفوا فوقه */
 .file-t { display: block; font-weight: 800; font-size: 13px; }
-.file-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.file-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
 
 /* كارت جلسة */
 .s-card { display: block; }
@@ -49,8 +49,8 @@
 .s-title { font-weight: 800; font-size: 15px; }
 .s-when { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .pill {
-  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
-  padding: 5px 10px; font-size: 12px; font-weight: 800; background: var(--g50); color: var(--g800);
+  display: inline-flex; align-items: center; gap: 8px; border-radius: 999px;
+  padding: 4px 10px; font-size: 12px; font-weight: 800; background: var(--g50); color: var(--g800);
 }
 .pill.live { background: var(--surface-2); color: var(--ok); }
 .pill.muted { background: var(--surface-2); color: var(--muted); }
@@ -66,7 +66,7 @@
 /* حجز مساحة أرقام الرئيسية قبل وصولها: الصندوق ثابت الارتفاع، فاللي تحت ميتزحش (CLS = 0) */
 .home .headrow { min-height: 134px; }
 /* مربع هدف الأسبوع: حشو جوّه عشان النص ما يلمسش الحد، وخلفية عشان الظل ما يبانش من جوه */
-.home .goalbox { min-height: 33px; padding: 14px 16px; background: var(--card); }
+.home .goalbox { min-height: 33px; padding: 16px 16px; background: var(--card); }
 .home [data-nowslot] { min-height: 111px; display: flex; flex-direction: column; justify-content: center; }
 @media (min-width: 768px) {
   .home .headrow { min-height: 76px; }
@@ -76,15 +76,15 @@
   .home .headrow { min-height: 142px; }
   .home [data-nowslot] { min-height: 144px; }
 }
-.skl-week { display: block; width: 72px; height: 34px; margin-top: 6px; }
+.skl-week { display: block; width: 72px; height: 34px; margin-top: 8px; }
 .skl-goal { display: block; width: 58%; height: 12px; }
 
 /* كارت "دلوقتي أو بعدين" قبل وصول البيانات: بيملا المساحة المحجوزة بالظبط */
-.nowcard-skel { flex: 1; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.nowcard-skel { flex: 1; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
 .skl-line { height: 14px; border-radius: 8px; background: var(--surface-2); }
 .skl-line-t { width: 62%; }
 .skl-line-m { width: 40%; height: 11px; }
 
 /* إجمالي الساعات في «حسابي»: سطر مستقل تحت العنوان، مش مزنوق جنبه */
 /* الرقم الضخم له هالة 34px: 6px مسافة كانوا بيخلّوا الهالة تلمس العنوان فوقه */
-.prof-total { margin: 20px 0 18px; }
+.prof-total { margin: 16px 0 18px; }

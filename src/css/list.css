@@ -1,52 +1,52 @@
 /* بحث + شيبس + صفوف ملفات + تأكيد الخروج + إصلاحات التخطيط */
-.searchbar { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px;
+.searchbar { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px;
   background: var(--card); border: 1px solid var(--hair); padding: 4px 14px;
-  border: 1px solid var(--hair); background: var(--card); padding: 11px 14px; color: var(--muted2); }
+  border: 1px solid var(--hair); background: var(--card); padding: 12px 14px; color: var(--muted2); }
 .searchbar input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none;
   color: var(--ink); font-size: 15px; font-family: inherit; }
 .searchbar input::placeholder { color: var(--muted2); }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .chiprow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 4px;
   -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .chiprow::-webkit-scrollbar { display: none; }
 .chiprow .chip { flex: 0 0 auto; }
 
 /* صف ملف في المكتبة */
-.frow2 { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--hair); }
+.frow2 { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
 .ftype { flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center;
   border-radius: 10px; background: var(--surface-2); border: 1px solid var(--hair); }
 .fb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; text-align: right; }
 .ft { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* سطر الميتاداتا: بيلف بدل ما يتقطع، وكل قطعة معزولة اتجاهيًا لوحدها */
 .fm { font-size: 13px; color: var(--muted2); display: flex; flex-wrap: wrap;
-  align-items: baseline; row-gap: 2px; }
+  align-items: baseline; row-gap: 4px; }
 .fm .fmi { white-space: nowrap; unicode-bidi: isolate; }
 .fm .fmi + .fmi::before { content: "·"; padding: 0 5px; }
 .fopen { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer;
   background: var(--lemon); color: var(--on-lemon); border-radius: 10px; }
 .fopen svg { display: block; }
 
-.pickbox { margin-top: 22px; }
+.pickbox { margin-top: 24px; }
 
 .confirm { position: fixed; inset: 0; z-index: 210; background: rgba(0, 0, 0, .66);
-  display: flex; align-items: center; justify-content: center; padding: 22px; }
+  display: flex; align-items: center; justify-content: center; padding: 24px; }
 .confirm[hidden] { display: none; }
-.confirm-card { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--hair); padding: 20px; }
-.confirm-t { font-size: 15px; font-weight: 800; line-height: 1.5; margin-bottom: 18px; text-align: center; }
-.confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.confirm-card { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--hair); padding: 16px; }
+.confirm-t { font-size: 15px; font-weight: 800; line-height: 1.5; margin-bottom: 16px; text-align: center; }
+.confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .btn-danger { background: transparent; border: 1px solid var(--err); color: var(--err);
   font-size: 15px; font-weight: 800; padding: 12px 10px; }
 
 /* صف الجلسة: البيانات في سطر واحد مقصوص بدل ما تتكسر عمودي على الموبايل */
-.srow2 { align-items: center; gap: 10px; }
+.srow2 { align-items: center; gap: 12px; }
 .srow2-clock { flex: 0 0 auto; }
 .srow2-b { flex: 1 1 auto; min-width: 0; }
 .srow2-t { white-space: normal; overflow-wrap: break-word; word-break: normal; }
 .srow2-m { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden; max-width: 100%; }
 @media (max-width: 430px) {
-  .srow2 { flex-wrap: nowrap; align-items: flex-start; gap: 10px; }
+  .srow2 { flex-wrap: nowrap; align-items: flex-start; gap: 12px; }
   .srow2-clock { font-size: 20px; }
   .srow2-m { white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis; }
   .chipst { flex: 0 0 auto; max-width: none; }
@@ -59,20 +59,20 @@
 /* السايدبار على اللاب: ياخد الشاشة كلها ويبقى قابل للسكرول */
 @media (min-width: 1024px) {
   .rail { grid-column: 1; grid-row: 1; align-self: start; height: 100vh; max-height: 100vh;
-    overflow-y: auto; padding-bottom: 40px; }
+    overflow-y: auto; padding-bottom: 32px; }
   #app { grid-column: 2; grid-row: 1; }
-  .rail-foot { position: static; margin-top: 20px; }
+  .rail-foot { position: static; margin-top: 16px; }
 }
 
 /* الشريط الحي: عدّاد بيدرسوا دلوقتي + ستريك */
-.livebar { display: flex; align-items: center; gap: 10px; padding: 12px 0 2px; font-size: 15px;
+.livebar { display: flex; align-items: center; gap: 12px; padding: 12px 0 2px; font-size: 15px;
   font-weight: 800; color: var(--lemon); }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lemon);
   animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
 .flame { display: inline-flex; color: var(--violet2); }
 .streakrow { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800;
-  color: var(--ink); margin: 18px 0 6px; }
+  color: var(--ink); margin: 16px 0 6px; }
 
 .actrow { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
 .actt { font-size: 15px; font-weight: 800; }
@@ -85,17 +85,17 @@
   min-height: 30vh; text-align: center; padding: 0 12px; }
 
 /* النص التوضيحي جوه الفورم يبقى صغير مش حالة فاضية */
-.pickbox .state-note, .frow .state-note { min-height: 0; display: block; padding: 6px 0; text-align: right; }
+.pickbox .state-note, .frow .state-note { min-height: 0; display: block; padding: 8px 0; text-align: right; }
 
 /* الهيدر على الموبايل: العنوان فوق والرقم الكبير تحته — مفيش تراكب */
 @media (max-width: 520px) {
   .headrow { display: block; }
-  .headrow .head { margin-bottom: 10px; }
+  .headrow .head { margin-bottom: 12px; }
   .headrow .bignum { font-size: 28px; }
   .headrow .bignum.txt { font-size: 28px; }
 }
 /* صف الجلسة: مساحة للشيب اللي في سطر لوحده */
-.srow2 { padding-bottom: 14px; }
+.srow2 { padding-bottom: 16px; }
 
 /* صف الفلاتر: يتزحلق جوه الشاشة، مفيش شيب بيتقطع بره */
 .fgroup { overflow: hidden; }
@@ -106,18 +106,18 @@
 
 /* الفلاتر التلاتة في صف واحد أفقي بيتزحلق، من غير ما يتقطع شيب */
 .fbar { display: flex; direction: rtl; align-items: center; gap: 12px; overflow-x: auto;
-  padding: 6px 18px 10px 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: 8px 18px 10px 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
   -webkit-mask-image: linear-gradient(to left, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
   mask-image: linear-gradient(to left, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
 .fbar::-webkit-scrollbar { display: none; }
-.fseg { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.fseg { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .fseg-l { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; color: var(--muted2); white-space: nowrap; }
 .fbar .chip { flex: 0 0 auto; white-space: nowrap; }
 .fclear { flex: 0 0 auto; background: transparent; border: 0; color: var(--lemon); font-size: 13px;
-  font-weight: 800; white-space: nowrap; padding: 6px 4px; }
+  font-weight: 800; white-space: nowrap; padding: 8px 4px; }
 
 /* ===== فلتر المكتبة: أربع أزرار مضغوطة + bottom sheet ===== */
-.fdroprow { display: flex; direction: rtl; gap: 8px; padding: 2px 0 4px; }
+.fdroprow { display: flex; direction: rtl; gap: 8px; padding: 4px 0 4px; }
 .fdrop-h { flex: 1 1 0; min-width: 0; display: flex; padding: 4px 0; } /* مساحة لمس 44px */
 .fdrop { flex: 1 1 auto; min-width: 0; height: 36px; display: flex; align-items: center; justify-content: center;
   background: transparent; border: 1px solid var(--hair); color: var(--text); font-size: 12px; font-weight: 700;
@@ -128,12 +128,12 @@
 .sheet-wrap { position: fixed; inset: 0; z-index: 80; }
 .sheet-bd { position: absolute; inset: 0; background: rgba(0, 0, 0, .62); }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 72vh; overflow-y: auto;
-  background: var(--card); border-top: 1px solid var(--hair); padding: 14px 16px 20px;
+  background: var(--card); border-top: 1px solid var(--hair); padding: 16px 16px 20px;
   animation: sheetup .18s ease-out; }
 @keyframes sheetup { from { transform: translateY(28px); opacity: .35; } to { transform: none; opacity: 1; } }
 .sheet-t { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--muted2); margin: 0 0 6px 4px; }
 .sheet-o { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  width: calc(100% - 8px); margin: 0 4px; min-height: 46px; padding: 11px 8px;
+  width: calc(100% - 8px); margin: 0 4px; min-height: 46px; padding: 12px 8px;
   text-align: right; background: transparent; border: 0;
   border-bottom: 1px solid var(--hair); color: var(--text); font-size: 15px; line-height: 24px; }
 .sheet-l { flex: 1 1 auto; }
@@ -146,16 +146,16 @@
    ويتكسر حرف في كل سطر والصف يوصل 187px. الحل: الأدوات تنزل سطر لوحدها تحت،
    والعنوان ياخد العرض كله بسطرين كحد أقصى. */
 @media (max-width: 640px) {
-  .row-share { flex-direction: column; align-items: stretch; gap: 10px;
+  .row-share { flex-direction: column; align-items: stretch; gap: 12px;
     padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
-  .row-share > .srow2 { padding: 14px 0 0; border-bottom: 0; }
+  .row-share > .srow2 { padding: 16px 0 0; border-bottom: 0; }
   .row-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
   /* الساعة + الشيب في سطر، والاسم تحتهم بالعرض الكامل: الصف كان 179px
      لأن الشيب (104px) كان واقف جنب الاسم فياخده لـ150px بس. */
-  .srow2 { flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 0 0; }
+  .srow2 { flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 12px 0 0; }
   .srow2-clock { order: 1; font-size: 13px; line-height: 1.2; color: var(--muted2); font-weight: 700; }
   .srow2 > .chipst { order: 2; }
-  .srow2-b { order: 3; flex: 1 1 100%; gap: 3px; }
+  .srow2-b { order: 3; flex: 1 1 100%; gap: 4px; }
   .srow2-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1;
     overflow: hidden; font-size: 15px; }
   .srow2-m { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -164,10 +164,10 @@
 }
 
 /* ===== أزرار الأدمن التلاتة ===== */
-.qacts { display: flex; direction: rtl; gap: 8px; margin: 14px 0 4px; }
-.qact { flex: 1 1 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px;
+.qacts { display: flex; direction: rtl; gap: 8px; margin: 16px 0 4px; }
+.qact { flex: 1 1 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px;
   border: 1px solid var(--hair); color: var(--text); font-size: 12px; font-weight: 700; text-align: center;
-  padding: 6px; text-decoration: none; }
+  padding: 8px; text-decoration: none; }
 .qact:active { border-color: var(--lemon); color: var(--lemon); }
 .qact-p { color: var(--lemon); font-size: 15px; line-height: 1; }
 .fdrop-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

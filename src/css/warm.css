@@ -26,9 +26,9 @@
 .tabbar a, .rail-link{
   border-radius: var(--r-btn);
   transition: background-color var(--ease), color var(--ease);
-}.tabbar a.on{ background: rgba(217, 160, 91, .10); }/* الداكن مابيقبلش بني: نفس الأخضر بتاع الفاتح */
-html[data-skin="dark"] .tabbar a.on{ background: rgba(74,222,128,.10); color: #4ade80; }.rail-link.on{ background: rgba(217, 160, 91, .10); border-radius: var(--r-btn); }html[data-skin="dark"] .rail-link.on{ background: rgba(74,222,128,.10); color: #4ade80; }/* الحاويات الكبيرة: مفيش زوايا حادة */
+}.tabbar a.on{ background: rgba(15, 122, 66, .08); }/* الداكن مابيقبلش بني: نفس الأخضر بتاع الفاتح */
+html[data-skin="dark"] .tabbar a.on{ background: rgba(74,222,128,.10); color: #4ade80; }.rail-link.on{ background: rgba(15, 122, 66, .08); border-radius: var(--r-btn); }html[data-skin="dark"] .rail-link.on{ background: rgba(74,222,128,.10); color: #4ade80; }/* الحاويات الكبيرة: مفيش زوايا حادة */
 .topband{ border-radius: var(--r-card); box-shadow: var(--sh); }.ctabar, .tabbar, .statebar{ border-radius: 0; }.meter{ border-radius: 999px; }.meter i{ border-radius: 999px; }.searchbar, .fdroprow{ border-radius: var(--r-card); }/* الصور والملفات في المكتبة */
-.frow2, .srow2{ border-radius: var(--r-btn); transition: background-color var(--ease); }.frow2:hover, .srow2:hover{ background: rgba(217, 160, 91, .06); }/* الحركة ناعمة في التنقلات */
+.frow2, .srow2{ border-radius: var(--r-btn); transition: background-color var(--ease); }.frow2:hover, .srow2:hover{ background: rgba(15, 122, 66, .05); }/* الحركة ناعمة في التنقلات */
 .page, #app{ transition: opacity 160ms ease-out; }/* الحالات الفاضية ما تاخدش نص الشاشة: سطر واضح بدل فراغ كبير */
-.state-note{ min-height: 0; padding: 10px 0; }.state-b{ min-height: 120px; }
+.state-note{ min-height: 0; padding: 12px 0; }.state-b{ min-height: 120px; }

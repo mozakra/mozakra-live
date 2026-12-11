@@ -7,7 +7,7 @@
   /* بلوكات الرئيسية جوّه عمودين: مسافات متساوية من فوق لتحت */
   .home-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .home-col > * { margin-top: 0; margin-bottom: 0; }
-  .home-col > .section { margin-top: 2px; }
+  .home-col > .section { margin-top: 4px; }
   /* الرأس مش محتاج 134 بكسل فاضي حواليه */
   .page.home .headrow { min-height: 0; }
 }
@@ -23,7 +23,7 @@
     flex-direction: column;
     gap: 16px;
     min-height: 0;
-    padding-bottom: 40px;
+    padding-bottom: 32px;
   }
   .page.home > .ctabar { margin-top: 8px; }
   .page.home .headrow { min-height: 0; }
@@ -51,7 +51,7 @@
 /* ===== موبايل ضيق (390 وأقل): الاسم الطويل والرقم مش بيتزاحموا، والشيبس ما تتقطعش ===== */
 @media (max-width: 430px) {
   /* التحية فوق والرقم تحتها: كان الاسم الطويل بيتقطع والرقم يزنق عليه */
-  .page.home .headrow { flex-direction: column; align-items: stretch; row-gap: 10px; }
+  .page.home .headrow { flex-direction: column; align-items: stretch; row-gap: 12px; }
   .page.home .headrow .head { flex: 0 0 auto; min-width: 0; }
   .page.home .headrow [data-week] { flex: 0 0 auto; align-self: flex-start; }
   .page.home .h1 { font-size: 28px; line-height: 1.25; }
@@ -90,12 +90,12 @@
 .msg-fail .msg-h { color: var(--err); }
 .msg-retry { min-height: 44px; min-width: 44px; margin-top: 8px; padding: 0 16px;
   background: transparent; border: 1px solid var(--err); color: var(--err);
-  border-radius: 2px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+  border-radius: 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .msg-retry:hover { background: var(--err); color: var(--surface); }
 
 /* أيقونة قفل الجلسة في الهيدر (بدل زرار نص في نص الشاشة) */
 .rhead-x { width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
-  background: none; border: 1px solid transparent; border-radius: 2px;
+  background: none; border: 1px solid transparent; border-radius: 12px;
   color: var(--muted2); cursor: pointer; }
 .rhead-x svg { width: 20px; height: 20px; display: block; }
 .rhead-x:hover { color: var(--ink); border-color: var(--hair); }
@@ -125,3 +125,6 @@
 /* الكومبوزر: 12px فوق حد الشاشة + مساحة الـhome indicator على الآيفون */
 .composer { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 .has-actionbar .composer { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* أهداف اللمس: كل حاجة بتتدوس 44px على الأقل */
+button, .chip, .numf-b, .numf-p, .tabbar a, .rail-link, .frow2, .srow2, .dd-btn, .link-v, .msg-retry { min-height: 44px; }
