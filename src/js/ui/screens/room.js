@@ -729,7 +729,8 @@ function mount(root, ctx, sessionId, member, closed) {
       ctx.reload();
       // وبعد لحظة نطلع لصفحة الجلسات على تاب «خلصت» عشان يشوف جلسته اتسجلت
       setTimeout(function () {
-        if (location.hash.indexOf('/room/') > -1) location.hash = '#/sessions?tab=done';
+        // الـroute بيتكتب #/session/... (room اسم داخلي بس)، فبنقبل الشكلين
+        if (/^#\/(session|room)\//.test(location.hash)) location.hash = '#/sessions?tab=done';
       }, 1400);
     } catch (e) {
       toast(safeMsg(e));
