@@ -10,7 +10,7 @@
  */
 import { esc } from '../ui/dom.js';
 import { MIN_BANK } from '../data/lines-min.js';
-import { weightedPick, pickFromMoment } from './lines-pick.js';
+import { weightedPick, weightOf } from './lines-pick.js';
 import { store } from './store.js';
 
 const LAST = 'sesh.line.last';
@@ -18,11 +18,29 @@ const LAST = 'sesh.line.last';
 // البنك الكامل بييجي من lines.json بعد أول رسم (lines-load.js). لحد ما يوصل، المصغّر هو الشغال.
 let BANK = MIN_BANK.slice();
 
+const bankListeners = [];
+
 /** تبديل البنك بالكامل (من lines.json) — بيتشال الكاش بتاع اللحظات المختارة */
 export function setBank(rows) {
   if (!rows || !rows.length) return;
   BANK = rows;
   Object.keys(shown).forEach(function (k) { delete shown[k]; });
+  // الدورات اللي اتعملت على المصغّر مابقتش صالحة
+  try {
+    Object.keys(sessionStorage).forEach(function (k) {
+      if (k.indexOf(DECK) === 0) sessionStorage.removeItem(k);
+    });
+  } catch (e) { /* التخزين مقفول */ }
+  bankListeners.forEach(function (cb) { try { cb(); } catch (e) { /* مش هنكسر الرسم */ } });
+}
+
+/** لما البنك الكامل يوصل، اللي معروض حاليًا بيتغيّر عشان مايفضلش سطر من المصغّر */
+export function onBankChange(cb) {
+  bankListeners.push(cb);
+  return function () {
+    const i = bankListeners.indexOf(cb);
+    if (i >= 0) bankListeners.splice(i, 1);
+  };
 }
 // الغرفة بتعيد الرسم كل ثانية: الجملة بتتختار مرة واحدة لكل مفتاح وبتفضل زي ما هي
 const shown = {};
@@ -41,15 +59,107 @@ export function firstName(full) {
   return parts[0] || '';
 }
 
+// ===== دَور الجمل (deck) =====
+// البنك بيتخلط مرة واحدة لكل لحظة، وبنمشي عليه بالترتيب: مفيش جملة تتكرر
+// لحد ما كل جمل اللحظة تخلص، وبعدها بنعيد الخلط. الموضع محفوظ في sessionStorage
+// فلو الصفحة اتعملها refresh في نفس الجلسة، بنكمل من نفس المكان بدل ما نرجع للأول.
+const DECK = 'sesh.deck.';
+
+function deckRead(moment) {
+  try {
+    const raw = sessionStorage.getItem(DECK + moment);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !d.ids || !d.ids.length || typeof d.i !== 'number') return null;
+    return d;
+  } catch (e) { return null; }
+}
+
+function deckWrite(moment, d) {
+  try { sessionStorage.setItem(DECK + moment, JSON.stringify(d)); } catch (e) { /* مقفول */ }
+}
+
+function poolOf(moment) {
+  return BANK.filter(function (l) { return l.moment === moment; });
+}
+
+/**
+ * خلط مرجّح (Efraimidis–Spirakis): كل جملة بتاخد مفتاح random^(1/weight)
+ * وبنرتّب تنازلي. النتيجة: ترتيب عشوائي بيحافظ على أوزان النوع (آية/حديث/بيت)
+ * على طول الدورة، بدل سحب عشوائي ممكن يكرر نفس الجملة.
+ */
+function deckBuild(moment, avoidId) {
+  const pool = poolOf(moment);
+  const keyed = pool.map(function (l) {
+    return { id: l.id, k: Math.pow(Math.random(), 1 / Math.max(0.01, weightOf(l))) };
+  });
+  keyed.sort(function (a, b) { return b.k - a.k; });
+  const ids = keyed.map(function (x) { return x.id; });
+  // الجملة اللي لسه ظاهرة ماتبقاش أول واحدة في الدورة الجديدة
+  if (avoidId && ids.length > 1 && ids[0] === avoidId) {
+    const t = ids[0]; ids[0] = ids[1]; ids[1] = t;
+  }
+  return { ids: ids, i: 0 };
+}
+
+/** الجملة اللي بعدها في الدور — بتحفظ الموضع في sessionStorage */
+export function nextLine(moment) {
+  const pool = poolOf(moment);
+  if (!pool.length) return null;
+  const idset = {};
+  pool.forEach(function (l) { idset[l.id] = 1; });
+  let d = deckRead(moment);
+  // البنك اتغيّر (مصغّر → كامل): الدورة القديمة مابقتش تنفع
+  if (d && !d.ids.every(function (id) { return idset[id]; })) d = null;
+  if (!d) d = deckBuild(moment, lastId());
+  if (d.i >= d.ids.length) d = deckBuild(moment, lastId());  // خلصت → خلط جديد
+  const id = d.ids[d.i++];
+  deckWrite(moment, d);
+  const line = pool.filter(function (l) { return l.id === id; })[0] || pool[0];
+  saveLast(line.id);
+  return line;
+}
+
+/** موضع الدور الحالي (للتشخيص والاختبار) */
+export function deckState(moment) {
+  const d = deckRead(moment);
+  return d ? { i: d.i, size: d.ids.length } : { i: 0, size: 0 };
+}
+
 /** جملة للحظة معيّنة، أو null لو مفيش جمل للحظة دي */
 export function lineFor(moment, key) {
   const k = key || moment;
   if (shown[k]) return shown[k];
-  // السحب مرجّح حسب نوع المصدر، والجملة اللي ظهرت قبل كده بتتشال (مفيش تكرار ورا نفسها)
-  const pick = pickFromMoment(BANK, moment, lastId());
+  const pick = nextLine(moment);
   shown[k] = pick;
-  saveLast(pick.id);
   return pick;
+}
+
+/**
+ * سطر حي في عنصر: بيتغيّر على التايمر ولما الشاشة ترجع ظاهرة،
+ * ومش بيتكرر لحد ما بنك اللحظة يخلص.
+ */
+export function startQuoteRotation(el, momentOf, nameOf, ms) {
+  if (!el) return { stop: function () {}, refresh: function () {} };
+  const render = function () {
+    const line = nextLine(typeof momentOf === 'function' ? momentOf() : momentOf);
+    const name = typeof nameOf === 'function' ? nameOf() : nameOf;
+    const html = lineCardHtml(line, name);
+    if (html) el.innerHTML = html;
+  };
+  render();
+  const id = setInterval(render, ms || 30000);
+  const onVis = function () { if (document.visibilityState === 'visible') render(); };
+  document.addEventListener('visibilitychange', onVis);
+  const offBank = onBankChange(render);
+  return {
+    refresh: render,
+    stop: function () {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+      offBank();
+    }
+  };
 }
 
 /** HTML كارت جملة معيّنة */

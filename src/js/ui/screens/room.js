@@ -8,7 +8,7 @@ import { subscribeAll } from '../../data/live.js';
 import { toast, thumbUrl, confirmDialog } from '../components.js';
 import { head, row, rowBtn, lockIcon, num } from '../design.js';
 import { countOf, t12 } from '../../lib/format.js';
-import { lineHtml, lineById } from '../../lib/lines.js';
+import { lineHtml, lineById, startQuoteRotation } from '../../lib/lines.js';
 import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
@@ -248,6 +248,7 @@ function waitingBody(ctx, sessionId) {
     '<div class="wait-kicker">' + esc(t('d.scheduled')) + '</div>' +
     '<div class="timer" data-countdown>' + esc(clockOf(left)) + '</div>' +
     '<div class="room-lines"><span data-startsin>' + esc(t('d.startsIn', { t: clockOf(left) })) + '</span></div>' +
+    '<div class="room-quote" data-quote="1"></div>' +
     membersBlock(ctx, false) +
     leaveRow(ctx, false) +
     chatBlock(ctx, sessionId);
@@ -333,9 +334,6 @@ function ctlBlock(ctx, st) {
 function liveBody(ctx, sessionId) {
   const st = periodState(ctx.session);
   const f = ctx.session.files;
-  // لحظة الجملة: في الراحة / أول عشر دقايق / وسط الجلسة
-  const elapsedMin = (serverNow() - new Date(ctx.session.starts_at).getTime()) / 60000;
-  const moment = st.inBreak ? 'break' : (elapsedMin < 10 ? 'session_start' : 'mid_session');
   return (
     '<div class="timer' + (st.inBreak ? ' is-break' : '') + '" data-timer>' +
       esc(timerText(st.remain)) + '</div>' +
@@ -356,7 +354,7 @@ function liveBody(ctx, sessionId) {
             ? '<span>' + esc(t('d.breakNext', { n: num(ctx.session.break_minutes || 0) })) + '</span>'
             : '<span>' + esc(t('d.endsAfter')) + '</span>') + '</div>') +
     // الاقتباس قلب الروم: ظاهر دايمًا تحت الأزرار وفوق الشات، مش جوه أي حاجة مطوية
-    '<div class="room-quote">' + lineHtml(moment, ctx.me && ctx.me.full_name, moment + ':' + Math.floor(serverNow() / 180000)) + '</div>' +
+    '<div class="room-quote" data-quote="1"></div>' +
     // الهدف والأعضاء والملف بس هما اللي بيتطووا
     '<details class="room-more"><summary>' + esc(t('d.details')) + '</summary>' +
       goalCard(ctx.session) +
@@ -623,6 +621,21 @@ function mount(root, ctx, sessionId, member, closed) {
     reserve();
     window.addEventListener('resize', reserve);
     ctx.onLeave(function () { window.removeEventListener('resize', reserve); });
+  }
+  // الاقتباس بيتغيّر على التايمر (30 ثانية) وكل ما الشاشة ترجع ظاهرة،
+  // ومش بيتكرر لحد ما بنك اللحظة يخلص. اللحظة بتتحسب كل مرة من جديد
+  // لأن الجلسة بتنقل من «أول عشر دقايق» لـ«وسط الجلسة» ولـ«راحة».
+  const quoteEl = qs('.room-quote[data-quote]', root);
+  if (quoteEl) {
+    const momentNow = function () {
+      const s = ctx.session;
+      const mins = (serverNow() - new Date(s.starts_at).getTime()) / 60000;
+      if (mins < 10) return 'session_start';   // لسه ما بدأتش أو في أول عشر دقايق
+      return periodState(s).inBreak ? 'break' : 'mid_session';
+    };
+    const rot = startQuoteRotation(quoteEl, momentNow,
+      function () { return ctx.me && ctx.me.full_name; }, 30000);
+    ctx.onLeave(rot.stop);
   }
   // ارتفاع الكومبوزر الفعلي في متغير CSS: زرار «نزّل لآخر رسالة» مثبّت من الشاشة
   // الكاملة، فلو الكومبوزر كبر (٣ سطور) الزرار كان بيقعد فوقه. بنقيس وبنحدّث.
