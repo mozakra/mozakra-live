@@ -36,7 +36,7 @@
   .page.home [data-tail] .frow2:first-of-type { margin-top: 0; }
 
   /* باقي الشاشات (مكتبة، جلسات، حسابي): عمود أوسع من مقاس الموبايل */
-  .page:not(.home) { max-width: 780px; }
+  .page:not(.home) { max-width: 640px; }
 }
 
 /* ===== شاشات عريضة (1600+): العمود يكبر عشان مايفضلش فراغ ميت جنب الشريط =====
@@ -44,8 +44,8 @@
    فكان فيه ~310 بكسل فاضية في النص وبيبان كأن الشاشة فيها حاجتين منفصلين. */
 @media (min-width: 1600px) {
   /* 1400 بسقف: لو الشاشة أضيق من كده نطرح الشريط (272) وهامش 160 */
-  .page.home { max-width: min(1400px, calc(100vw - 272px - 160px)); }
-  .page:not(.home) { max-width: min(1040px, calc(100vw - 272px - 200px)); }
+  .page.home { max-width: 640px; }
+  .page:not(.home) { max-width: 640px; }
 }
 
 /* ===== موبايل ضيق (390 وأقل): الاسم الطويل والرقم مش بيتزاحموا، والشيبس ما تتقطعش ===== */
@@ -116,10 +116,10 @@
   body.in-room .actionbar { inset-inline-start: 0; inset-inline-end: 0; }
 }
 @media (min-width: 1180px) {
-  .composer { max-width: 780px; }
+  .composer { max-width: 640px; }
 }
 @media (min-width: 1600px) {
-  .composer { max-width: min(1040px, calc(100vw - 200px)); }
+  .composer { max-width: 640px; }
 }
 
 /* الكومبوزر: 12px فوق حد الشاشة + مساحة الـhome indicator على الآيفون */

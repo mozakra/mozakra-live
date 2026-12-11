@@ -4,7 +4,7 @@
 
 @media (min-width: 1024px) {
   /* العمود: 720px في وسط المساحة اللي جنب الشريط الجانبي */
-  .page { max-width: 720px; margin-inline: auto; padding: 24px 24px 64px; }
+  .page { max-width: 640px; margin-inline: auto; padding: 24px 24px 64px; }
 
   /* الحالات الفاضية ما تاخدش نص الشاشة: مفيش فراغ رأسي أكبر من 32px */
   .state-note { min-height: 0; padding: 8px 0; }
