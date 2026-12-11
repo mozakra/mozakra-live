@@ -193,7 +193,15 @@ function lockedBody(ctx) {
     lineHtml('session_end', ctx.me && ctx.me.full_name, ctx.session.id + ':end') +
     membersBlock(ctx, true) +
     '<div class="state-note">' + esc(t('d.lockedNote')) + '</div>' +
-    '<div class="state-note">' + esc(t('d.savedInHistory')) + '</div>';
+    '<div class="state-note">' + esc(t('d.savedInHistory')) + '</div>' +
+    // صفحة القراءة من السجل: الملف لو موجود، والشات كامل للقراءة (مفيش كومبوزر)
+    (ctx.session.file_id && ctx.session.files
+      ? '<a class="frow" href="#/file/' + esc(ctx.session.file_id) + '">' +
+          '<span class="frow-l">' + esc(t('d.details')) + '</span>' +
+          '<span class="frow-v">' + esc(ctx.session.files.title || '') +
+          '<span class="chev">&#8250;</span></span></a>'
+      : '') +
+    chatBlock(ctx, ctx.session.id);
 }
 
 /** كارت هدف الجلسة — مبيظهرش لو نفس عنوان الجلسة (كان بيتكرر مرتين) */
@@ -434,7 +442,7 @@ export function view(ctx, sessionId) {
     (reqBar ? ' has-sysbar' : '') + (closed ? ' has-cta' : '') + '">' + reqBar + roomHead(ctx, closed) +
     (closed ? lockedBody(ctx) : waiting ? waitingBody(ctx, sessionId) : liveBody(ctx, sessionId)) +
     (!member ? entryBlock(ctx, closed) : '') +
-    (closed ? '<div class="ctabar"><button type="button" class="cta-btn" data-open-period data-goal="' +
+    (closed && !ctx.readonly ? '<div class="ctabar"><button type="button" class="cta-btn" data-open-period data-goal="' +
       esc(s.goal || '') + '">' + esc(t('d.openPeriod')) + '</button></div>' : '') +
     '</div>' + bar;
 
@@ -753,7 +761,8 @@ function mount(root, ctx, sessionId, member, closed) {
     joinedOnce.add(sessionId);
     joinByLink(sessionId).then(function () { ctx.reload(); }).catch(function () {});
   }
-  if (member) chatApi = mountChat(root, ctx, sessionId);
+  // المقفولة: الشات بيتحمّل للقراءة بس (من غير اشتراك إرسال)
+  if (member || closed) chatApi = mountChat(root, ctx, sessionId);
 
   bindRequests(root, ctx, sessionId, closed);
 

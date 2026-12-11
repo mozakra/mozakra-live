@@ -110,6 +110,30 @@ export async function buildCtx(r, me, tree) {
     ctx.view = fileScreen.view(ctx, r.id);
     return ctx;
   }
+  if (r.name === 'history') {
+    // صفحة قراءة فقط لجلسة مقفولة: نفس الغرفة بس من غير أي إدخال
+    let hs = null;
+    try { hs = await getSession(r.id); } catch (e) { hs = null; }
+    if (!hs || !hs.closed_at) {
+      const v = missingView('d.sessionMissing', 'd.sessionMissingNote', '#/sessions?tab=done', t('nav.sessions'));
+      const c = baseCtx(me, {});
+      c.view = v;
+      return c;
+    }
+    const ms = await listMembers(r.id).catch(function () { return []; });
+    // القراءة مسموحة لصاحب الجلسة وللي حضر بس
+    if (hs.owner_id !== me.id && !(ms || []).some(function (x) { return x.user_id === me.id; })) {
+      const c = baseCtx(me, {});
+      c.view = missingView('d.sessionMissing', 'd.sessionMissingNote', '#/sessions?tab=done', t('nav.sessions'));
+      return c;
+    }
+    const c = baseCtx(me, {
+      session: hs, members: ms || [], requests: [], myRequest: null,
+      closed: true, readonly: true
+    });
+    c.view = room.view(c, r.id);
+    return c;
+  }
   if (r.name === 'session') {
     // الغرفة بتفتح من آخر لقطة محفوظة فوراً، والتحديث بيحصل في الخلفية
     const snap = cachedRoom(r.id);

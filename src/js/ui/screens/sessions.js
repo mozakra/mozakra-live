@@ -92,11 +92,12 @@ function doneRowsHtml(rows) {
   if (!rows.length) return '<div class="state-b">' + esc(t('history.empty')) + '</div>';
   return rows.map(function (c) {
     const mins = Number(c.credited_minutes || 0);
-    return '<div class="hrow">' +
+    // الصف بيفتح صفحة قراءة فقط للجلسة المقفولة (شات + ملف + أعضاء)
+    return '<a class="hrow" href="#/history/' + esc(c.session_id || '') + '">' +
       '<div class="hrow-t">' + esc(c.title || '') + '</div>' +
       '<div class="hrow-m">' + esc(stampOf(c.closed_at)) +
         (mins ? ' · ' + esc(t('d.minutesShort', { n: mins })) : '') + '</div>' +
-      '</div>';
+      '</a>';
   }).join('');
 }
 
