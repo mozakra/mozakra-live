@@ -622,7 +622,7 @@ function mount(root, ctx, sessionId, member, closed) {
     window.addEventListener('resize', reserve);
     ctx.onLeave(function () { window.removeEventListener('resize', reserve); });
   }
-  // الاقتباس بيتغيّر على التايمر (30 ثانية) وكل ما الشاشة ترجع ظاهرة،
+  // الاقتباس بيتغيّر على التايمر (3 دقايق: الفترة 40-50 دقيقة فبيتغيّر ~15 مرة) وكل ما الشاشة ترجع ظاهرة،
   // ومش بيتكرر لحد ما بنك اللحظة يخلص. اللحظة بتتحسب كل مرة من جديد
   // لأن الجلسة بتنقل من «أول عشر دقايق» لـ«وسط الجلسة» ولـ«راحة».
   const quoteEl = qs('.room-quote[data-quote]', root);
@@ -634,7 +634,7 @@ function mount(root, ctx, sessionId, member, closed) {
       return periodState(s).inBreak ? 'break' : 'mid_session';
     };
     const rot = startQuoteRotation(quoteEl, momentNow,
-      function () { return ctx.me && ctx.me.full_name; }, 30000);
+      function () { return ctx.me && ctx.me.full_name; }, 180000);
     ctx.onLeave(rot.stop);
   }
   // ارتفاع الكومبوزر الفعلي في متغير CSS: زرار «نزّل لآخر رسالة» مثبّت من الشاشة
