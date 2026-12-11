@@ -624,6 +624,23 @@ function mount(root, ctx, sessionId, member, closed) {
     window.addEventListener('resize', reserve);
     ctx.onLeave(function () { window.removeEventListener('resize', reserve); });
   }
+  // ارتفاع الكومبوزر الفعلي في متغير CSS: زرار «نزّل لآخر رسالة» مثبّت من الشاشة
+  // الكاملة، فلو الكومبوزر كبر (٣ سطور) الزرار كان بيقعد فوقه. بنقيس وبنحدّث.
+  const setComposerH = function () {
+    const f = qs('#chat-form', root);
+    if (!f) return;
+    const h = Math.ceil(f.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--composer-h', (h + 6) + 'px');
+  };
+  setComposerH();
+  window.addEventListener('resize', setComposerH);
+  const taEl = qs('#chat-form textarea', root);
+  if (taEl) taEl.addEventListener('input', setComposerH);
+  ctx.onLeave(function () {
+    window.removeEventListener('resize', setComposerH);
+    if (taEl) taEl.removeEventListener('input', setComposerH);
+    document.documentElement.style.removeProperty('--composer-h');
+  });
   // كيبورد الموبايل: 100dvh مابيتغيّرش لما الكيبورد يفتح، فالكومبوزر كان بيقعد تحته.
   // بنربط ارتفاع الشاشة الفعلي (visualViewport) بمتغير CSS، وبننزّل الشات لآخر رسالة
   // أول ما الكيبورد يفتح عشان مكان الكتابة وآخر رسالة يبقوا ظاهرين مع بعض.

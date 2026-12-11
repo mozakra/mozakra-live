@@ -352,11 +352,18 @@ body.kb #chat-box.chat-list { min-height: 0; }
   .page .room-quote, .page .room-more, .page .btn-line { display: none; }
   .page .timer { font-size: 40px; }
 }
+/* هامش صغير تحت الكومبوزر عشان حرفه المستدير مايلزقش في حرف الشاشة */
+body.in-room .page { padding-bottom: 6px; }
 /* زرار «نزّل لآخر رسالة» مثبّت من الشاشة الكاملة — بنرفعه بقدر الكيبورد */
 body.kb .jump-latest { bottom: calc(var(--kb-h, 0px) + 72px); }
 
+/* الكومبوزر جوه الغرفة: صندوق واحد متناظر.
+   قاعدة design-rows كانت بتضرب padding غير متناظر (12 فوق / 4 تحت) مع height ثابت 48،
+   فالزرار والـtextarea كانوا بيطفحوا من تحت والدايرة بتتقص على حرف الصندوق.
+   هنا بنلغّي الارتفاع الثابت وبنخلي المسافات متساوية: 4px حوالين المحتوى. */
 body.in-room .composer { position: static; inset-inline: auto; width: auto; margin: 8px 0 0;
-  padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+  height: auto; min-height: 48px; padding: 4px;
+  padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
 /* «تفاصيل»: مطوي افتراضيًا، ولو اتفتح بيسكرول جواه عشان مايزحمش الشات */
 body.in-room .room-more { margin: 6px 0 0; }
 body.in-room .room-more > summary { cursor: pointer; font-size: 13px; font-weight: 700;
