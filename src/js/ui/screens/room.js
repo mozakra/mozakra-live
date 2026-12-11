@@ -574,8 +574,11 @@ function mount(root, ctx, sessionId, member, closed) {
     catch (e) { toast(safeMsg(e)); busy(startBtn, false); }
   });
 
-  // نضبط فرق الساعة مرة واحدة قبل ما التايمر يبدأ
+  // ساعة السيرفر: مزامنة قبل ما التايمر يبدأ، وبعدها كل دقيقة طول ما احنا في الروم
+  // (كل الأجهزة بتاخد نفس وقت السيرفر، فالعدّاد بيتطابق بينهم)
   syncClock().catch(function () {});
+  const clockId = setInterval(function () { syncClock().catch(function () {}); }, 60000);
+  ctx.onLeave(function () { clearInterval(clockId); });
   document.body.classList.add('in-room');
   ctx.onLeave(function () { document.body.classList.remove('in-room'); });
   const timer = qs('[data-timer]', root);
