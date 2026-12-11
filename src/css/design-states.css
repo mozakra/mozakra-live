@@ -3,11 +3,11 @@
 
 .state-icon { display: flex; justify-content: center; margin: 30px 0 20px; }
 .state-icon svg { width: 62px; height: 62px; }
-.state-t { text-align: center; font-size: 25px; font-weight: 900; letter-spacing: -.6px; }
-.state-b { text-align: center; font-size: 13.5px; color: var(--muted2); line-height: 1.9; margin-top: 12px; }
+.state-t { text-align: center; font-size: 28px; font-weight: 800; letter-spacing: -.6px; }
+.state-b { text-align: center; font-size: 13px; color: var(--muted2); line-height: 1.9; margin-top: 12px; }
 .state-btn { margin-top: 26px; }
-.state-note { text-align: center; font-size: 12.5px; color: var(--muted2); margin-top: 18px; }
-.state-meta { text-align: center; font-family: var(--mono); font-size: 12.5px; color: var(--violet2);
+.state-note { text-align: center; font-size: 13px; color: var(--muted2); margin-top: 18px; }
+.state-meta { text-align: center; font-family: var(--mono); font-size: 13px; color: var(--violet2);
   margin-top: 14px; letter-spacing: .08em; }
 
 /* هيكل تحميل متحرك */
@@ -24,24 +24,24 @@
 
 /* شريط تقدم الحالة */
 .statebar { display: flex; justify-content: space-between; font-family: var(--mono);
-  font-size: 11px; color: var(--muted2); margin-top: 26px; }
+  font-size: 12px; color: var(--muted2); margin-top: 26px; }
 
 /* الحالة الفاضية الكبيرة: رقم 00 + عنوان + صفوف بداية */
 .bigempty { text-align: center; margin: 10px 0 6px; }
-.bigempty .bignum { font-size: 96px; }
-.bigempty-l { font-family: var(--mono); font-size: 11.5px; color: var(--muted2);
+.bigempty .bignum { font-size: 64px; }
+.bigempty-l { font-family: var(--mono); font-size: 12px; color: var(--muted2);
   margin-top: 14px; letter-spacing: .12em; }
 
 /* شاشة حالة الحساب (قيد المراجعة / موقوف): في نص الشاشة مش لازقة في الحد */
 .statuspage { min-height: calc(100dvh - 72px); display: flex; flex-direction: column;
   align-items: center; justify-content: center; padding: 24px 18px 96px; }
-.statuspage .state-t { font-size: 22px; }
+.statuspage .state-t { font-size: 20px; }
 .statuspage .state-note { max-width: 300px; line-height: 1.95; margin-top: 14px; }
 .statuspage .btn-line { margin-top: 8px; width: 100%; max-width: 260px; }
 
 .statuspage .statusform { width: 100%; max-width: 320px; margin-top: 22px; margin-bottom: 2px; }
 .statuspage .statusform .inp { width: 100%; }
-.statuspage .statusform .label { font-size: 12.5px; color: var(--muted2); }
+.statuspage .statusform .label { font-size: 13px; color: var(--muted2); }
 .statuspage .statusform .state-note { min-height: 18px; margin-top: 10px; }
 
 /* قايمة الأعضاء في لوحة الأدمن: الإيميل الطويل يلتف، والأزرار تتحت بعضها على الموبايل */

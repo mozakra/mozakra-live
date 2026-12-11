@@ -39,5 +39,5 @@
   --r4: 2px;             /* الحد الحاد بتاع الهوية */
 
   /* الخط */
-  --font: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }

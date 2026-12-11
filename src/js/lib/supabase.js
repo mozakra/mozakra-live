@@ -126,7 +126,7 @@ export function db() {
 /** بيرمي خطأ مفهوم بالعربي لو الإعدادات ناقصة */
 export function requireDb() {
   const c = db();
-  if (!c) throw new Error('إعدادات سوبا بيز ناقصة: املا SUPABASE_URL و SUPABASE_ANON_KEY في js/lib/config.js');
+  if (!c) throw new Error('المنصة مش متوصلة بالسيرفر دلوقتي. جرّب تحديث الصفحة.');
   return c;
 }
 

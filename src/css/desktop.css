@@ -54,7 +54,7 @@
   .page.home .headrow { flex-direction: column; align-items: stretch; row-gap: 10px; }
   .page.home .headrow .head { flex: 0 0 auto; min-width: 0; }
   .page.home .headrow [data-week] { flex: 0 0 auto; align-self: flex-start; }
-  .page.home .h1 { font-size: 30px; line-height: 1.25; }
+  .page.home .h1 { font-size: 28px; line-height: 1.25; }
   /* الشيبس على سطرين بدل ما تخرج بره الشاشة (كان آخر شيب بيتقطع) */
   .page.home .chiprow { flex-wrap: wrap; overflow-x: visible; }
   .page.home .chiprow .chip { white-space: normal; }

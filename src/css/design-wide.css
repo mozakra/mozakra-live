@@ -7,18 +7,18 @@
   background: var(--rail-bg, #241A13); border-inline-end: 1px solid var(--hair);
   padding: 28px 22px 96px; z-index: 70; overflow-y: auto;
 }
-.rail-brand { font-size: 26px; font-weight: 900; color: var(--lemon); letter-spacing: -.6px; }
-.rail-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted2);
+.rail-brand { font-size: 28px; font-weight: 800; color: var(--lemon); letter-spacing: -.6px; }
+.rail-sub { font-family: var(--mono); font-size: 12px; color: var(--muted2);
   letter-spacing: .18em; margin-top: 6px; }
 .rail-nav { margin-top: 26px; display: flex; flex-direction: column; gap: 4px; }
 .rail-link { display: flex; align-items: center; justify-content: space-between;
-  padding: 12px 14px; font-size: 14.5px; font-weight: 800; color: var(--ink); border-radius: 2px; }
-.rail-link .num { font-family: var(--mono); font-size: 11px; color: var(--muted2); }
+  padding: 12px 14px; font-size: 15px; font-weight: 800; color: var(--ink); border-radius: 2px; }
+.rail-link .num { font-family: var(--mono); font-size: 12px; color: var(--muted2); }
 .rail-link.on { background: transparent; color: var(--lemon); }
 .rail-link.on svg { color: var(--lemon); }
 .rail-link.on .num { color: var(--lemon); opacity: .7; }
 .rail-foot { position: absolute; inset-inline: 22px; bottom: 26px; font-family: var(--mono);
-  font-size: 10.5px; color: var(--muted2); letter-spacing: .1em; }
+  font-size: 12px; color: var(--muted2); letter-spacing: .1em; }
 
 
 html, body { width: 100%; }
@@ -31,7 +31,7 @@ body { margin: 0; }
   .page { max-width: 560px; margin: 0 auto; padding-inline: 24px; }
   .page > * { grid-column: 1 / -1; }
   .page > .drow { grid-column: auto; }
-  .h1 { font-size: 42px; }
+  .h1 { font-size: 28px; }
   .topband { margin-bottom: 26px; }
   .actionbar, .composer { max-width: 780px; margin-inline: auto; }
   .summary, .outline-card, .stats { max-width: 100%; }
@@ -49,7 +49,7 @@ body { margin: 0; }
     padding-inline: var(--pad);
   }
   .drow { padding: 19px 0; }
-  .h1 { font-size: 46px; }
+  .h1 { font-size: 28px; }
   /* الشريط الليموني بيلتزم بنفس حواف الكونتينر */
   .topband { margin-inline: 0; }
   /* الشريط الليموني يعدّي تحت السايدبار كمان، مفيش قطع أسود */
@@ -90,5 +90,5 @@ body { margin: 0; }
   .headrow { gap: 24px; align-items: flex-end; }
   .headrow .head { min-width: 0; flex: 1 1 auto; }
   .headrow > :last-child { flex: 0 0 auto; }
-  .headrow .h1 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; }
+  .headrow .h1 { font-size: 28px; line-height: 1.2; }
 }

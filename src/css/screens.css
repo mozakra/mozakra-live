@@ -3,8 +3,8 @@
 /* الدخول والتسجيل */
 .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .auth-card { width: 100%; max-width: 420px; }
-.auth-logo { font-size: 26px; font-weight: 800; color: var(--g800); text-align: center; margin-bottom: 4px; }
-.auth-t { text-align: center; font-weight: 800; font-size: 17px; margin-bottom: 16px; }
+.auth-logo { font-size: 28px; font-weight: 800; color: var(--g800); text-align: center; margin-bottom: 4px; }
+.auth-t { text-align: center; font-weight: 800; font-size: 20px; margin-bottom: 16px; }
 .auth-alt { text-align: center; font-size: 13px; margin-top: 14px; }
 .auth-alt a { color: var(--g700); font-weight: 800; }
 .form-err {
@@ -22,18 +22,18 @@
 
 /* الغرفة والشات */
 .room-head { background: linear-gradient(150deg, var(--lemon), var(--ok)); color: #fff; border-radius: 20px; padding: 18px; }
-.room-head .s-title { color: #fff; font-size: 18px; }
+.room-head .s-title { color: #fff; font-size: 20px; }
 .room-head .s-when { color: rgba(255, 255, 255, .85); }
 .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto;
   padding: 4px 2px 8px; }
-.msg { max-width: 75%; padding: 12px 14px; border-radius: 12px; font-size: 16px; line-height: 1.6;
+.msg { max-width: 75%; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6;
   background: var(--surface-2); border: 1px solid var(--hair); text-align: right; align-self: flex-start; }
 .msg.me { align-self: flex-end; background: var(--card); border-color: var(--lemon); color: var(--ink); }
-.msg-by { display: block; font-size: 11px; line-height: 18px; letter-spacing: .4px;
+.msg-by { display: block; font-size: 12px; line-height: 18px; letter-spacing: .4px;
   font-weight: 700; opacity: .8; margin-bottom: 4px; }
 .chat-form { display: flex; gap: 8px; margin-top: 10px; }
 .chat-form .inp { flex: 1; }
-.chat-locked { text-align: center; font-size: 12.5px; color: var(--muted); padding: 10px; }
+.chat-locked { text-align: center; font-size: 13px; color: var(--muted); padding: 10px; }
 
 /* المكتبة */
 .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
@@ -44,17 +44,17 @@
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
 .set-row:last-child { border-bottom: 0; }
 .seg { display: inline-flex; background: var(--bg); border-radius: 12px; padding: 3px; gap: 3px; }
-.seg-btn { border: 0; background: none; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); padding: 7px 12px; border-radius: 10px; cursor: pointer; }
+.seg-btn { border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--muted); padding: 7px 12px; border-radius: 10px; cursor: pointer; }
 .seg-btn.on { background: var(--card); color: var(--g800); box-shadow: var(--sh-sm); }
 .switch { width: 46px; height: 26px; border-radius: 999px; background: var(--line2); border: 0; position: relative; cursor: pointer; }
 .switch i { position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: .18s; }
 .switch.on { background: var(--g700); }
 .switch.on i { inset-inline-start: 23px; }
 .avatar-row { display: flex; align-items: center; gap: 14px; }
-.avatar-row .av-lg { width: 64px; height: 64px; font-size: 24px; }
+.avatar-row .av-lg { width: 64px; height: 64px; font-size: 28px; }
 
 /* الأدمن */
-.tree-year { font-weight: 800; font-size: 14px; margin-top: 4px; }
+.tree-year { font-weight: 800; font-size: 13px; margin-top: 4px; }
 .tree-term { font-size: 13px; font-weight: 700; color: var(--g700); margin-top: 8px; }
 .tree-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; }
 .add-row { display: flex; gap: 8px; margin-top: 8px; }
@@ -69,14 +69,14 @@
 /* أرقام الإحصائيات */
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { background: var(--card); border-radius: 12px; padding: 12px; text-align: center; }
-.stat-v { font-size: 22px; font-weight: 700; }
+.stat-v { font-size: 20px; font-weight: 700; }
 .stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
 /* هدف الجلسة مثبت فوق المؤقت */
 .room-goal { display: flex; flex-direction: column; gap: 4px; text-align: right; padding: 12px 14px;
   border: 1px solid var(--hair); border-inline-start: 2px solid var(--lemon); margin-bottom: 18px; }
-.room-goal-l { font-size: 11px; line-height: 18px; letter-spacing: .4px; font-weight: 700; color: var(--muted2); }
-.room-goal-v { font-size: 16px; line-height: 1.6; color: var(--ink); }
+.room-goal-l { font-size: 12px; line-height: 18px; letter-spacing: .4px; font-weight: 700; color: var(--muted2); }
+.room-goal-v { font-size: 15px; line-height: 1.6; color: var(--ink); }
 
 /* اختيار بداية الجلسة: راديو + خانة دقايق يكتبها المستخدم */
 .radio-row { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--t3); line-height: var(--t3-lh); }
@@ -90,7 +90,7 @@
 .numf-b { width: 40px; height: 40px; flex: 0 0 auto; border: 1px solid var(--hair); background: transparent;
   color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
 .numf-b:active { border-color: var(--lemon); color: var(--lemon); }
-.numf-i { width: 64px; height: 40px; text-align: center; font: inherit; font-weight: 800; font-size: 17px;
+.numf-i { width: 64px; height: 40px; text-align: center; font: inherit; font-weight: 800; font-size: 20px;
   color: var(--text); background: transparent; border: 1px solid var(--hair); }
 .numf-i:focus { border-color: var(--lemon); outline: 0; }
 .numf-i::-webkit-outer-spin-button, .numf-i::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -139,7 +139,7 @@
 .sysbar-row { display: flex; align-items: center; gap: 10px; justify-content: space-between;
   padding: 4px 0; }
 .sysbar-t { font-size: 13px; line-height: 1.5; color: var(--ink); }
-.sysbar-n { display: block; font-size: 11.5px; color: var(--muted2); }
+.sysbar-n { display: block; font-size: 12px; color: var(--muted2); }
 .sysbar-a { display: flex; gap: 6px; flex-shrink: 0; }
 .page.has-sysbar { padding-top: 64px; }
 
@@ -148,10 +148,10 @@
   bottom: calc(var(--tab-h, 62px) + 76px + env(safe-area-inset-bottom));
   z-index: 30; display: inline-flex; align-items: center; gap: 8px;
   background: var(--lemon); color: var(--on-lemon); border: 0; border-radius: 999px;
-  padding: 9px 14px; font-size: 12.5px; font-weight: 800; font-family: inherit;
+  padding: 9px 14px; font-size: 13px; font-weight: 800; font-family: inherit;
   box-shadow: 0 6px 18px rgba(0,0,0,.45); }
 .jump-latest .jl-n { min-width: 18px; height: 18px; border-radius: 9px; background: var(--on-lemon);
-  color: var(--lemon); font-size: 11px; display: inline-flex; align-items: center;
+  color: var(--lemon); font-size: 12px; display: inline-flex; align-items: center;
   justify-content: center; padding: 0 5px; }
 .jump-latest[hidden] { display: none; }
 
@@ -159,7 +159,7 @@
 .dd { position: relative; }
 .dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   background: var(--surface-2); border: 1px solid var(--hair); color: var(--muted2); border-radius: 2px;
-  padding: 13px 14px; font: inherit; font-size: 14.5px; text-align: right; cursor: pointer; }
+  padding: 13px 14px; font: inherit; font-size: 15px; text-align: right; cursor: pointer; }
 .dd-btn.has { color: var(--ink); border-color: var(--line2); }
 .dd.open .dd-btn { border-color: var(--lemon); }
 .dd-btn svg { color: var(--muted2); flex: none; }
@@ -169,7 +169,7 @@
   box-shadow: 0 14px 34px rgba(0,0,0,.65); max-height: 260px; overflow-y: auto; padding: 4px; }
 .dd-panel[hidden] { display: none; }
 .dd-o { display: block; width: 100%; text-align: right; background: transparent; border: 0;
-  color: var(--ink); font: inherit; font-size: 14px; padding: 12px 12px; border-radius: 2px; cursor: pointer; }
+  color: var(--ink); font: inherit; font-size: 13px; padding: 12px 12px; border-radius: 2px; cursor: pointer; }
 .dd-o:hover { background: var(--surface-2); }
 .dd-o.on { color: var(--lemon); font-weight: 800; }
 
@@ -191,10 +191,10 @@
 
 /* شريط طلبات الانضمام: صورة/حرف + اسم + قسم وسنة + عدد الجلسات */
 .sysbar-av { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
-  background: var(--surface-2); border: 1px solid var(--hair); color: var(--lemon); font-weight: 800; font-size: 14px;
+  background: var(--surface-2); border: 1px solid var(--hair); color: var(--lemon); font-weight: 800; font-size: 13px;
   display: flex; align-items: center; justify-content: center; }
 .sysbar-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.sysbar-m { display: block; font-size: 11.5px; color: var(--muted2); margin-top: 2px; }
+.sysbar-m { display: block; font-size: 12px; color: var(--muted2); margin-top: 2px; }
 .sysbar-row { display: flex; align-items: flex-start; gap: 10px; }
 .sysbar-t { flex: 1; min-width: 0; }
 
@@ -212,16 +212,16 @@
 .msg:not(.msg-mine) { align-self: flex-start; background: var(--surface-2); color: var(--ink); }
 .msg-first { margin-top: 12px; }
 .msg-cont { margin-top: 2px; }
-.msg-h { font-size: 11px; font-weight: 700; color: var(--muted2); margin: 0 0 3px; }
+.msg-h { font-size: 12px; font-weight: 700; color: var(--muted2); margin: 0 0 3px; }
 .msg-mine .msg-h { color: rgba(10, 10, 11, .6); }
 .msg-b { border: 0; padding: 0; font-size: inherit; line-height: inherit; color: inherit; }
-.msg-t { display: inline-block; font-size: 10px; margin-inline-start: 8px; opacity: .55; }
+.msg-t { display: inline-block; font-size: 12px; margin-inline-start: 8px; opacity: .55; }
 .msg-first:not(.msg-mine) { border-start-start-radius: 4px; }
 .msg-first.msg-mine { border-start-end-radius: 4px; }
 @media (min-width: 768px) { .composer { max-width: 680px; } }
 
 /* وقت الرسالة: سطر لوحده جوه الفقاعة، ومابيتقصش أبدًا */
-.msg-t { display: block; white-space: nowrap; font-size: 10px; line-height: 1; margin-top: 4px;
+.msg-t { display: block; white-space: nowrap; font-size: 12px; line-height: 1; margin-top: 4px;
   text-align: end; opacity: .55; }
 .msg-b { overflow-wrap: anywhere; }
 
@@ -234,13 +234,13 @@
 /* ===== رأس الغرفة ===== */
 .rhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 8px; }
 .rhead-main { min-width: 0; flex: 1; }
-.rhead-t { font-size: 22px; font-weight: 800; line-height: 1.25; color: var(--ink);
+.rhead-t { font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--ink);
   overflow-wrap: anywhere; word-break: break-word; }
 .rhead-m { font-size: 12px; color: var(--muted2); margin-top: 6px; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; }
 .rhead-side { flex: 0 0 auto; text-align: end; }
-.rhead-time { display: block; font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--lemon); }
-.rhead-of { display: block; font-size: 11px; color: var(--muted2); margin-top: 2px; white-space: nowrap; }
+.rhead-time { display: block; font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--lemon); }
+.rhead-of { display: block; font-size: 12px; color: var(--muted2); margin-top: 2px; white-space: nowrap; }
 .rhead-line { height: 1px; background: var(--hair); margin: 12px 0 0; }
 
 /* ===== صندوق الرسالة: صندوق واحد والزرار جواه ===== */

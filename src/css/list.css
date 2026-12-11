@@ -17,9 +17,9 @@
 .ftype { flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center;
   border-radius: 10px; background: var(--surface-2); border: 1px solid var(--hair); }
 .fb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; text-align: right; }
-.ft { font-size: 15.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* سطر الميتاداتا: بيلف بدل ما يتقطع، وكل قطعة معزولة اتجاهيًا لوحدها */
-.fm { font-size: 12.5px; color: var(--muted2); display: flex; flex-wrap: wrap;
+.fm { font-size: 13px; color: var(--muted2); display: flex; flex-wrap: wrap;
   align-items: baseline; row-gap: 2px; }
 .fm .fmi { white-space: nowrap; unicode-bidi: isolate; }
 .fm .fmi + .fmi::before { content: "·"; padding: 0 5px; }
@@ -33,7 +33,7 @@
   display: flex; align-items: center; justify-content: center; padding: 22px; }
 .confirm[hidden] { display: none; }
 .confirm-card { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--hair); padding: 20px; }
-.confirm-t { font-size: 16.5px; font-weight: 800; line-height: 1.5; margin-bottom: 18px; text-align: center; }
+.confirm-t { font-size: 15px; font-weight: 800; line-height: 1.5; margin-bottom: 18px; text-align: center; }
 .confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .btn-danger { background: transparent; border: 1px solid var(--err); color: var(--err);
   font-size: 15px; font-weight: 800; padding: 12px 10px; }
@@ -65,18 +65,18 @@
 }
 
 /* الشريط الحي: عدّاد بيدرسوا دلوقتي + ستريك */
-.livebar { display: flex; align-items: center; gap: 10px; padding: 12px 0 2px; font-size: 14.5px;
+.livebar { display: flex; align-items: center; gap: 10px; padding: 12px 0 2px; font-size: 15px;
   font-weight: 800; color: var(--lemon); }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lemon);
   animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
 .flame { display: inline-flex; color: var(--violet2); }
-.streakrow { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800;
+.streakrow { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800;
   color: var(--ink); margin: 18px 0 6px; }
 
 .actrow { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
 .actt { font-size: 15px; font-weight: 800; }
-.actm { font-size: 12.5px; color: var(--muted2); }
+.actm { font-size: 13px; color: var(--muted2); }
 
 /* الشيب النشط ليموني بس — البنفسجي للتمييز الصغير فقط */
 .chip.on { background: var(--lemon); color: var(--on-lemon); border-color: var(--lemon); }
@@ -91,8 +91,8 @@
 @media (max-width: 520px) {
   .headrow { display: block; }
   .headrow .head { margin-bottom: 10px; }
-  .headrow .bignum { font-size: 40px; }
-  .headrow .bignum.txt { font-size: 26px; }
+  .headrow .bignum { font-size: 28px; }
+  .headrow .bignum.txt { font-size: 28px; }
 }
 /* صف الجلسة: مساحة للشيب اللي في سطر لوحده */
 .srow2 { padding-bottom: 14px; }
@@ -111,7 +111,7 @@
   mask-image: linear-gradient(to left, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
 .fbar::-webkit-scrollbar { display: none; }
 .fseg { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-.fseg-l { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--muted2); white-space: nowrap; }
+.fseg-l { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; color: var(--muted2); white-space: nowrap; }
 .fbar .chip { flex: 0 0 auto; white-space: nowrap; }
 .fclear { flex: 0 0 auto; background: transparent; border: 0; color: var(--lemon); font-size: 13px;
   font-weight: 800; white-space: nowrap; padding: 6px 4px; }
@@ -131,7 +131,7 @@
   background: var(--card); border-top: 1px solid var(--hair); padding: 14px 16px 20px;
   animation: sheetup .18s ease-out; }
 @keyframes sheetup { from { transform: translateY(28px); opacity: .35; } to { transform: none; opacity: 1; } }
-.sheet-t { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--muted2); margin: 0 0 6px 4px; }
+.sheet-t { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--muted2); margin: 0 0 6px 4px; }
 .sheet-o { display: flex; align-items: center; justify-content: space-between; gap: 12px;
   width: calc(100% - 8px); margin: 0 4px; min-height: 46px; padding: 11px 8px;
   text-align: right; background: transparent; border: 0;
@@ -157,9 +157,9 @@
   .srow2 > .chipst { order: 2; }
   .srow2-b { order: 3; flex: 1 1 100%; gap: 3px; }
   .srow2-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1;
-    overflow: hidden; font-size: 16px; }
+    overflow: hidden; font-size: 15px; }
   .srow2-m { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-size: 12.5px; line-height: 1.4; }
+    font-size: 13px; line-height: 1.4; }
   .srow2-goal { display: none; }
 }
 
