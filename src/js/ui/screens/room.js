@@ -329,18 +329,16 @@ function ctlBlock(ctx, st) {
       '</div></details></div>';
 }
 
-/** بلوك الجلسة الشغالة */
-function liveBody(ctx, sessionId) {
-  const st = periodState(ctx.session);
-  const f = ctx.session.files;
-  return (
-    '<div class="timer' + (st.inBreak ? ' is-break' : '') + '" data-timer>' +
-      esc(timerText(st.remain)) + '</div>' +
-    '<div class="tbar" aria-hidden="true"><i style="width:' + progressPct(ctx.session, st) + '%"></i></div>' +
-    pausedNote(ctx) + ctlBlock(ctx, st) +
-    // نهاية الفترة سطر صغير تحت العدّاد، مش مودال: المودال الكبير لآخر الجلسة بس
-    (st.inBreak ? '<div class="period-note">' +
-      lineById('celebration_2', ctx.me && ctx.me.full_name) + '</div>' : '') +
+/**
+ * زرار صغير بيلم كل بلوك التحكم: «موقوف من»، «كمل/وقف»، سطر الفترة، «تفاصيل»، والقائمة ⋮.
+ * الحالة الموقوفة باينة من برّه (نص الزرار + لونه) عشان محدش يدوس «كمل» وهو مش شايف إنه واقف.
+ */
+function roomPanel(ctx, st, f) {
+  const paused = Boolean(ctx.session && ctx.session.paused_at);
+  const label = paused ? t('d.roomPanelPaused') : t('d.details');
+  const body =
+    pausedNote(ctx) +
+    ctlBlock(ctx, st) +
     (st.inBreak
       ? '<div class="room-lines"><span><b>' + esc(t('d.breakLabel')) + '</b> · ' +
           esc(countOf(ctx.session.break_minutes || 0, 'minute')) + '</span>' +
@@ -352,16 +350,31 @@ function liveBody(ctx, sessionId) {
           '</span>' + (st.total > 1 && st.index < st.total
             ? '<span>' + esc(t('d.breakNext', { n: num(ctx.session.break_minutes || 0) })) + '</span>'
             : '<span>' + esc(t('d.endsAfter')) + '</span>') + '</div>') +
-    // الاقتباس قلب الروم: ظاهر دايمًا تحت الأزرار وفوق الشات، مش جوه أي حاجة مطوية
-    '<div class="room-quote" data-quote="1"></div>' +
-    // الهدف والأعضاء والملف بس هما اللي بيتطووا
-    '<details class="room-more"><summary>' + esc(t('d.details')) + '</summary>' +
+    '<div class="room-more-inner">' +
       goalCard(ctx.session) +
       membersBlock(ctx, false) +
       (f && f.title ? '<div class="outline-card"><div><div class="oc-t">' + esc(f.title) + '</div>' +
         '<div class="oc-m">' + esc(t('d.open')) + '</div></div>' +
         '<a class="link-v" href="#/file/' + esc(ctx.session.file_id) + '">' + esc(t('d.open')) + '</a></div>' : '') +
-    '</details>' +
+    '</div>';
+  return '<details class="room-panel">' +
+    '<summary class="room-panel-btn' + (paused ? ' is-paused' : '') + '">' + esc(label) + '</summary>' +
+    '<div class="room-panel-body">' + body + '</div>' +
+    '</details>';
+}
+
+/** بلوك الجلسة الشغالة */
+function liveBody(ctx, sessionId) {
+  const st = periodState(ctx.session);
+  const f = ctx.session.files;
+  return (
+    '<div class="timer' + (st.inBreak ? ' is-break' : '') + '" data-timer>' +
+      esc(timerText(st.remain)) + '</div>' +
+    '<div class="tbar" aria-hidden="true"><i style="width:' + progressPct(ctx.session, st) + '%"></i></div>' +
+    // كل التحكم والتفاصيل اتلمّوا في زرار صغير واحد: الشاشة العادية وقت وجملة تشجيع وشات بس.
+    roomPanel(ctx, st, f) +
+    // الاقتباس قلب الروم: ظاهر دايمًا تحت الزرار وفوق الشات
+    '<div class="room-quote" data-quote="1"></div>' +
     membersSheet(ctx) +
     leaveRow(ctx, false) +
     chatBlock(ctx, sessionId));

@@ -355,6 +355,19 @@ body.in-room #chat-box.chat-list { flex: 1 1 auto; min-height: 0; max-height: no
 /* التايمر بيتناسب مع الارتفاع المتاح بدل رقم ثابت: لما المساحة تقل (كيبورد،
    موبايل صغير) بيصغر لوحده من غير أي كلاس من الـJS. */
 
+/* ===== بلوك التحكم المطوي في الروم =====
+   زرار صغير بدل صف طويل في نص الشاشة؛ والتفاصيل كلها جواه. */
+body.in-room .room-panel { flex: 0 0 auto; margin: 8px 0 0; }
+body.in-room .room-panel-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  list-style: none; font-size: 13px; font-weight: 700; color: var(--muted2);
+  background: var(--surface-2); border: 1px solid var(--hair); border-radius: 999px; padding: 6px 14px; }
+body.in-room .room-panel-btn::-webkit-details-marker { display: none; }
+body.in-room .room-panel-btn::after { content: '⌄'; font-size: 12px; line-height: 1; }
+body.in-room .room-panel[open] .room-panel-btn::after { content: '⌃'; }
+/* الجلسة موقوفة: الزرار نفسه بيقولها وبيتلوّن، من غير ما يتفتح */
+body.in-room .room-panel-btn.is-paused { color: var(--ink); border-color: var(--ink); font-weight: 800; }
+body.in-room .room-panel-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
 /* شاشة قصيرة (كيبورد أو موبايل صغير): الشات ياخد المساحة والباقي يتقلّص.
    ده CSS بحت — مفيش كلاس من الـJS، فبيشتغل حتى لو visualViewport ماقاسش الكيبورد. */
 @media (max-height: 640px) {
