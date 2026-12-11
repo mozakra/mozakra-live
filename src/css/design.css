@@ -87,7 +87,7 @@ body, .page, p, span, div, a, button, input, select, textarea { letter-spacing: 
 .bignum.sm { font-size: var(--t2); line-height: var(--t2-lh); }
 .bignum-l { font-size: var(--t5); line-height: var(--t5-lh); letter-spacing: .4px; margin-top: 4px; }
 .kicker { font-size: var(--t5); line-height: var(--t5-lh); letter-spacing: .4px; font-weight: 700; text-transform: none; }
-.topband { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; }
+.topband { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 700; }
 .section { font-size: var(--t4); line-height: var(--t4-lh); margin: 24px 0 8px; }
 .actionbar-t { font-size: var(--t3); line-height: var(--t3-lh); font-weight: 700; }
 .actionbar-h { font-size: var(--t5); line-height: var(--t5-lh); }
