@@ -1,0 +1,38 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>harness</title>
+<link rel="stylesheet" href="v-7a61ca59/css/app.css">
+<style>
+ body{background:#fff;margin:0;padding:0;font-family:system-ui,sans-serif}
+ .box{width:326px;margin:0 auto;padding:10px 0}
+ .hrow{margin:0 0 10px}
+ #out{font:12px monospace;direction:ltr;text-align:left;white-space:pre-wrap;padding:10px;background:#f4f4f4}
+</style></head><body>
+<div class="box" id="box"><div class="hrow"><div class="line-card"><p class="ln-t ln-q">وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">قَالَ رَبِّ ٱشْرَحْ لِى صَدْرِى</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">وَقُل رَّبِّ زِدْنِى عِلْمًۭا</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">إِنَّ ٱللَّهَ مَعَ ٱلصَّٰبِرِينَ</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">سَيَجْعَلُ ٱللَّهُ بَعْدَ عُسْرٍۢ يُسْرًۭا</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">وَعَسَىٰٓ أَن تَكْرَهُوا۟ شَيْـًۭٔا وَهُوَ خَيْرٌۭ لَّكُمْ</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">يَرْفَعِ ٱللَّهُ ٱلَّذِينَ ءَامَنُوا۟ مِنكُمْ وَٱلَّذِينَ أُوتُوا۟ ٱلْعِلْمَ دَرَجَٰتٍۢ</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t ln-q">وَٱلَّذِينَ جَٰهَدُوا۟ فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t">خمس دقايق بس. لو مش عايز تكمل بعدهم، سيبها.</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t">مش محتاج تحمس. محتاج تقعد على الكرسي وتفتح الكتاب.</p></div></div><div class="hrow"><div class="line-card"><p class="ln-t">{name}، أول عشر دقايق أصعب حاجة. بعدهم الجلسة بتمشي لوحدها.</p></div></div></div>
+<pre id="out">pending</pre>
+<script>
+(async function(){
+  await document.fonts.ready;
+  const out=[];
+  out.push('font loaded: '+document.fonts.check('13px "Noto Naskh Arabic"'));
+  const loaded=[...document.fonts].map(f=>f.family+'/'+f.status+'/'+f.weight).join(', ');
+  out.push('faces: '+loaded);
+  const cv=document.createElement('canvas').getContext('2d');
+  const marks=[0x06E1,0x06E2,0x06D6,0x06D7,0x06DA,0x06DB,0x06DC,0x06DD,0x06DE,0x06DF,0x06E0,0x06E5,0x06E6,0x06E7,0x06E8,0x06E9,0x06EA,0x06EB,0x06EC,0x06ED,0x0653,0x0654,0x0655,0x0670,0x0671,0x06CC];
+  for (const fam of ['13px "Noto Naskh Arabic"','13px system-ui']){
+    cv.font=fam;
+    const notdef=cv.measureText('\uFFFF').width;
+    const bad=[];
+    for(const cp of marks){ const w=cv.measureText(String.fromCharCode(cp)).width; if(Math.abs(w-notdef)<0.01) bad.push(cp.toString(16)); }
+    out.push(fam+' | notdef='+notdef.toFixed(2)+' | tofu marks: '+(bad.length?bad.join(','):'none'));
+  }
+  // عرض كل سطر: عدد السطور الفعلية
+  document.querySelectorAll('.ln-q').forEach((p,i)=>{
+    const lh=parseFloat(getComputedStyle(p).lineHeight);
+    out.push('q'+i+' lines='+Math.round(p.getBoundingClientRect().height/lh)+' h='+p.getBoundingClientRect().height.toFixed(0)+' font='+getComputedStyle(p).fontFamily+' w='+getComputedStyle(p).fontWeight);
+  });
+  document.querySelectorAll('.ln-t:not(.ln-q)').forEach((p,i)=>{
+    out.push('n'+i+' font='+getComputedStyle(p).fontFamily+' w='+getComputedStyle(p).fontWeight);
+  });
+  document.getElementById('out').textContent=out.join('\n');
+})();
+</script></body></html>

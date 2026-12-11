@@ -27,6 +27,13 @@ def digest():
                 with open(os.path.join(root, name), 'rb') as f:
                     h.update(name.encode())
                     h.update(f.read())
+    # الخطوط جزء من البصمة كمان: لو الملف اتغير لازم رقم النسخة يتغير (الخط بيتخدم من URL ثابت)
+    fonts_dir = os.path.join(SRC, 'fonts')
+    if os.path.isdir(fonts_dir):
+        for name in sorted(os.listdir(fonts_dir)):
+            with open(os.path.join(fonts_dir, name), 'rb') as f:
+                h.update(name.encode())
+                h.update(f.read())
     # index.html نفسه جزء من البصمة: أي تغيير في الـhead أو الـCSP لازم يغيّر رقم النسخة
     with open(os.path.join(SRC, 'index.html'), 'rb') as f:
         h.update(f.read())
@@ -58,6 +65,10 @@ def main():
     # تصغير الـCSS بنفس المحرك اللي بيصغّر الـJS (تعليقات ومسافات بتشيل ~30% من الحجم)
     subprocess.run([ESBUILD, raw_css, '--minify', '--outfile=' + os.path.join(target, 'css', 'app.css')], check=True)
     os.remove(raw_css)
+    # الخطوط: بتتنسخ جوه مجلد النسخة، فمسارها ../fonts/ من جوه css/app.css
+    fonts_src = os.path.join(SRC, 'fonts')
+    if os.path.isdir(fonts_src):
+        shutil.copytree(fonts_src, os.path.join(target, 'fonts'))
     os.makedirs(os.path.join(target, 'js', 'vendor'))
     shutil.copy(os.path.join(SRC, 'js', 'vendor', 'supabase.js'),
                 os.path.join(target, 'js', 'vendor', 'supabase.js'))
@@ -81,6 +92,7 @@ def main():
     html = html.replace('</head>', css_link, 1)
     # مسارات نسبية: الصفحة تشتغل من الجذر ومن أي مجلد فرعي (زي GitHub Pages /mozakra/)
     html = html.replace('href="css/', 'href="v-%s/css/' % ver)
+    html = html.replace('href="fonts/', 'href="v-%s/fonts/' % ver)
     html = html.replace('<script src="js/vendor/supabase.js"></script>', '<script defer src="v-%s/js/vendor/supabase.js"></script>' % ver)
     # مش بنحقن كل حاجة: القياس بيّن إن الـinline الكامل بيكسب في LCP بس بيخسر في FCP.
     # بنسيب الملفات خارجية، والمهم إن الاتنين defer عشان يتحمّلوا مع بعض مش بالدور.

@@ -56,6 +56,9 @@ a.drow, a.drow:hover { color: inherit; }
   border-radius: var(--r-btn); background: var(--surface-2); }
 .line-card .ln-t { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.75; color: var(--text); }
 .line-card .ln-n { font-weight: 800; }
+/* سطر آية: خط نسخ فيه علامات المصحف العثماني (خط النظام مش فيه). وزن 400 لأن الملف وزنه واحد،
+   والـbold الصناعي بيبوّظ العلامات. الحجم زي ما هو عشان عرض السطر يفضل زي ما اتقاس. */
+.line-card .ln-t.ln-q { font-family: 'Noto Naskh Arabic', var(--font); font-weight: 400; }
 .line-card .ln-ref { display: block; margin-top: 8px; font-size: 12px; color: var(--muted2); }
 
 /* شاشة الاحتفال بعد نهاية الفترة */

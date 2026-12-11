@@ -13,6 +13,7 @@
   <!-- السيرفر اللي كل الطلبات بتروحله: نفتح الاتصال بدري بدل ما نستنى الـJS -->
   <link rel="preconnect" href="https://ogiwkiwrjbdmqmgqfyea.supabase.co" crossorigin>
   <link rel="dns-prefetch" href="https://ogiwkiwrjbdmqmgqfyea.supabase.co">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/NotoNaskhArabic-arabic.woff2" crossorigin>
   <script>
     /* سؤال «مين المستخدم» بيبدأ من هنا، من الـHTML نفسه، قبل ما حزمة الـJS تحمّل.
        قبل كده الطلب كان بيبدأ عند 1.8 ثانية (بعد الرسم) وكان واقف في آخر الطابور.
@@ -92,6 +93,7 @@
       document.documentElement.setAttribute('data-skin', t);
     })();
   </script>
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/cards.css">

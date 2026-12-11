@@ -10,6 +10,7 @@
  */
 import { esc } from '../ui/dom.js';
 import { BANK } from '../data/lines-bank.js';
+import { weightedPick, pickFromMoment } from './lines-pick.js';
 import { store } from './store.js';
 
 const LAST = 'sesh.line.last';
@@ -34,12 +35,8 @@ export function firstName(full) {
 export function lineFor(moment, key) {
   const k = key || moment;
   if (shown[k]) return shown[k];
-  const pool = BANK.filter(function (l) { return l.moment === moment; });
-  if (!pool.length) return null;
-  const prev = lastId();
-  const fresh = pool.filter(function (l) { return l.id !== prev; });
-  const list = fresh.length ? fresh : pool;
-  const pick = list[Math.floor(Math.random() * list.length)];
+  // السحب مرجّح حسب نوع المصدر، والجملة اللي ظهرت قبل كده بتتشال (مفيش تكرار ورا نفسها)
+  const pick = pickFromMoment(BANK, moment, lastId());
   shown[k] = pick;
   saveLast(pick.id);
   return pick;
@@ -58,7 +55,9 @@ export function lineCardHtml(line, name) {
   }
   const ref = (line.source && line.source.display)
     ? '<span class="ln-ref">' + esc(line.source.display) + '</span>' : '';
-  return '<div class="line-card"><p class="ln-t">' + body + '</p>' + ref + '</div>';
+  // سطر آية بياخد خط النسخ (فيه علامات المصحف)، وغيره بيفضل على خط التطبيق
+  const isQuran = !!(line.source && line.source.kind === 'quran');
+  return '<div class="line-card"><p class="ln-t' + (isQuran ? ' ln-q' : '') + '">' + body + '</p>' + ref + '</div>';
 }
 
 /** جملة محددة بالـid (للسطور اللي لازم تبقى ثابتة، مش عشوائية) */
@@ -85,11 +84,13 @@ export function celebrationHtml(sessionId, moment, name) {
   const used = usedInSession[key] || (usedInSession[key] = []);
   const pool = BANK.filter(function (l) { return l.moment === moment; });
   if (!pool.length) return '';
-  let pick = pool.filter(function (l) { return used.indexOf(l.id) === -1; })[0];
+  const unused = pool.filter(function (l) { return used.indexOf(l.id) === -1; });
+  let pick = unused.length ? weightedPick(unused) : null;
   if (!pick) {
-    pick = BANK.filter(function (l) {
+    const anyCeleb = BANK.filter(function (l) {
       return l.moment.indexOf('celebration') === 0 && used.indexOf(l.id) === -1;
-    })[0] || pool[0];
+    });
+    pick = anyCeleb.length ? weightedPick(anyCeleb) : pool[0];
   }
   used.push(pick.id);
   return lineCardHtml(pick, name);
