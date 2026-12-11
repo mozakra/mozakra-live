@@ -42,7 +42,7 @@ export function newView(ctx) {
     year: '',
     term: '',          // الترم اختيار، وبيفلتر المواد
     subject: '',       // الاختيار بيتحفظ هنا عشان أي إعادة رسم متضيّعوش
-    periods: 2,
+    periods: 1,
     minutes: 25,
     breakMin: 10,
     goal: ''

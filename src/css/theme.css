@@ -293,9 +293,9 @@ html[data-skin="dark"] .topband {
   border: 1px solid rgba(74,222,128,.25);
 }
 html[data-skin="dark"] .topband .sep { opacity: .55; }
-/* الزرار الرئيسي: نص أبيض على ‎#2d7e4a = 5.01:1 (كان أسود = 4.19:1) */
-html[data-skin="dark"] .btn-lemon { color: #ffffff; background: #2d7e4a; }
-html[data-skin="dark"] .btn-lemon:disabled { color: #ffffff; opacity: .45; }
+/* الزرار الرئيسي في الداكن: #4ADE80 + أسود (قرار المصمم) */
+html[data-skin="dark"] .btn-lemon { color: #0a0a0a; background: #4ade80; }
+html[data-skin^="light"] .btn-lemon { color: #ffffff; background: #0f7a42; }
 /* أزرار «حسابي» كانت بلوكات رمادية فاتحة (rgb(159,159,159)) = ألمع من الصفحة */
 html[data-skin="dark"] .link-v,
 html[data-skin="dark"] .btn-line {
@@ -325,8 +325,8 @@ html[data-skin="dark"] .btn-lemon[aria-disabled="true"] {
 }
 
 /* ===== شريط تقدم الفترة تحت العدّاد ===== */
-.tbar { height: 4px; border-radius: 2px; background: rgba(127,127,127,.18); overflow: hidden; margin: 10px auto 4px; max-width: 320px; }
-.tbar i { display: block; height: 100%; background: currentColor; opacity: .55; transition: width .4s linear; }
+.tbar { height: 4px; border-radius: 2px; background: var(--hair); overflow: hidden; margin: 16px 0 4px; width: 100%; }
+.tbar i { display: block; height: 100%; background: var(--lemon); transition: width .4s linear; }
 .timer.is-break { color: var(--muted) !important; }
 
 /* ===== التاب بار يختفي جوه الغرفة ===== */
