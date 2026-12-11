@@ -70,7 +70,10 @@ export function lineCardHtml(line, name) {
   const isEn = !!(line.source && line.source.lang === 'en');
   const cls = 'ln-t' + (isQuran ? ' ln-q' : '') + (isEn ? ' ln-en' : '');
   const dir = isEn ? ' dir="ltr"' : '';
-  return '<div class="line-card"><p class="' + cls + '"' + dir + '>' + body + '</p></div>';
+  // السطر الإنجليزي بيتعرض وتحته ترجمته العربية (source.ar) — لو مش موجودة، الإنجليزي لوحده
+  const ar = isEn ? String((line.source && line.source.ar) || '').trim() : '';
+  return '<div class="line-card"><p class="' + cls + '"' + dir + '>' + body + '</p>' +
+    (ar ? '<p class="ln-ar" dir="rtl">' + esc(ar) + '</p>' : '') + '</div>';
 }
 
 /** جملة محددة بالـid (للسطور اللي لازم تبقى ثابتة، مش عشوائية) */

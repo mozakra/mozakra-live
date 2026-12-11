@@ -60,9 +60,14 @@ function showBar() {
   d.querySelector('#sesh-newver-go').addEventListener('click', function () { hardReload(); });
 }
 
+/** اتحجز تحديث مستني الطالب يخرج من الروم */
+let pendingRoom = false;
+
 /** يفتح نفس الصفحة بلينك جديد بيكسر الكاش، مع الحفاظ على الهاش */
 function hardReload() {
-  // بنحدّث جوه الروم كمان: النسخة القديمة أسوأ من لحظة تحميل
+  // ممنوع أي reload وانت جوّه الروم: الجلسة بتتقفل/العدّاد بيتمسح.
+  // بنحجزه لحد ما يخرج من الروم أو يعمل تنقل عادي.
+  if (inRoom()) { pendingRoom = true; return; }
   const hash = location.hash || '';
   const url = location.pathname + '?v=' + Date.now() + hash;
   location.replace(url);
@@ -76,6 +81,8 @@ async function check() {
     try { sessionStorage.removeItem(KEY); } catch (e) {}
     return;
   }
+  // جوّه الروم: مفيش تحديث ولا شريط — بنستنى خروجه
+  if (inRoom()) { pendingRoom = true; return; }
   // جربنا نحدّث لنفس النسخة وماوصلتش (Pages لسه بيبني) → الشريط كـfallback
   if (triedRecently(v)) { showBar(); return; }
   try { sessionStorage.setItem(KEY, v + '|' + Date.now()); } catch (e) {}
@@ -110,6 +117,12 @@ export function watchVersion() {
   });
   window.addEventListener('focus', function () { check(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+  // خرج من الروم (الكلاس بيتشال مع التنقل)؟ نفّذ التحديث المحجوز
+  try {
+    new MutationObserver(function () {
+      if (pendingRoom && !inRoom()) { pendingRoom = false; setTimeout(check, 0); }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  } catch (e) {}
   // فحص كل دقيقة: التحديث التلقائي مايستناش 10 دقايق (الطلب صغير: version.txt)
   setInterval(check, 60000);
 }

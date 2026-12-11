@@ -62,6 +62,9 @@ a.drow, a.drow:hover { color: inherit; }
 /* سطر إنجليزي (مقولات إنجليزية): LTR ومتوسّط بخط لاتيني مقروء، مش خط عربي */
 .line-card .ln-t.ln-en { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   direction: ltr; text-align: center; font-weight: 600; line-height: 1.6; font-size: 12px; }
+/* الترجمة العربية تحت السطر الإنجليزي: أصغر وأهدى ومتوسّطة، RTL */
+.line-card .ln-ar { margin: 5px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted2);
+  font-weight: 600; text-align: center; direction: rtl; }
 
 /* ===== التحكم في الجلسة من جوه الروم ===== */
 .room-ctl { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }

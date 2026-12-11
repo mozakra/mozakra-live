@@ -341,7 +341,12 @@ body.in-room .room-more[open] { max-height: 42vh; overflow-y: auto; }
   body.in-room .btn-line.mt { margin-top: 4px; }
 }
 /* الاقتباس: ظاهر دايمًا، ومسافاته مضغوطة عشان ياخد سطرين بالكتير */
-body.in-room .room-quote { margin: 6px 0 0; }
+/* ارتفاع محجوز لسطرين: الجملة القصيرة والطويلة ميعملوش أي قفزة في الشكل */
+body.in-room .room-quote { margin: 6px 0 0; min-height: 60px; }
+/* الجملة الجديدة بتظهر بهدوء (fade قصير) من غير أي حركة في المكان */
+@keyframes lnFade { from { opacity: 0; } to { opacity: 1; } }
+body.in-room .room-quote .line-card { animation: lnFade 260ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { body.in-room .room-quote .line-card { animation: none; } }
 body.in-room .room-quote .line-card { margin: 0; padding: 8px 12px; }
 body.in-room .room-quote .ln-t { font-size: 13px; line-height: 1.6; }
 
