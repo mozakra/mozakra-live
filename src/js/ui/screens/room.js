@@ -249,10 +249,11 @@ function liveBody(ctx, sessionId) {
           '</span>' + (st.total > 1 && st.index < st.total
             ? '<span>' + esc(t('d.breakNext', { n: num(ctx.session.break_minutes || 0) })) + '</span>'
             : '<span>' + esc(t('d.endsAfter')) + '</span>') + '</div>') +
-    // الهدف والاقتباس والأعضاء والملف: مطويين في «تفاصيل» عشان الشات ياخد مساحة الشاشة
+    // الاقتباس قلب الروم: ظاهر دايمًا تحت الأزرار وفوق الشات، مش جوه أي حاجة مطوية
+    '<div class="room-quote">' + lineHtml(moment, ctx.me && ctx.me.full_name, sessionId + ':' + moment) + '</div>' +
+    // الهدف والأعضاء والملف بس هما اللي بيتطووا
     '<details class="room-more"><summary>' + esc(t('d.details')) + '</summary>' +
       goalCard(ctx.session) +
-      lineHtml(moment, ctx.me && ctx.me.full_name, sessionId + ':' + moment) +
       membersBlock(ctx, false) +
       (f && f.title ? '<div class="outline-card"><div><div class="oc-t">' + esc(f.title) + '</div>' +
         '<div class="oc-m">' + esc(t('d.open')) + '</div></div>' +

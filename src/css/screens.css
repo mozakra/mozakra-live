@@ -340,3 +340,7 @@ body.in-room .room-more[open] { max-height: 42vh; overflow-y: auto; }
   body.in-room .room-lines { margin: 4px 0; }
   body.in-room .btn-line.mt { margin-top: 4px; }
 }
+/* الاقتباس: ظاهر دايمًا، ومسافاته مضغوطة عشان ياخد سطرين بالكتير */
+body.in-room .room-quote { margin: 6px 0 0; }
+body.in-room .room-quote .line-card { margin: 0; padding: 8px 12px; }
+body.in-room .room-quote .ln-t { font-size: 13px; line-height: 1.6; }
