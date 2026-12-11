@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob: https://ogiwkiwrjbdmqmgqfyea.supabase.co; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://ogiwkiwrjbdmqmgqfyea.supabase.co wss://ogiwkiwrjbdmqmgqfyea.supabase.co; font-src 'self'; form-action 'self'">
+  <script>
+    // frame buster: القرفصاء على الصفحة (clickjacking) بتتوقف هنا، لأن frame-ancestors مش بتتنفذ في meta
+    if (window.top !== window.self) {
+      try { document.documentElement.innerHTML = ''; } catch (e) {}
+      try { window.top.location = window.self.location.href; } catch (e) {}
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <script>
+    /* أول سطر بيشتغل في الصفحة: شبكة أمان للأخطاء.
+       أي خطأ في أي سكربت — حتى لو حصل قبل ما التطبيق يشتغل — بيطلع رسالة عربية بدل شاشة سودة.
+       بتشتغل بس لو التطبيق ما رسمش حاجة (الشل الأولي لسه مكانه). */
+    (function () {
+      var shown = false;
+      function shellStillThere() {
+        var app = document.getElementById('app');
+        return !!app && app.getAttribute('data-shell') === '1';
+      }
+      function fatal(msg) {
+        if (shown) return;
+        if (document.body && !shellStillThere()) return;
+        shown = true;
+        function draw() {
+          if (!document.body) return;
+          var card = document.createElement('div');
+          card.setAttribute('data-fatal', '1');
+          card.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#F4F7F6;color:#10201B;' +
+            'display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;' +
+            'font-family:system-ui,-apple-system,"Segoe UI",sans-serif';
+          card.innerHTML = '<div style="max-width:340px;background:#fff;border:1px solid #E2EAE7;' +
+            'border-radius:18px;padding:24px 20px;box-shadow:0 8px 24px rgba(16,32,27,.06)">' +
+            '<div style="color:#C8FF00;font-weight:800;font-size:20px;margin-bottom:10px">Sesh</div>' +
+            '<div style="font-size:16px;margin-bottom:8px">حصلت مشكلة في تحميل الصفحة</div>' +
+            '<div style="color:#6C7C77;font-size:13px;margin-bottom:16px" id="fatal-msg"></div>' +
+            '<button onclick="location.reload()" style="background:#C8FF00;color:#0A0A0A;border:0;' +
+            'padding:10px 18px;border-radius:10px;font-size:15px">جرب تاني</button></div>';
+          document.body.appendChild(card);
+          var m = document.getElementById('fatal-msg');
+          if (m) m.textContent = msg || '';
+        }
+        if (document.body) draw();
+        else document.addEventListener('DOMContentLoaded', draw);
+      }
+      window.addEventListener('error', function (e) {
+        if (e && e.target && e.target.tagName === 'SCRIPT') { fatal('ملف السكربت ما وصلش'); return; }
+        fatal(e && e.message ? e.message : 'خطأ غير متوقع');
+      }, true);
+      window.addEventListener('unhandledrejection', function () { fatal('مشكلة في الشبكة'); });
+      window.mozakraFatal = fatal;
+    })();
+  </script>
+  <meta name="theme-color" content="#FAF9F4">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Sesh — جلسات ومكتبة</title>
+  <script>
+    /* الثيم قبل أي CSS: مفيش فلاش لون غلط. الافتراضي قهوة، والتلقائي = شاي 6ص-6م. */
+    (function () {
+      var m = 'light-a';
+      try { m = localStorage.getItem('sesh:theme') || 'light-a'; } catch (e) {}
+      var ok = ['light-a','light-b','light-c','classic','coffee','tea'];
+      var t = ok.indexOf(m) >= 0 ? m : 'light-a';
+      document.documentElement.setAttribute('data-skin', t);
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C8FF00'/%3E%3Cpath d='M18 20h14a6 6 0 0 1 6 6v20H24a6 6 0 0 1-6-6z' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+  <style>
+    /* ستايل مضمّن: بيترسم مع الـHTML نفسه، فمفيش لحظة شاشة فاضية */
+    html, body { margin: 0; background: #070707; }
+    .boot-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #F2F2EA; }
+    .boot-card { background: #121212; border: 1px solid #242424; border-radius: 18px; padding: 26px 22px;
+      text-align: center; min-width: 240px; box-shadow: 0 8px 24px rgba(0,0,0,.55); }
+    .boot-logo { color: #C8FF00; font-weight: 800; font-size: 20px; margin-bottom: 10px; }
+    .boot-msg { font-size: 15px; margin-bottom: 4px; }
+    .boot-sub { color: #9C9C93; font-size: 13px; }
+    .boot-spin { width: 22px; height: 22px; margin: 14px auto 0; border: 3px solid #2A2A2A;
+      border-top-color: #C8FF00; border-radius: 50%; animation: bootspin .8s linear infinite; }
+    @keyframes bootspin { to { transform: rotate(360deg); } }
+    .boot-ver { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #5C5C55; margin-top: 10px; }
+    .boot-btn { background: #C8FF00; color: #0A0A0A; border: 0; padding: 10px 18px;
+      border-radius: 10px; font-size: 15px; margin-top: 14px; }
+  </style>
+  <link rel="preload" as="style" href="v-b090f4b2/css/app.css" onload="this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="v-b090f4b2/css/app.css"></noscript>
+</head>
+<body>
+  <!-- الشل الأولي: جزء من الـHTML نفسه، مش متولد من JS — بيظهر من أول لحظة -->
+  <div id="app" data-shell="1"><div class="boot-wrap"><div class="boot-card">
+    <div class="boot-logo">Sesh</div>
+    <div class="boot-msg">بيفتح...</div>
+    <div class="boot-sub">لحظة واحدة</div>
+    <div class="boot-spin"></div>
+  </div></div></div>
+  <noscript>
+    <div class="boot-wrap"><div class="boot-card">
+      <div class="boot-logo">Sesh</div>
+      <div class="boot-msg">لازم تفعّل الجافاسكريبت</div>
+      <div class="boot-sub">من إعدادات المتصفح: فعّل الجافاسكريبت وافتح الصفحة تاني.</div>
+    </div></div>
+  </noscript>
+  <aside class="rail" id="rail" aria-hidden="true"></aside>
+  <div id="toast" class="toast" hidden></div>
+  <script defer src="v-b090f4b2/js/vendor/supabase.js"></script>
+  <script defer src="v-b090f4b2/js/app.js"></script>
+  <script>
+    // لو التطبيق ما اشتغلش لأي سبب (سكربت وقع أو الملف ما وصلش) الشل بيفضل ظاهر،
+    // فبعد 8 ثواني بنحوّله لرسالة عربية وزرار «جرب تاني» بدل ما يفضل يدور للأبد.
+    setTimeout(function () {
+      var app = document.getElementById('app');
+      if (app && app.getAttribute('data-shell') === '1') {
+        if (window.mozakraFatal) { window.mozakraFatal('التطبيق ما اشتغلش في الوقت المتوقع'); return; }
+        app.innerHTML = '<div class="boot-wrap"><div class="boot-card">' +
+          '<div class="boot-logo">Sesh</div>' +
+          '<div class="boot-msg">الصفحة ما حملتش</div>' +
+          '<div class="boot-sub">اتأكد إن النت شغال وجرب تاني.</div>' +
+          '<button class="boot-btn" onclick="location.reload()">جرب تاني</button></div></div>';
+      }
+    }, 8000);
+  </script>
+</body>
+</html>

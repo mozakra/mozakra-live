@@ -1,0 +1,1602 @@
+/* ===== tokens.css ===== */
+/**
+ * مقاييس التصميم في مكان واحد. كل شاشة تقرا من هنا، ومفيش لون أو مقاس مكتوب
+ * بالكود في أي ملف تاني. الهدف: مسافات وحروف وزوايا وألوان بمقياس واحد.
+ * الترتيب: 4/8/12/16/24/32/48 للمسافات، 28/22/17/15/13/12 للحروف.
+ */
+:root {
+  /* المسافات */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --s12: 48px;
+
+  /* الحروف: المقاس + ارتفاع السطر */
+  --t1: 28px;  --lh1: 34px;   /* عنوان الشاشة */
+  --t2: 22px;  --lh2: 28px;   /* عنوان قسم */
+  --t3: 17px;  --lh3: 24px;   /* عنوان كارت */
+  --t4: 15px;  --lh4: 22px;   /* نص أساسي */
+  --t5: 13px;  --lh5: 19px;   /* تفاصيل */
+  --t6: 12px;  --lh6: 17px;   /* أصغر نص (مش أقل من كده) */
+
+  /* الألوان */
+  --bg: #121212;
+  --surface: #1a1a1a;
+  --surface-2: #212121;
+  --text: #e8e8e1;
+  --muted: #8f8f87;
+  --lemon: #d8ff3e;      /* التمييز بس، عنصر أو اتنين في الشاشة */
+  --violet: #b983ff;     /* الحاجات التفاعلية والأخطاء */
+  --line: rgba(232, 232, 225, 0.10);   /* حدود بشفافية واحدة */
+  --line-strong: rgba(232, 232, 225, 0.18);
+
+  /* الزوايا */
+  --r1: 8px;
+  --r2: 12px;
+  --r3: 16px;
+  --r4: 2px;             /* الحد الحاد بتاع الهوية */
+
+  /* الخط */
+  --font: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ===== base.css ===== */
+/* الأساس: المتغيرات، التهيئة، التخطيط، الهيدر، الشريط السفلي، الأزرار والحقول */
+/* الهوية اللونية النهائية: أسود + ليموني فسفوري، والبنفسجي لمسة تانية */
+:root {
+  --lemon: #C8FF00;
+  --lemon-dim: #A8D900;
+  --violet: #A78BFA;
+  --g900: #F4FFC7;
+  --g800: var(--lemon);
+  --g700: var(--lemon-dim);
+  --g500: var(--violet);
+  --g50: #1B1B12;
+  --ink: #F2F2EA;
+  --muted: #9C9C93;
+  --bg: #070707;
+  --card: #121212;
+  --line: #3A2A21;
+  --danger: #FF6B6B;
+  --amber: #FFC53D;
+  --on-accent: #0A0A0A;
+  --sh: 0 8px 22px rgba(0, 0, 0, .55);
+  --sh-sm: 0 2px 8px rgba(0, 0, 0, .45);
+  --r: 18px;
+  /* مقياس المسافات والخطوط: أي تغيير في الشكل بعدين بيتم من هنا */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --fs-xs: 12.5px; --fs-sm: 14px; --fs-md: 15px; --fs-lg: 20px; --fs-xl: 26px;
+  --fw-bold: 800;
+  --btn-h: 46px; --btn-r: 14px;
+  --font-ui: "Segoe UI", system-ui, -apple-system, "Noto Naskh Arabic", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.mt { margin-top: 12px; }
+.mt8 { margin-top: 8px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.spread { justify-content: space-between; }
+.hidden { display: none !important; }
+
+/* كونتينر واحد لكل الشاشات: عرض أقصى واحد، توسيط، وبادنج أفقي واحد (20px موبايل / 24px لاب) */
+.page { max-width: 560px; margin: 0 auto; padding: 16px 20px 96px; }
+
+/* الهيدر */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 14px; }
+.topbar-txt { min-width: 0; }
+.greet { font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
+.sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+/* شريط رجوع */
+.backbar { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; }
+.back { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--card); box-shadow: var(--sh-sm); font-size: 18px; }
+.backbar-t { font-weight: 800; font-size: 16px; }
+
+/* الشريط السفلي */
+.nav {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
+  display: flex; justify-content: space-around; align-items: center;
+  background: var(--card); border-top: 1px solid var(--line);
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+.nav-item { font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 10px; border-radius: 12px; }
+.nav-item.on { color: var(--lemon); background: #1B1B12; }
+
+/* أزرار */
+.btn-primary, .btn-ghost, .btn-danger, .btn-sm {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: var(--btn-r); font-weight: var(--fw-bold); font-size: var(--fs-sm);
+  min-height: var(--btn-h); padding: var(--sp-3) var(--sp-4); cursor: pointer; font-family: inherit;
+}
+.btn-primary { background: var(--lemon); color: var(--on-accent); }
+.btn-primary:disabled { opacity: .6; }
+.btn-ghost { background: var(--card); color: var(--ink); box-shadow: var(--sh-sm); }
+.btn-danger { background: #2A1A18; color: var(--danger); }
+.btn-sm { padding: 8px 12px; font-size: 13px; }
+.btn-block { width: 100%; }
+
+/* الحقول */
+.label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: block; }
+.inp, select.inp, textarea.inp {
+  width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-family: inherit; font-size: 15px;
+}
+.inp:focus { outline: 2px solid var(--g500); outline-offset: 1px; }
+.field { margin-top: 12px; }
+
+/* رسالة قصيرة */
+.toast {
+  position: fixed; inset-inline: 16px; bottom: 84px; z-index: 90;
+  background: var(--lemon); color: var(--on-accent); border-radius: 14px; padding: 12px 16px;
+  font-size: 13.5px; font-weight: 700; text-align: center; box-shadow: var(--sh);
+}
+
+/* مؤشر تحميل بسيط للشاشات اللي بتستنى نت */
+.spinner {
+  width: 22px; height: 22px; margin: 14px auto 0;
+  border: 3px solid #2A2A2A; border-top-color: var(--lemon);
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* شريط تقدم رفيع وقت التنقل بدل مسح الشاشة */
+#app[data-busy="1"]::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px; width: 100%;
+  background: linear-gradient(90deg, transparent, #C8FF00, transparent);
+  animation: mzbar 0.9s linear infinite;
+  z-index: 9999;
+}
+@keyframes mzbar {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* ===== الهوية النهائية (من المصمم): شريط ليموني فوق، عنوان ضخم، وشريط أكشن ليموني تحت ===== */
+:root {
+  --lemon: #D8FF3E;
+  --violet2: #B983FF;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --hair: #1E1E1E;
+}
+.topband {
+  background: var(--lemon); color: #0A0A0A;
+  font-size: 12.5px; font-weight: 700;
+  padding: 14px 12px; margin: -16px -16px 18px;
+  text-align: center; letter-spacing: .1px;
+}
+.topband span.sep { opacity: .45; margin: 0 8px; }
+.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 6px 0 18px; }
+.hero-num { font-family: var(--mono); font-size: 44px; line-height: 1; color: var(--lemon); font-weight: 700; }
+.hero-num-l { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; color: var(--muted); margin-top: 8px; }
+.hero-title { font-size: 40px; line-height: 1.05; font-weight: 900; letter-spacing: -1px; }
+.hero-kicker { font-family: var(--mono); font-size: 11.5px; color: var(--lemon); text-align: left; letter-spacing: .12em; }
+.hero-kicker.muted { color: var(--muted); }
+.srow { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--hair); }
+.srow-body { flex: 1; min-width: 0; }
+.srow-t { font-size: 17px; font-weight: 800; }
+.srow-m { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 6px; letter-spacing: .06em; }
+.srow-i { font-family: var(--mono); font-size: 13px; color: var(--lemon); align-self: flex-start; padding-top: 4px; }
+.srow-go {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid #2A2A2A;
+  display: grid; place-items: center; color: var(--lemon); font-size: 20px; flex: 0 0 44px;
+}
+.meter { height: 3px; background: #1E1E1E; margin-top: 8px; }
+.meter-fill { height: 3px; background: var(--lemon); }
+.meter-row { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.actionbar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 60;
+  background: var(--lemon); color: #0A0A0A;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+}
+.actionbar > span:last-child { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.actionbar-t { font-size: 20px; font-weight: 900; display: block; }
+.actionbar-h { font-size: 11.5px; opacity: .72; margin-top: 3px; display: block; }
+.actionbar-i { font-size: 26px; font-weight: 700; line-height: 1; flex: 0 0 auto; }
+.page--bar { padding-bottom: 120px; }
+
+/* سطر تفاصيل الخطأ (نوعه والـURL) */
+.err-detail { font-family: var(--mono); font-size: 11px; color: #FF6B6B; margin-top: 8px; word-break: break-all; }
+
+/* ===== cards.css ===== */
+/* الكروت والعناصر: كارت، حالة فاضية، صورة رمزية، شرائح، نجوم */
+.card {
+  background: var(--card); border-radius: var(--r); padding: 16px;
+  box-shadow: var(--sh-sm); margin-bottom: 12px;
+}
+.block-h { font-size: 14px; font-weight: 800; }
+.card-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.link { color: var(--g700); font-weight: 800; font-size: 12.5px; }
+
+.empty { text-align: center; padding: 26px 18px; }
+.empty-t { font-weight: 800; font-size: 14.5px; margin-bottom: 6px; }
+
+/* صورة رمزية */
+.av {
+  width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center;
+  background: var(--g50); color: var(--g800); font-weight: 800; font-size: 14px;
+  object-fit: cover; flex: 0 0 auto; overflow: hidden;
+}
+.av-lg { width: 42px; height: 42px; font-size: 16px; }
+
+/* شرائح الفلاتر */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 4px 0 12px; }
+.chip {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700;
+  white-space: nowrap; cursor: pointer; font-family: inherit;
+}
+.chip.on { background: var(--g800); border-color: var(--g800); color: #fff; }
+
+/* نجوم التقييم */
+.stars { display: inline-flex; gap: 4px; }
+.star { background: none; border: 0; font-size: 20px; line-height: 1; cursor: pointer; color: #D8E1DE; padding: 0; }
+.star.on { color: #E7B33C; }
+
+/* سطر ملف */
+.file-row { display: flex; align-items: center; gap: 12px; }
+.file-ic {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--g50); color: var(--g800);
+  display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: 0 0 auto;
+}
+.file-body { flex: 1; min-width: 0; }
+.file-t { font-weight: 800; font-size: 14px; }
+.file-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* كارت جلسة */
+.s-card { display: block; }
+.s-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.s-title { font-weight: 800; font-size: 15px; }
+.s-when { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+  padding: 5px 10px; font-size: 11.5px; font-weight: 800; background: var(--g50); color: var(--g800);
+}
+.pill.live { background: #E4F7EE; color: #0B6B4B; }
+.pill.muted { background: #F1F4F3; color: var(--muted); }
+.stack { display: flex; align-items: center; }
+.stack .av { margin-inline-start: -8px; border: 2px solid var(--card); }
+.stack .av:first-child { margin-inline-start: 0; }
+
+/* جدول صغير للمعلومات */
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+.kv:last-child { border-bottom: 0; }
+.kv b { font-weight: 800; }
+
+/* ===== screens.css ===== */
+/* شاشات: الدخول، الجلسة، الشات، المكتبة، حسابي، الأدمن */
+
+/* الدخول والتسجيل */
+.auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.auth-card { width: 100%; max-width: 420px; }
+.auth-logo { font-size: 26px; font-weight: 800; color: var(--g800); text-align: center; margin-bottom: 4px; }
+.auth-t { text-align: center; font-weight: 800; font-size: 17px; margin-bottom: 16px; }
+.auth-alt { text-align: center; font-size: 13px; margin-top: 14px; }
+.auth-alt a { color: var(--g700); font-weight: 800; }
+.form-err {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: #141416; border: 1px solid #2A2A2E; border-radius: 2px;
+  padding: 11px 12px; font-size: 13px; line-height: 1.5; color: #B4B4AE; margin-top: 12px;
+}
+/* أيقونة صغيرة رمادية جوه رسالة الخطأ (مفيش ألوان بره البراند) */
+.page .form-err, .form-err { color: #B4B4AE; }
+.form-err::before {
+  content: ''; flex: 0 0 auto; width: 14px; height: 14px; margin-top: 2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A9A92' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v5M12 16.5v.01'/%3E%3C/svg%3E") no-repeat center/contain;
+}
+.form-ok { background: var(--g50); color: var(--g800); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 12px; }
+
+/* الغرفة والشات */
+.room-head { background: linear-gradient(150deg, #0C6047, #16956C); color: #fff; border-radius: 20px; padding: 18px; }
+.room-head .s-title { color: #fff; font-size: 18px; }
+.room-head .s-when { color: rgba(255, 255, 255, .85); }
+.chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto;
+  padding: 4px 2px 8px; }
+.msg { max-width: 75%; padding: 12px 14px; border-radius: 12px; font-size: 16px; line-height: 1.6;
+  background: #141414; border: 1px solid var(--hair); text-align: right; align-self: flex-start; }
+.msg.me { align-self: flex-end; background: #101013; border-color: var(--lemon); color: var(--ink); }
+.msg-by { display: block; font-size: 11px; line-height: 18px; letter-spacing: .4px;
+  font-weight: 700; opacity: .8; margin-bottom: 4px; }
+.chat-form { display: flex; gap: 8px; margin-top: 10px; }
+.chat-form .inp { flex: 1; }
+.chat-locked { text-align: center; font-size: 12.5px; color: var(--muted); padding: 10px; }
+
+/* المكتبة */
+.search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.search-row .inp { flex: 1; }
+.upload-box { border: 1.5px dashed var(--line); border-radius: 16px; padding: 16px; text-align: center; }
+
+/* حسابي */
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.set-row:last-child { border-bottom: 0; }
+.seg { display: inline-flex; background: var(--bg); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg-btn { border: 0; background: none; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); padding: 7px 12px; border-radius: 10px; cursor: pointer; }
+.seg-btn.on { background: var(--card); color: var(--g800); box-shadow: var(--sh-sm); }
+.switch { width: 46px; height: 26px; border-radius: 999px; background: #D8E1DE; border: 0; position: relative; cursor: pointer; }
+.switch i { position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: .18s; }
+.switch.on { background: var(--g700); }
+.switch.on i { inset-inline-start: 23px; }
+.avatar-row { display: flex; align-items: center; gap: 14px; }
+.avatar-row .av-lg { width: 64px; height: 64px; font-size: 24px; }
+
+/* الأدمن */
+.tree-year { font-weight: 800; font-size: 14px; margin-top: 4px; }
+.tree-term { font-size: 13px; font-weight: 700; color: var(--g700); margin-top: 8px; }
+.tree-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; }
+.add-row { display: flex; gap: 8px; margin-top: 8px; }
+.add-row .inp { flex: 1; }
+
+/* تابات لوحة الأدمن */
+.tabs { overflow-x: auto; gap: 6px; padding: 4px 0; }
+.tab { flex: 0 0 auto; padding: 8px 12px; border-radius: 999px; font-size: 13px;
+  color: var(--muted); background: var(--card); border: 1px solid var(--line); text-decoration: none; }
+.tab.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+
+/* أرقام الإحصائيات */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--card); border-radius: 12px; padding: 12px; text-align: center; }
+.stat-v { font-size: 22px; font-weight: 700; }
+.stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* هدف الجلسة مثبت فوق المؤقت */
+.room-goal { display: flex; flex-direction: column; gap: 4px; text-align: right; padding: 12px 14px;
+  border: 1px solid var(--hair); border-inline-start: 2px solid var(--lemon); margin-bottom: 18px; }
+.room-goal-l { font-size: 11px; line-height: 18px; letter-spacing: .4px; font-weight: 700; color: #8A8A82; }
+.room-goal-v { font-size: 16px; line-height: 1.6; color: var(--ink); }
+
+/* اختيار بداية الجلسة: راديو + خانة دقايق يكتبها المستخدم */
+.radio-row { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--t3); line-height: var(--t3-lh); }
+.radio-row input[type="radio"] { width: 18px; height: 18px; accent-color: var(--lemon); flex: none; }
+.num-inp { width: 68px; text-align: center; font: inherit; color: var(--ink); background: transparent;
+  border: 1px solid var(--line2); border-radius: 2px; padding: 8px 6px; }
+.num-inp::-webkit-outer-spin-button, .num-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ===== حقل رقم حر (فترات / مدة / راحة) ===== */
+.numf { display: flex; align-items: center; gap: 8px; }
+.numf-b { width: 40px; height: 40px; flex: 0 0 auto; border: 1px solid var(--hair); background: transparent;
+  color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
+.numf-b:active { border-color: var(--lemon); color: var(--lemon); }
+.numf-i { width: 64px; height: 40px; text-align: center; font: inherit; font-weight: 800; font-size: 17px;
+  color: var(--text); background: transparent; border: 1px solid var(--hair); }
+.numf-i:focus { border-color: var(--lemon); outline: 0; }
+.numf-i::-webkit-outer-spin-button, .numf-i::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.numf-u { font-size: 13px; color: #9A9A93; }
+.numf-pres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.numf-p { min-width: 46px; height: 32px; border: 1px solid var(--hair); background: transparent;
+  color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.numf-p.on { border-color: var(--lemon); color: var(--lemon); }
+.numf-warn { min-height: 16px; margin-top: 4px; font-size: 12px; color: var(--violet); }
+.summary-t { display: block; font-size: 13px; color: var(--muted2); margin-top: 2px; }
+
+/* الجلسة المجدولة: كيكر فوق العدّاد */
+.wait-kicker { margin-top: 22px; color: var(--muted2); font-size: var(--t4); line-height: var(--t4-lh); }
+
+/* زرار مشاركة لينك الجلسة على صف القايمة */
+.row-share { position: relative; }
+.row-share .drow { padding-inline-end: 46px; }
+.row-share-btn { position: absolute; inset-inline-end: 0; top: 12px; width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center; background: transparent;
+  border: 1px solid var(--line2); border-radius: 2px; color: var(--muted2); }
+
+/* أدوات صف الجلسة: زر انضم/افتح الغرفة + مشاركة */
+.row-tools { position: absolute; inset-inline-end: 0; top: 10px; display: flex; align-items: center; gap: 8px; }
+.row-cta { height: 34px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid var(--lemon);
+  border-radius: 2px; color: var(--lemon); font-size: var(--t5); line-height: var(--t5-lh); text-decoration: none; }
+.row-share-btn { position: static; width: 34px; height: 34px; }
+.row-share .drow { padding-inline-end: 0; }
+.srow2-goal { color: var(--muted2); font-size: var(--t5); line-height: var(--t5-lh); }
+
+/* شريط الأكشن الثابت تحت في الغرفة: الزرار الأساسي ظاهر على طول */
+.actionbar-fixed { position: fixed; inset-inline: 0; bottom: var(--tab-h, 62px); z-index: 65;
+  background: var(--bg); border-top: 1px solid var(--hair);
+  padding: 12px var(--pad) calc(16px + env(safe-area-inset-bottom)); }
+.actionbar-fixed .btn-lemon { display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 640px; margin: 0 auto; min-height: 52px; }
+.page--plain.has-actionbar { padding-bottom: 120px; }
+.has-actionbar .composer { bottom: calc(var(--tab-h, 62px) + 84px); }
+
+/* زرار النشر وهو مقفول لحد ما الاختيارات تتم */
+.btn-lemon[disabled], .btn-lemon[aria-disabled="true"] { opacity: .38; pointer-events: none; }
+
+/* شريط أحداث النظام (طلب دخول): مثبت فوق، ليموني خفيف، ومش بيغطي حاجة */
+.sysbar { position: fixed; inset-inline: 0; top: 0; z-index: 40;
+  background: rgba(216,255,62,.14); border-bottom: 1px solid var(--lemon);
+  padding: 8px var(--pad, 16px); backdrop-filter: blur(6px); }
+.sysbar-row { display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  padding: 4px 0; }
+.sysbar-t { font-size: 13px; line-height: 1.5; color: var(--ink); }
+.sysbar-n { display: block; font-size: 11.5px; color: #9A9A92; }
+.sysbar-a { display: flex; gap: 6px; flex-shrink: 0; }
+.page.has-sysbar { padding-top: 64px; }
+
+/* زرار نزّل لآخر رسالة: بيظهر بس لما تكون طالع فوق وفيه رسايل جديدة */
+.jump-latest { position: fixed; inset-inline-end: 16px;
+  bottom: calc(var(--tab-h, 62px) + 76px + env(safe-area-inset-bottom));
+  z-index: 30; display: inline-flex; align-items: center; gap: 8px;
+  background: var(--lemon); color: var(--on-lemon); border: 0; border-radius: 999px;
+  padding: 9px 14px; font-size: 12.5px; font-weight: 800; font-family: inherit;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.jump-latest .jl-n { min-width: 18px; height: 18px; border-radius: 9px; background: var(--on-lemon);
+  color: var(--lemon); font-size: 11px; display: inline-flex; align-items: center;
+  justify-content: center; padding: 0 5px; }
+.jump-latest[hidden] { display: none; }
+
+/* ===== dropdown مخصص (بدل select المتصفح) ===== */
+.dd { position: relative; }
+.dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #0F0F11; border: 1px solid #2A2A2E; color: #9A9A92; border-radius: 2px;
+  padding: 13px 14px; font: inherit; font-size: 14.5px; text-align: right; cursor: pointer; }
+.dd-btn.has { color: #F5F5F0; border-color: #3A3A3E; }
+.dd.open .dd-btn { border-color: #D8FF3E; }
+.dd-btn svg { color: #8A8A82; flex: none; }
+.dd.open .dd-btn svg { transform: rotate(180deg); }
+.dd-panel { position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 60;
+  background: #0B0B0D; border: 1px solid #2A2A2E; border-radius: 2px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.65); max-height: 260px; overflow-y: auto; padding: 4px; }
+.dd-panel[hidden] { display: none; }
+.dd-o { display: block; width: 100%; text-align: right; background: transparent; border: 0;
+  color: #F5F5F0; font: inherit; font-size: 14px; padding: 12px 12px; border-radius: 2px; cursor: pointer; }
+.dd-o:hover { background: #16161A; }
+.dd-o.on { color: #D8FF3E; font-weight: 800; }
+
+/* حقول بعرض السطر: خلفية سودا وحدود رفيعة ونص أبيض — مفيش شكل المتصفح */
+.fld, .frow-col > input:not(.num-inp), .frow-col > textarea {
+  width: 100%; background: #0B0B0A; color: var(--ink); border: 1px solid var(--line2);
+  border-radius: 2px; padding: 13px 14px; font-family: inherit; font-size: 15px;
+  -webkit-appearance: none; appearance: none;
+}
+.fld::placeholder, .frow-col > input::placeholder, .frow-col > textarea::placeholder { color: #6E6E68; }
+.fld:focus, .frow-col > input:not(.num-inp):focus, .frow-col > textarea:focus {
+  outline: 0; border-color: var(--lemon);
+}
+/* سطر الترم: بيتحدد من المادة، مش اختيار */
+/* حقول وقت محدد: يوم / ساعة / دقيقة في صف واحد */
+.at-grid { display: grid; grid-template-columns: 1fr 88px 88px; gap: 10px; margin-top: 12px; }
+.at-col .frow-l { display: block; margin-bottom: 8px; }
+@media (max-width: 420px) { .at-grid { grid-template-columns: 1fr 76px 76px; gap: 8px; } }
+
+/* شريط طلبات الانضمام: صورة/حرف + اسم + قسم وسنة + عدد الجلسات */
+.sysbar-av { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+  background: #16161A; border: 1px solid #2A2A2E; color: #D8FF3E; font-weight: 800; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; }
+.sysbar-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sysbar-m { display: block; font-size: 11.5px; color: #9A9A92; margin-top: 2px; }
+.sysbar-row { display: flex; align-items: flex-start; gap: 10px; }
+.sysbar-t { flex: 1; min-width: 0; }
+
+/* رسالة في الطريق ورسالة فشلت (زرار إعادة إرسال) */
+.msg-pending .msg-b { opacity: .55; }
+.msg-fail .msg-b { border-color: var(--err); }
+.msg-retry { margin-top: 6px; background: none; border: 1px solid var(--err); color: var(--err);
+  border-radius: 2px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+
+/* ===== شات بشكل واتساب: فقاعات، تجميع، وقت ===== */
+.chat-list { display: flex; flex-direction: column; }
+.msg { max-width: 78%; width: fit-content; padding: 8px 12px; border: 0; border-bottom: 0;
+  border-radius: 16px; font-size: 15px; line-height: 1.5; }
+.msg-mine { align-self: flex-end; background: var(--lemon); color: #0A0A0B; }
+.msg:not(.msg-mine) { align-self: flex-start; background: #1C1C1F; color: #F5F5F0; }
+.msg-first { margin-top: 12px; }
+.msg-cont { margin-top: 2px; }
+.msg-h { font-size: 11px; font-weight: 700; color: #8A8A82; margin: 0 0 3px; }
+.msg-mine .msg-h { color: rgba(10, 10, 11, .6); }
+.msg-b { border: 0; padding: 0; font-size: inherit; line-height: inherit; color: inherit; }
+.msg-t { display: inline-block; font-size: 10px; margin-inline-start: 8px; opacity: .55; }
+.msg-first:not(.msg-mine) { border-start-start-radius: 4px; }
+.msg-first.msg-mine { border-start-end-radius: 4px; }
+@media (min-width: 768px) { .composer { max-width: 680px; } }
+
+/* وقت الرسالة: سطر لوحده جوه الفقاعة، ومابيتقصش أبدًا */
+.msg-t { display: block; white-space: nowrap; font-size: 10px; line-height: 1; margin-top: 4px;
+  text-align: end; opacity: .55; }
+.msg-b { overflow-wrap: anywhere; }
+
+/* زرار "اقفل الجلسة": زرار واضح بعرض محتواه، آخر الشاشة على اليمين */
+.room-close { display: block; width: fit-content; margin-top: 24px; margin-inline-end: auto;
+  padding: 10px 16px; background: none; border: 1px solid #2A2A2E; border-radius: 2px;
+  color: #9A9A92; font: inherit; font-size: 13px; cursor: pointer; }
+.room-close:hover { color: #E9E9E2; border-color: #3A3A40; }
+
+/* ===== رأس الغرفة ===== */
+.rhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 8px; }
+.rhead-main { min-width: 0; flex: 1; }
+.rhead-t { font-size: 22px; font-weight: 800; line-height: 1.25; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.rhead-m { font-size: 12px; color: #8A8A82; margin-top: 6px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.rhead-side { flex: 0 0 auto; text-align: end; }
+.rhead-time { display: block; font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--lemon); }
+.rhead-of { display: block; font-size: 11px; color: #8A8A82; margin-top: 2px; }
+.rhead-line { height: 1px; background: var(--hair); margin: 12px 0 0; }
+
+/* ===== صندوق الرسالة: صندوق واحد والزرار جواه ===== */
+.composer { display: flex; align-items: center; gap: 4px; height: 48px; padding: 4px;
+  background: #141416; border: 1px solid #2A2A2E; border-radius: 24px; inset-inline: 12px; }
+.composer input { flex: 1; height: 40px; padding: 0 12px; background: transparent; border: 0;
+  border-radius: 20px; color: var(--ink); font: inherit; }
+.composer input:focus { outline: none; }
+.composer .send { width: 40px; height: 40px; border-radius: 20px; flex: 0 0 auto; }
+@media (min-width: 768px) {
+  .composer { max-width: 680px; margin-inline: auto; inset-inline: 0; }
+}
+
+/* ===== بانر انقطاع الشبكة ===== */
+.netbar { position: fixed; inset-inline: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  z-index: 60; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px; background: var(--violet); color: #0A0A0A; font-size: 13px; font-weight: 700; }
+.netbar[hidden] { display: none; }
+.netbar-d { width: 8px; height: 8px; border-radius: 50%; background: #0A0A0A; opacity: .55; }
+
+/* ===== dark.css ===== */
+/* الوضع النهاري (اختياري من الإعدادات): نفس الهوية على خلفية فاتحة */
+[data-theme="light"] {
+  --ink: #0A0A0A;
+  --muted: #5C5C55;
+  --bg: #F6F6F0;
+  --card: #FFFFFF;
+  --line: #E4E4DA;
+  --g50: #F1FFC2;
+  --g900: #3A4A00;
+  --sh: 0 8px 22px rgba(0, 0, 0, .08);
+  --sh-sm: 0 2px 8px rgba(0, 0, 0, .06);
+}
+
+[data-theme="light"] body { background: var(--bg); color: var(--ink); }
+[data-theme="light"] .inp,
+[data-theme="light"] select.inp,
+[data-theme="light"] textarea.inp { background: #fff; color: var(--ink); border-color: var(--line); }
+[data-theme="light"] .btn-ghost { background: #fff; color: var(--ink); }
+[data-theme="light"] .btn-danger { background: #FDECEA; color: #B3261E; }
+[data-theme="light"] .toast { background: #0A0A0A; color: #F6F6F0; }
+[data-theme="light"] .form-err { background: #FDECEA; color: #B3261E; }
+[data-theme="light"] .form-ok { background: #F1FFC2; color: #3A4A00; }
+[data-theme="light"] .pill.muted { background: #EFEFE6; color: var(--muted); }
+[data-theme="light"] .pill.live { background: #F1FFC2; color: #3A4A00; }
+[data-theme="light"] .seg { background: #EFEFE6; }
+[data-theme="light"] .seg-btn.on { background: #fff; color: #3A4A00; }
+[data-theme="light"] .switch { background: #DDDDD2; }
+[data-theme="light"] .star { color: #D8D8CB; }
+[data-theme="light"] .msg { background: #F0F0E6; color: var(--ink); }
+[data-theme="light"] .msg.me { background: var(--lemon); color: var(--on-accent); }
+[data-theme="light"] .room-head { background: linear-gradient(150deg, #0A0A0A, #2A2A16); }
+[data-theme="light"] .upload-box { border-color: var(--line); }
+[data-theme="light"] .av { background: #F0F0E6; color: #3A4A00; }
+[data-theme="light"] .file-ic { background: #F0F0E6; color: #3A4A00; }
+[data-theme="light"] .back { background: #fff; }
+[data-theme="light"] .nav-item.on { color: #3A4A00; background: #F1FFC2; }
+
+/* ===== design.css ===== */
+/* ===== التصميم النهائي من المصمم: أسود + ليموني فسفوري + بنفسجي للمسات =====
+   الملف ده الأساس: الألوان، إطار الصفحة، الشريط الليموني، العنوان الضخم، وشريط الأكشن.
+   بيتحمّل بعد الملفات القديمة فبيغلبها. */
+:root {
+  --lemon: #D8FF3E;
+  --violet2: #E7C49A;
+  --on-lemon: #0A0A0A;
+  --bg: #0A0A0A;
+  --ink: #FFFFFF;
+  --muted2: #8C8C86;
+  --hair: #1E1E1E;
+  --line2: #2A2A2A;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pad: 18px;
+  --bar-h: 88px;
+}
+html, body { background: var(--bg); }
+body { color: var(--ink); }
+.page { max-width: 520px; margin: 0 auto; padding: 0 var(--pad) calc(var(--bar-h) + 42px); }
+.page--plain { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+/* الشريط الليموني اللي فوق: حالة سريعة بنص أسود */
+.topband {
+  background: var(--lemon); color: var(--on-lemon);
+  margin: 0 calc(var(--pad) * -1) 22px;
+  padding: 13px var(--pad) 12px;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 0 10px; font-size: 12.5px; font-weight: 800;
+}
+.topband .sep { opacity: .42; font-weight: 700; }
+
+/* كيكر لاتيني صغير + عنوان ضخم */
+.kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; color: var(--lemon); text-transform: uppercase; }
+.kicker.violet { color: var(--violet2); }
+.kicker.muted { color: var(--muted2); }
+.h1 { font-size: 38px; line-height: 1.02; font-weight: 900; letter-spacing: -1.2px; margin: 7px 0 0; }
+.h1.sm { font-size: 29px; }
+.head { text-align: right; min-width: 0; }
+.head .kicker { display: block; margin-bottom: 7px; }
+
+/* الرقم الضخم الليموني */
+.bignum { font-family: var(--mono); font-weight: 700; font-size: 74px; line-height: .9; color: var(--lemon);
+  text-shadow: 0 0 34px rgba(216, 255, 62, .38); }
+.bignum.sm { font-size: 54px; }
+.bignum-l { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; color: var(--muted2); margin-top: 12px; }
+
+/* صف العنوان: رقم على جنب + عنوان على الجنب التاني */
+.headrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 4px 0 24px; }
+.headrow .head { flex: 1; }
+
+/* شريط الأكشن الليموني تحت (ثابت) */
+.actionbar {
+  position: fixed; inset-inline: 0; bottom: 64px; z-index: 55;
+  background: var(--lemon); color: var(--on-lemon);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 14px var(--pad) calc(14px + env(safe-area-inset-bottom));
+  max-width: 520px; margin: 0 auto;
+}
+.actionbar .ab-txt { text-align: right; flex: 1; min-width: 0; }
+.actionbar-t { display: block; font-size: 21px; font-weight: 900; letter-spacing: -.3px; }
+.actionbar-h { display: block; font-size: 11.5px; opacity: .72; margin-top: 2px; font-weight: 600; }
+.actionbar-i { flex: 0 0 auto; font-size: 26px; font-weight: 700; line-height: 1; }
+.actionbar-side { font-size: 12px; font-weight: 800; text-decoration: underline; opacity: .8; flex: 0 0 auto; }
+
+/* أزرار بنفس اللغة */
+.btn-lemon { display: block; width: 100%; background: var(--lemon); color: var(--on-lemon); border: 0;
+  font-family: inherit; font-size: 16px; font-weight: 900; padding: 15px; cursor: pointer; }
+.btn-lemon:disabled { opacity: .55; }
+.btn-line { display: block; width: 100%; background: transparent; color: var(--ink);
+  border: 1px solid var(--line2); font-family: inherit; font-size: 14px; font-weight: 700;
+  padding: 14px; cursor: pointer; }
+.btn-line.violet { color: var(--violet2); border-color: #3A2F4A; }
+.link-v { color: var(--violet2); font-weight: 800; font-size: 12.5px; }
+.section { font-size: 12px; color: var(--muted2); margin: 22px 0 10px; }
+.divider { height: 1px; background: var(--hair); border: 0; margin: 0; }
+.form-err { color: #FF7B7B; font-size: 12.5px; font-weight: 700; margin-top: 12px; }
+
+/* ===== مواصفات Sesh v1 (Sesh-spec-ar.pdf): 5 أحجام خط، سلّم 4px، radius 2، خطأ بنفسجي ===== */
+:root {
+  --t1: 28px; --t1-lh: 34px;
+  --t2: 20px; --t2-lh: 26px;
+  --t3: 16px; --t3-lh: 26px;
+  --t4: 13px; --t4-lh: 21px;
+  --t5: 11px; --t5-lh: 18px;
+  --err: #E08B72;
+}
+body, .page, p, span, div, a, button, input, select, textarea { letter-spacing: 0; }
+.h1 { font-size: var(--t1); line-height: var(--t1-lh); font-weight: 700; letter-spacing: 0; margin: 8px 0 0; }
+.h1.sm { font-size: var(--t2); line-height: var(--t2-lh); }
+.bignum { font-size: var(--t1); line-height: var(--t1-lh); font-weight: 700; }
+.bignum.sm { font-size: var(--t2); line-height: var(--t2-lh); }
+.bignum-l { font-size: var(--t5); line-height: var(--t5-lh); letter-spacing: .4px; margin-top: 4px; }
+.kicker { font-size: var(--t5); line-height: var(--t5-lh); letter-spacing: .4px; font-weight: 700; text-transform: none; }
+.topband { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; }
+.section { font-size: var(--t4); line-height: var(--t4-lh); margin: 24px 0 8px; }
+.actionbar-t { font-size: var(--t3); line-height: var(--t3-lh); font-weight: 700; }
+.actionbar-h { font-size: var(--t5); line-height: var(--t5-lh); }
+.form-err { color: var(--err); font-size: var(--t4); line-height: var(--t4-lh); }
+.link-v { font-size: var(--t4); line-height: var(--t4-lh); }
+.btn-lemon, .actionbar, .qact { border-radius: 2px; min-height: 44px; }
+.btn-lemon { font-size: var(--t3); line-height: var(--t3-lh); font-weight: 700; }
+.chip, .fdrop { border-radius: 2px; }
+.chip { min-height: 36px; font-size: var(--t4); line-height: var(--t4-lh); }
+.tabbar, .tabbar a { border-radius: 0; }
+.frow-l, .frow-v { font-size: var(--t3); line-height: var(--t3-lh); }
+input, select, textarea { min-height: 44px; font-size: var(--t3); }
+
+/* ===== design-rows.css ===== */
+/* الصفوف والقوائم والشرائح: كل عنصر متكرر في التصميم عنده ستايل واحد هنا. */
+
+/* صف قائمة: رقم ليموني، عنوان، ميتا مونو، وزرار على الجناب */
+.drow { display: flex; align-items: center; gap: 14px; padding: 17px 0; border-bottom: 1px solid var(--hair); }
+.drow-n { font-family: var(--mono); font-size: 12px; color: var(--lemon); align-self: flex-start; padding-top: 5px; flex: 0 0 auto; }
+.drow-b { flex: 1; min-width: 0; text-align: right; }
+.drow-t { font-size: 17.5px; font-weight: 800; letter-spacing: -.2px; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drow-m { font-family: var(--mono); font-size: 11px; color: var(--muted2); margin-top: 7px;
+  display: block; letter-spacing: .04em; }
+.drow-tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; color: var(--muted2); flex: 0 0 auto; }
+.drow-act { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line2);
+  display: grid; place-items: center; color: var(--lemon); font-size: 19px; flex: 0 0 42px;
+  background: transparent; cursor: pointer; font-family: inherit; }
+.drow-act.sq { width: 46px; height: 46px; border-radius: 0; background: var(--lemon);
+  color: var(--on-lemon); border: 0; font-size: 19px; }
+.drow-act.violet { color: var(--violet2); border-color: #3A2F4A; }
+a.drow, a.drow:hover { color: inherit; }
+
+/* شرائح الاختيار */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+.chip { border: 1px solid var(--line2); background: transparent; color: var(--ink);
+  font-family: inherit; font-size: 13.5px; font-weight: 800; padding: 10px 16px;
+  cursor: pointer; border-radius: 2px; }
+.chip.on { background: var(--violet2); border-color: var(--violet2); color: #0A0A0A; }
+
+/* صف حقل: لابل يمين وقيمة شمال */
+.frow { display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 17px 0; border-bottom: 1px solid var(--hair); }
+.frow-l { font-size: 13px; color: var(--muted2); flex: 0 0 auto; }
+.frow-v { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px;
+  min-width: 0; flex: 1; justify-content: flex-start; }
+.frow-v .chev { color: var(--violet2); font-size: 15px; }
+.frow-v input, .frow-v select { background: transparent; border: 0; color: var(--ink);
+  font-family: inherit; font-size: 16px; font-weight: 800; text-align: right; padding: 4px 0;
+  min-width: 0; flex: 1; }
+.frow-v input.mono { font-family: var(--mono); letter-spacing: .06em; }
+.frow-v input:focus, .frow-v select:focus { outline: 0; border-bottom: 1px solid var(--violet2); }
+.frow-col { display: block; padding: 17px 0; border-bottom: 1px solid var(--hair); }
+.frow-col .frow-l { display: block; margin-bottom: 12px; text-align: right; }
+
+/* صندوق ملخص بإطار ليموني */
+.summary { border: 1px solid var(--lemon); padding: 16px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; margin-top: 22px; }
+.summary-v { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--lemon); }
+.summary-l { font-size: 12.5px; color: var(--muted2); }
+
+/* كارت بإطار ليموني (ملخص مثبت للجلسة) */
+.outline-card { border: 1px solid var(--lemon); padding: 16px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; margin: 22px 0; }
+.outline-card .oc-t { font-size: 16.5px; font-weight: 800; }
+.outline-card .oc-m { font-size: 11.5px; color: var(--muted2); margin-top: 6px; }
+
+/* التايمر الضخم */
+.timer { font-family: var(--mono); font-size: 64px; font-weight: 700; color: var(--lemon);
+  line-height: 1; text-align: center; letter-spacing: -2px;
+  text-shadow: 0 0 44px rgba(216, 255, 62, .45); }
+.timer-l { text-align: center; font-size: 12.5px; color: var(--muted2); margin-top: 14px; }
+
+/* إحصائيات ٣ أعمدة */
+.stats { display: flex; align-items: stretch; margin: 24px 0 8px; }
+.stat { flex: 1; text-align: center; padding: 2px 8px; border-inline-start: 1px solid var(--hair); }
+.stat:first-child { border: 0; }
+.stat-n { font-family: var(--mono); font-size: 26px; font-weight: 700; line-height: 1; }
+.stat-l { font-size: 11.5px; color: var(--muted2); margin-top: 9px; }
+
+/* شريط تقدم رفيع */
+.meter { height: 3px; background: var(--hair); margin-top: 10px; }
+.meter > i { display: block; height: 3px; background: var(--lemon); }
+.meter-row { display: flex; justify-content: space-between; font-family: var(--mono);
+  font-size: 11px; color: var(--muted2); }
+
+/* مربعات الألوان (أدمن) */
+.swatches { display: flex; gap: 10px; }
+.swatch { width: 34px; height: 34px; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.swatch.on { border-color: #FFFFFF; }
+
+/* صندوق إضافة شبتر */
+.addtag { display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px dashed var(--line2); background: transparent; color: var(--ink);
+  font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 16px; width: 100%;
+  cursor: pointer; margin: 18px 0; }
+.addtag .plus { color: var(--violet2); font-size: 18px; }
+
+/* مربع كتابة الرسالة في الغرفة */
+.composer { position: fixed; inset-inline: 0; bottom: calc(var(--tab-h, 62px) + 12px + env(safe-area-inset-bottom));
+  z-index: 55; display: flex; gap: 10px;
+  align-items: center; padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg); max-width: 520px; margin: 0 auto; }
+.composer input { flex: 1; background: transparent; border: 1px solid var(--line2); color: var(--ink);
+  font-family: inherit; font-size: 14px; padding: 14px; min-width: 0; }
+.composer input::placeholder { color: #6E6E68; }
+.composer .send { width: 46px; height: 46px; background: var(--lemon); color: var(--on-lemon);
+  border: 0; display: grid; place-items: center; font-size: 20px; font-weight: 700;
+  flex: 0 0 46px; cursor: pointer; }
+
+/* رسايل الشات */
+.msg { padding: 13px 0; border-bottom: 1px solid var(--hair); }
+.msg-h { font-size: 12.5px; font-weight: 800; color: var(--violet2); margin-bottom: 5px; }
+.msg-b { font-size: 14.5px; line-height: 1.65; }
+.msg-mine .msg-h { color: var(--lemon); }
+
+/* ===== صف الجلسة الواضح: ساعة كبيرة، تفاصيل عربي صريحة، شيب حالة، واسم في سطر ===== */
+.srow2 { display: flex; align-items: flex-start; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
+.srow2-clock { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--lemon);
+  line-height: 1.1; flex: 0 0 auto; padding-top: 2px; }
+.srow2-b { flex: 1; min-width: 0; text-align: right; display: flex; flex-direction: column; gap: 7px; }
+.srow2-t { font-size: 17.5px; font-weight: 800; letter-spacing: -.2px; }
+.srow2-m { font-size: 13.5px; color: #B4B4AD; line-height: 1.5; }
+.srow2-who { font-size: 13px; color: #9A9A93; }
+.chipst { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800;
+  padding: 5px 10px; border-radius: 2px; flex: 0 0 auto; align-self: flex-start; }
+.chipst.live { background: var(--lemon); color: var(--on-lemon); }
+.chipst.soon { border: 1px solid var(--violet2); color: var(--violet2); }
+.chipst.off { border: 1px solid var(--line2); color: #8F8F88; }
+
+/* سطرين معلومات الجلسة تحت التايمر */
+.room-lines { text-align: center; margin-top: 14px; }
+.room-lines b { color: var(--ink); font-weight: 800; }
+.room-lines span { display: block; font-size: 13.5px; color: #B4B4AD; line-height: 1.9; }
+
+/* ===== design-states.css ===== */
+/* شاشات الحالة: تحميل بهيكل، خطأ شبكة، جلسة مقفولة، وحالة فاضية.
+   كلها بنفس لغة التصميم: كيكر مونو، عنوان ضخم، وأيقونة بنفسجية. */
+
+.state-icon { display: flex; justify-content: center; margin: 30px 0 20px; }
+.state-icon svg { width: 62px; height: 62px; }
+.state-t { text-align: center; font-size: 25px; font-weight: 900; letter-spacing: -.6px; }
+.state-b { text-align: center; font-size: 13.5px; color: var(--muted2); line-height: 1.9; margin-top: 12px; }
+.state-btn { margin-top: 26px; }
+.state-note { text-align: center; font-size: 12.5px; color: var(--muted2); margin-top: 18px; }
+.state-meta { text-align: center; font-family: var(--mono); font-size: 12.5px; color: var(--violet2);
+  margin-top: 14px; letter-spacing: .08em; }
+
+/* هيكل تحميل متحرك */
+.sk { background: linear-gradient(90deg, #151320, #2A2140, #151320);
+  background-size: 200% 100%; animation: skmove 1.3s linear infinite; }
+@keyframes skmove { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.sk-row { display: flex; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
+.sk-c { width: 46px; height: 46px; border-radius: 50%; flex: 0 0 46px; }
+.sk-lines { flex: 1; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+.sk-l1 { height: 15px; width: 62%; }
+.sk-l2 { height: 11px; width: 38%; }
+.sk-num { width: 26px; height: 11px; flex: 0 0 26px; }
+.sk-block { width: 96px; height: 58px; }
+
+/* شريط تقدم الحالة */
+.statebar { display: flex; justify-content: space-between; font-family: var(--mono);
+  font-size: 11px; color: var(--muted2); margin-top: 26px; }
+
+/* الحالة الفاضية الكبيرة: رقم 00 + عنوان + صفوف بداية */
+.bigempty { text-align: center; margin: 10px 0 6px; }
+.bigempty .bignum { font-size: 96px; }
+.bigempty-l { font-family: var(--mono); font-size: 11.5px; color: var(--muted2);
+  margin-top: 14px; letter-spacing: .12em; }
+
+/* شاشة حالة الحساب (قيد المراجعة / موقوف): في نص الشاشة مش لازقة في الحد */
+.statuspage { min-height: calc(100dvh - 72px); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 24px 18px 96px; }
+.statuspage .state-t { font-size: 22px; }
+.statuspage .state-note { max-width: 300px; line-height: 1.95; margin-top: 14px; }
+.statuspage .btn-line { margin-top: 28px; width: 100%; max-width: 260px; }
+
+/* ===== design-wide.css ===== */
+/* ريسبونسيف حقيقي بمقاسات واضحة:
+   موبايل = عمود واحد، تابلت = عمودين، لاب = سايدبار + محتوى بيملا الباقي.
+   الأساس إن الصفحة نفسها grid، فمفيش فراغ أسود على جنب ولا محتوى متزحلق. */
+/* الشريط الجانبي: بيظهر من 1024 وطالع (القاعدة دي بعد الميديا عشان تغلبها) */
+.rail {
+  display: none; grid-column: 1; position: sticky; top: 0; height: 100vh;
+  background: var(--rail-bg, #241A13); border-inline-end: 1px solid var(--hair);
+  padding: 28px 22px 96px; z-index: 70; overflow-y: auto;
+}
+.rail-brand { font-size: 26px; font-weight: 900; color: var(--lemon); letter-spacing: -.6px; }
+.rail-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted2);
+  letter-spacing: .18em; margin-top: 6px; }
+.rail-nav { margin-top: 26px; display: flex; flex-direction: column; gap: 4px; }
+.rail-link { display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; font-size: 14.5px; font-weight: 800; color: var(--ink); border-radius: 2px; }
+.rail-link .num { font-family: var(--mono); font-size: 11px; color: var(--muted2); }
+.rail-link.on { background: transparent; color: var(--lemon); }
+.rail-link.on svg { color: var(--lemon); }
+.rail-link.on .num { color: var(--lemon); opacity: .7; }
+.rail-foot { position: absolute; inset-inline: 22px; bottom: 26px; font-family: var(--mono);
+  font-size: 10.5px; color: var(--muted2); letter-spacing: .1em; }
+
+
+html, body { width: 100%; }
+body { margin: 0; }
+
+/* تابلت (768+): الصفحة عمودين، والعناصر الكبيرة بتاخد العرض كله */
+@media (min-width: 768px) {
+  :root { --pad: 26px; }
+  /* نفس الكونتينر على التابلت: عمود واحد متوسّط */
+  .page { max-width: 560px; margin: 0 auto; padding-inline: 24px; }
+  .page > * { grid-column: 1 / -1; }
+  .page > .drow { grid-column: auto; }
+  .h1 { font-size: 42px; }
+  .topband { margin-bottom: 26px; }
+  .actionbar, .composer { max-width: 1000px; }
+  .summary, .outline-card, .stats { max-width: 100%; }
+}
+
+/* لاب (1024+): سايدبار على اليمين (RTL) والمحتوى بيملا الباقي */
+@media (min-width: 1024px) {
+  :root { --pad: 34px; }
+  body { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; }
+  .rail { display: block; }
+  #app { grid-column: 2; min-width: 0; width: 100%; }
+  .page { max-width: 560px; margin: 0 auto; padding: 0 24px calc(var(--bar-h) + 44px); }
+  .actionbar, .composer {
+    inset-inline-start: 248px; inset-inline-end: 0; max-width: none; margin: 0;
+    padding-inline: var(--pad);
+  }
+  .drow { padding: 19px 0; }
+  .h1 { font-size: 46px; }
+  /* الشريط الليموني بيلتزم بنفس حواف الكونتينر */
+  .topband { margin-inline: 0; }
+  /* الشريط الليموني يعدّي تحت السايدبار كمان، مفيش قطع أسود */
+  .topband:dir(rtl), .topband:dir(ltr) { box-shadow: none; }
+  /* الـFAB يقعد جوه عمود المحتوى، مش فوق السايدبار */
+  .fab:dir(rtl) { inset-inline-start: auto; inset-inline-end: auto; right: 272px; left: auto; }
+  .fab:dir(ltr) { inset-inline-start: auto; inset-inline-end: auto; left: auto; right: 24px; }
+}
+
+/* العناصر اللي لازم تاخد عرض العمود كله على التابلت */
+@media (min-width: 768px) {
+  .page > .frow, .page > .frow-col, .page > .chips, .page > .addtag, .page > .timer,
+  .page > .timer-l, .page > .bigempty, .page > .state-t, .page > .state-b,
+  .page > .state-icon, .page > .state-note, .page > .state-meta, .page > .statebar,
+  .page > .meter, .page > .meter-row, .page > .err-detail, .page > .form-err,
+  .page > #chat-box, .page > div[style] { grid-column: 1 / -1; }
+}
+
+/* من 900 وطالع: كل صفحة في عمود واحد متوسّط، عشان مفيش عنصر يلزق في الشمال
+   ولا كارت يخرج بره الشاشة على اللاب */
+@media (min-width: 900px) {
+  .page { max-width: 560px; margin-inline: auto; }
+  /* أزرار الصفحة كلها بعرض العمود ونفس الحواف */
+  .page > .btn-lemon, .page > .btn-line, .page > .btn-primary { width: 100%; }
+  /* أزرار جنب بعض: flex بمسافة 12px وارتفاع 44px، مفيش تراكب */
+  .btnrow { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btnrow > * { flex: 1 1 auto; min-height: 44px; }
+}
+
+/* أدوات صف الجلسة: تبقى في السطر مع المحتوى، مش فوقه */
+.row-share { display: flex; align-items: center; gap: 12px; }
+.row-share > .srow2 { flex: 1 1 auto; min-width: 0; }
+.row-tools { position: static; flex: none; }
+
+/* ===== tabbar.css ===== */
+/* شريط التنقّل السفلي: 5 تبويبات، ثابت، بيحترم safe-area، وبيتحوّل سايدبار على اللاب. */
+:root { --tab-h: 62px; }
+
+.tabbar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 80;
+  display: flex; align-items: stretch; justify-content: space-around;
+  background: var(--bg); border-top: 1px solid var(--hair);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 9px 2px 8px; color: #7A7A74; font-size: 10.5px; font-weight: 700;
+  min-height: var(--tab-h);
+}
+.tab svg { display: block; }
+.tab { background: transparent; border: 0; outline: none; -webkit-tap-highlight-color: transparent; }
+.tab.on { color: var(--lemon); background: transparent; }
+.tab.on span { font-weight: 800; }
+
+/* مفيش أي شريط ثابت تاني: شريط التنقّل هو الوحيد تحت */
+.actionbar { display: none; }
+.composer { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom)); }
+.page { padding-bottom: calc(var(--tab-h) + 44px); }
+
+/* زر عائم صغير لإنشاء جلسة: 56px، فوق شريط التنقّل بـ16px، على يمين الشاشة */
+.fab {
+  position: fixed; z-index: 75; width: 56px; height: 56px; border-radius: 50%;
+  inset-inline-start: 16px; bottom: calc(var(--tab-h) + 16px + env(safe-area-inset-bottom));
+  background: var(--lemon); color: var(--on-lemon); display: grid; place-items: center;
+  font-size: 26px; font-weight: 700; line-height: 1; box-shadow: 0 10px 24px rgba(0, 0, 0, .55);
+}
+.fab svg { width: 26px; height: 26px; }
+
+/* اللاب: السايدبار بياخد التبويبات، والشريط السفلي بيختفي */
+@media (min-width: 1024px) {
+  .tabbar { display: none; }
+  .composer { bottom: 0; }
+  .page { padding-bottom: 48px; }
+  .fab { bottom: 24px; inset-inline-start: 24px; }
+  .rail-link { gap: 12px; justify-content: flex-start; }
+  .rail-link .rail-ic { display: flex; color: inherit; }
+}
+
+/* ===== شريط الأكشن الثابت (CTA) =====
+   فوق التاب بار بـ64px. الزر بعرض الشاشة ناقص 16px من كل جنب، والنص في النص بالظبط.
+   مسافات فيزيائية (left/right) مش منطقية، عشان RTL مايزقش الزر لجنب. */
+.ctabar { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  z-index: 40; display: block; padding: 10px 16px 12px;
+  background: linear-gradient(to top, var(--bg) 55%, rgba(0,0,0,0)); }
+.cta-btn { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 100%; max-width: none; margin: 0; min-height: 48px; padding: 0 16px;
+  background: var(--lemon); color: #0A0A0A; font-size: 15.5px; font-weight: 800; line-height: 1.2;
+  text-align: center; text-decoration: none; border-radius: 2px; }
+.cta-btn:active { opacity: .85; }
+body.has-cta .fab { display: none; }
+body.has-cta .page { padding-bottom: 150px; }
+@media (min-width: 768px) {
+  /* على التابلت: زر بعرض محدود في نص الشاشة، مش شريط عريض */
+  .ctabar { bottom: 0; padding-bottom: 20px; }
+  .cta-btn { max-width: 512px; margin-inline: auto; }
+}
+@media (min-width: 900px) {
+  /* التابلت العريض: زر بعرض محدود في نص الشاشة (مفيش سايدبار لسه) */
+  .cta-btn { max-width: 520px; }
+}
+@media (min-width: 1024px) {
+  /* من 1024 بس السايدبار بيظهر، فالزر يتزحزح بنفس عرضه (272px) عشان يفضل متوسّط */
+  .ctabar { inset-inline-start: 272px; }
+}
+
+/* ===== list.css ===== */
+/* بحث + شيبس + صفوف ملفات + تأكيد الخروج + إصلاحات التخطيط */
+.searchbar { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px;
+  background: var(--card); border: 1px solid var(--hair); padding: 4px 14px;
+  border: 1px solid var(--hair); background: #0C0C0C; padding: 11px 14px; color: #8E8E87; }
+.searchbar input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none;
+  color: var(--ink); font-size: 15px; font-family: inherit; }
+.searchbar input::placeholder { color: var(--muted2); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.chiprow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 4px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.chiprow::-webkit-scrollbar { display: none; }
+.chiprow .chip { flex: 0 0 auto; }
+
+/* صف ملف في المكتبة */
+.frow2 { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--hair); }
+.ftype { flex: 0 0 auto; font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+  color: var(--lemon); border: 1px solid var(--line2); background: var(--surface-2); padding: 6px 7px; }
+.fb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; text-align: right; }
+.ft { font-size: 15.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm { font-size: 12.5px; color: #93938C; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fopen { flex: 0 0 auto; width: 34px; height: 34px; display: flex; align-items: center;
+  justify-content: center; background: var(--lemon); color: var(--on-lemon); font-size: 16px; }
+
+.pickbox { margin-top: 22px; }
+
+.confirm { position: fixed; inset: 0; z-index: 210; background: rgba(0, 0, 0, .66);
+  display: flex; align-items: center; justify-content: center; padding: 22px; }
+.confirm[hidden] { display: none; }
+.confirm-card { width: 100%; max-width: 340px; background: #101010; border: 1px solid var(--hair); padding: 20px; }
+.confirm-t { font-size: 16.5px; font-weight: 800; line-height: 1.5; margin-bottom: 18px; text-align: center; }
+.confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-danger { background: transparent; border: 1px solid #6B2B2B; color: #FF7A7A;
+  font-size: 15px; font-weight: 800; padding: 12px 10px; }
+
+/* صف الجلسة: البيانات في سطر واحد مقصوص بدل ما تتكسر عمودي على الموبايل */
+.srow2 { align-items: center; gap: 10px; }
+.srow2-clock { flex: 0 0 auto; }
+.srow2-b { flex: 1 1 auto; min-width: 0; }
+.srow2-t { white-space: normal; overflow-wrap: break-word; word-break: normal; }
+.srow2-m { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; max-width: 100%; }
+@media (max-width: 430px) {
+  .srow2 { flex-wrap: nowrap; align-items: flex-start; gap: 10px; }
+  .srow2-clock { font-size: 20px; }
+  .srow2-m { white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis; }
+  .chipst { flex: 0 0 auto; max-width: none; }
+}
+.chipst { flex: 0 0 auto; max-width: none; white-space: nowrap; }
+
+/* مساحة تحت القايمة تساوي الـFAB + شريط التنقّل */
+.page { padding-bottom: calc(var(--tab-h) + 104px + env(safe-area-inset-bottom)); }
+
+/* السايدبار على اللاب: ياخد الشاشة كلها ويبقى قابل للسكرول */
+@media (min-width: 1024px) {
+  .rail { grid-column: 1; grid-row: 1; align-self: start; height: 100vh; max-height: 100vh;
+    overflow-y: auto; padding-bottom: 40px; }
+  #app { grid-column: 2; grid-row: 1; }
+  .rail-foot { position: static; margin-top: 20px; }
+}
+
+/* الشريط الحي: عدّاد بيدرسوا دلوقتي + ستريك */
+.livebar { display: flex; align-items: center; gap: 10px; padding: 12px 0 2px; font-size: 14.5px;
+  font-weight: 800; color: var(--lemon); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lemon);
+  animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+.flame { display: inline-flex; color: var(--violet2); }
+.streakrow { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800;
+  color: #E9E9E2; margin: 18px 0 6px; }
+
+.actrow { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
+.actt { font-size: 15px; font-weight: 800; }
+.actm { font-size: 12.5px; color: #93938C; }
+
+/* الشيب النشط ليموني بس — البنفسجي للتمييز الصغير فقط */
+.chip.on { background: var(--lemon); color: var(--on-lemon); border-color: var(--lemon); }
+/* حالات فاضية في نص المساحة */
+.state-b, .state-note { display: flex; align-items: center; justify-content: center;
+  min-height: 30vh; text-align: center; padding: 0 12px; }
+
+/* النص التوضيحي جوه الفورم يبقى صغير مش حالة فاضية */
+.pickbox .state-note, .frow .state-note { min-height: 0; display: block; padding: 6px 0; text-align: right; }
+
+/* الهيدر على الموبايل: العنوان فوق والرقم الكبير تحته — مفيش تراكب */
+@media (max-width: 520px) {
+  .headrow { display: block; }
+  .headrow .head { margin-bottom: 10px; }
+  .headrow .bignum { font-size: 40px; }
+}
+/* صف الجلسة: مساحة للشيب اللي في سطر لوحده */
+.srow2 { padding-bottom: 14px; }
+
+/* صف الفلاتر: يتزحلق جوه الشاشة، مفيش شيب بيتقطع بره */
+.fgroup { overflow: hidden; }
+.chiprow { min-width: 0; max-width: 100%; overflow-x: auto; }
+.chiprow .chip { white-space: nowrap; }
+/* الحالة الفاضية في نص المساحة المتاحة */
+.state-b { min-height: 52vh; }
+
+/* الفلاتر التلاتة في صف واحد أفقي بيتزحلق، من غير ما يتقطع شيب */
+.fbar { display: flex; direction: rtl; align-items: center; gap: 12px; overflow-x: auto;
+  padding: 6px 18px 10px 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
+.fbar::-webkit-scrollbar { display: none; }
+.fseg { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.fseg-l { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: #7E7E77; white-space: nowrap; }
+.fbar .chip { flex: 0 0 auto; white-space: nowrap; }
+.fclear { flex: 0 0 auto; background: transparent; border: 0; color: var(--lemon); font-size: 13px;
+  font-weight: 800; white-space: nowrap; padding: 6px 4px; }
+
+/* ===== فلتر المكتبة: أربع أزرار مضغوطة + bottom sheet ===== */
+.fdroprow { display: flex; direction: rtl; gap: 8px; padding: 2px 0 4px; }
+.fdrop-h { flex: 1 1 0; min-width: 0; display: flex; padding: 4px 0; } /* مساحة لمس 44px */
+.fdrop { flex: 1 1 auto; min-width: 0; height: 36px; display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--hair); color: var(--text); font-size: 12px; font-weight: 700;
+  padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: border-color .15s, color .15s; }
+.fdrop:active { border-color: var(--text); }
+.fdrop.on { border-color: var(--lemon); color: var(--lemon); }
+
+.sheet-wrap { position: fixed; inset: 0; z-index: 80; }
+.sheet-bd { position: absolute; inset: 0; background: rgba(0, 0, 0, .62); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 72vh; overflow-y: auto;
+  background: #0B0B0B; border-top: 1px solid var(--hair); padding: 14px 16px 20px;
+  animation: sheetup .18s ease-out; }
+@keyframes sheetup { from { transform: translateY(28px); opacity: .35; } to { transform: none; opacity: 1; } }
+.sheet-t { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: #8A8A82; margin: 0 0 6px 4px; }
+.sheet-o { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: calc(100% - 8px); margin: 0 4px; min-height: 46px; padding: 11px 8px;
+  text-align: right; background: transparent; border: 0;
+  border-bottom: 1px solid var(--hair); color: var(--text); font-size: 15px; line-height: 24px; }
+.sheet-l { flex: 1 1 auto; }
+.sheet-ck { flex: 0 0 auto; color: var(--lemon); font-size: 15px; line-height: 1; }
+.sheet-o.on { color: var(--lemon); font-weight: 700; }
+.sheet-x { color: #8A8A82; border-bottom: 0; margin-top: 4px; }
+
+/* ===== صف الجلسة على الموبايل =====
+   المشكلة: أزرار الصف (فتح + مشاركة) كانت بتاخد 119px من 354، فالعنوان يبقى 43px
+   ويتكسر حرف في كل سطر والصف يوصل 187px. الحل: الأدوات تنزل سطر لوحدها تحت،
+   والعنوان ياخد العرض كله بسطرين كحد أقصى. */
+@media (max-width: 640px) {
+  .row-share { flex-direction: column; align-items: stretch; gap: 10px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
+  .row-share > .srow2 { padding: 14px 0 0; border-bottom: 0; }
+  .row-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  /* الساعة + الشيب في سطر، والاسم تحتهم بالعرض الكامل: الصف كان 179px
+     لأن الشيب (104px) كان واقف جنب الاسم فياخده لـ150px بس. */
+  .srow2 { flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 0 0; }
+  .srow2-clock { order: 1; font-size: 13px; line-height: 1.2; color: #B4B4AD; font-weight: 600; }
+  .srow2 > .chipst { order: 2; }
+  .srow2-b { order: 3; flex: 1 1 100%; gap: 3px; }
+  .srow2-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1;
+    overflow: hidden; font-size: 16px; }
+  .srow2-m { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 12.5px; line-height: 1.4; }
+  .srow2-goal { display: none; }
+}
+
+/* ===== أزرار الأدمن التلاتة ===== */
+.qacts { display: flex; direction: rtl; gap: 8px; margin: 14px 0 4px; }
+.qact { flex: 1 1 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--hair); color: var(--text); font-size: 12px; font-weight: 700; text-align: center;
+  padding: 6px; text-decoration: none; }
+.qact:active { border-color: var(--lemon); color: var(--lemon); }
+.qact-p { color: var(--lemon); font-size: 15px; line-height: 1; }
+.fdrop-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fdrop-c { flex: 0 0 auto; opacity: .75; }
+.state-b .btn-line { margin-top: 16px; }
+
+/* ===== theme.css ===== */
+/**
+ * ثيمين دافيين بأسماء القهوة والشاي: «قهوة» بنّي غامق دافي، و«شاي» كريمي دافي.
+ * الهدف: ضوء ودفا، مفيش أسود مزرق ولا رمادي بارد، والتباين AA في كل حالة.
+ * المتغيرات هنا بتحل محل اللي في :root، فأي عنصر بيقرا من متغير بيتغيّر معاه.
+ */
+html[data-skin="coffee"] {
+  --bg: #1E1510;          /* بنّي غامق دافي مش أسود */
+  --surface: #2A1F17;     /* الكروت أفتح درجة من الخلفية */
+  --surface-2: #342619;
+  --text: #F5E9DA;        /* تباين 15.0 */
+  --ink: #F5E9DA;
+  --muted: #B9A18C;
+  --muted2: #B9A18C;      /* تباين 7.3 */
+  --lemon: #D9A05B;       /* كراميل دافي مش برتقالي حاد */
+  --on-lemon: #22160C;    /* تباين 7.68 */
+  --violet: #E7C49A;
+  --violet2: #E7C49A;
+  --hair: #362820;
+  --line2: #45332A;
+  --ok: #9CCB84;
+  --warn: #E0B45C;
+  --bad: #E08B72;
+  --err: #E08B72;
+  --rail-bg: #241A13;
+  --card: #2A1F17;        /* الكروت أفتح درجة من الخلفية، مش أسود */
+  --card-2: #342619;
+  --on-accent: #22160C;
+  --sh: 0 8px 22px rgba(60, 30, 10, .28);
+  --sh-sm: 0 2px 8px rgba(60, 30, 10, .18);
+  --gray-1: #C6B2A0;
+  --gray-2: #B9A18C;
+  color-scheme: dark;
+}
+
+html[data-skin="tea"] {
+  --bg: #F7EEE2;          /* كريمي دافي */
+  --surface: #FFF8EF;
+  --surface-2: #FFFDF8;
+  --text: #2A1B12;        /* تباين 14.46 */
+  --ink: #2A1B12;
+  --muted: #7C6552;
+  --muted2: #7C6552;      /* تباين 4.76 */
+  --lemon: #8A5527;       /* كراميل غامق للنص على الكريمي */
+  --on-lemon: #FFF7EC;    /* تباين 5.8 */
+  --violet: #9C6532;
+  --violet2: #9C6532;
+  --hair: #E8DAC8;
+  --line2: #DCC9B4;
+  --ok: #4F7A3F;
+  --warn: #A9741F;
+  --bad: #B2452F;
+  --err: #B2452F;
+  --rail-bg: #FFF8EF;
+  --card: #FFF8EF;
+  --card-2: #FFFDF8;
+  --on-accent: #FFF7EC;
+  --sh: 0 8px 22px rgba(120, 80, 40, .14);
+  --sh-sm: 0 2px 8px rgba(120, 80, 40, .10);
+  --gray-1: #6B5645;
+  --gray-2: #7C6552;
+  color-scheme: light;
+}
+
+html[data-skin="classic"] {
+  --bg: #070707;
+  --surface: #121212;
+  --surface-2: #1A1A1A;
+  --text: #F2F2EA;
+  --ink: #F2F2EA;
+  --muted: #9C9C93;
+  --muted2: #9C9C93;
+  --lemon: #C8FF00;
+  --on-lemon: #0A0A0A;
+  --violet: #A78BFA;
+  --violet2: #A78BFA;
+  --hair: #242424;
+  --line2: #2E2E2E;
+  --ok: #8FBF7A;
+  --warn: #FFC53D;
+  --bad: #FF6B6B;
+  --err: #FF6B6B;
+  --gray-1: #B4B4AD;
+  --gray-2: #9C9C93;
+  --card: #121212;
+  --card-2: #1A1A1A;
+  --rail-bg: #0D0D0D;
+  color-scheme: dark;
+}
+
+
+/* ===== النسخ الفاتحة الحية: خلفية ورق، أخضر أساسي، وأحمر دافي للتنبيه =====
+   كل الألوان محسوبة: النص على الخلفية 15+، والباهت 5.4+، والأخضر والأحمر
+   بيعدّوا AA في الاتجاهين (على الخلفية الفاتحة وعلى الأبيض اللي جواهم). */
+html[data-skin="light-a"], html[data-skin="light-b"], html[data-skin="light-c"] {
+  --card: #FFFFFF;
+  --card-2: #FCFCF8;
+  --on-accent: #FFFFFF;
+  --on-lemon: #FFFFFF;
+  --ok: #0F7A42;
+  --warn: #8A5A00;
+  --bad: #C4392B;
+  --err: #C4392B;
+  --sh: 0 8px 22px rgba(20, 40, 25, .10);
+  --sh-sm: 0 2px 8px rgba(20, 40, 25, .08);
+  color-scheme: light;
+}
+html[data-skin="light-a"] {
+  --bg: #FAF9F4; --surface: #FFFFFF; --surface-2: #F4F5EE;
+  --text: #14201A; --ink: #14201A; --muted: #586A5F; --muted2: #586A5F;
+  --lemon: #0F7A42; --violet: #C4392B; --violet2: #C4392B;
+  --hair: #E4E7DF; --line2: #D6DBD0; --gray-1: #46564C; --gray-2: #586A5F;
+  --rail-bg: #FFFFFF;
+}
+html[data-skin="light-b"] {
+  --bg: #F3FAF6; --surface: #FFFFFF; --surface-2: #EDF6F0;
+  --text: #10241A; --ink: #10241A; --muted: #4C6A5A; --muted2: #4C6A5A;
+  --lemon: #0E7C43; --violet: #C4392B; --violet2: #C4392B;
+  --hair: #DCEAE0; --line2: #CBDDD2; --gray-1: #3F5C4C; --gray-2: #4C6A5A;
+  --rail-bg: #FFFFFF;
+}
+html[data-skin="light-c"] {
+  --bg: #FFF9F3; --surface: #FFFFFF; --surface-2: #FDF3E9;
+  --text: #1E1A14; --ink: #1E1A14; --muted: #6A6157; --muted2: #6A6157;
+  --lemon: #116B3A; --violet: #B8433A; --violet2: #B8433A;
+  --hair: #EFE3D5; --line2: #E4D5C4; --gray-1: #5A5248; --gray-2: #6A6157;
+  --rail-bg: #FFFFFF;
+}
+html[data-skin^="light"], html[data-skin^="light"] body, html[data-skin^="light"] #app {
+  background-color: var(--bg); color: var(--text);
+}
+html[data-skin^="light"] .rail { background: var(--rail-bg); border-inline-end: 1px solid var(--hair); }
+html[data-skin^="light"] .rail-brand { color: var(--lemon); }
+html[data-skin^="light"] .card,
+html[data-skin^="light"] .outline-card,
+html[data-skin^="light"] .confirm-card,
+html[data-skin^="light"] .sheet,
+html[data-skin^="light"] .nowcard,
+html[data-skin^="light"] .auth-card,
+html[data-skin^="light"] .pickbox {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FCFCF8 100%);
+  border: 1px solid var(--hair); color: var(--text);
+}
+html[data-skin^="light"] .tabbar { background: var(--bg); border-top: 1px solid var(--hair); }
+html[data-skin^="light"] .tabbar a { color: var(--muted2); }
+html[data-skin^="light"] .tabbar a.on, html[data-skin^="light"] .tabbar a.on svg { color: var(--lemon); }
+html[data-skin^="light"] .ctabar { background: linear-gradient(to top, var(--bg) 55%, rgba(250, 249, 244, 0)); }
+html[data-skin^="light"] .cta-btn { background: var(--lemon); color: #FFFFFF; box-shadow: 0 2px 10px rgba(15, 122, 66, .22); }
+html[data-skin^="light"] .topband { background: var(--lemon); color: #FFFFFF; }
+html[data-skin^="light"] .chip,
+html[data-skin^="light"] .dd-btn,
+html[data-skin^="light"] .numf-b,
+html[data-skin^="light"] .numf-i,
+html[data-skin^="light"] .numf-p { background: #FFFFFF; color: var(--text); border-color: var(--line2); }
+html[data-skin^="light"] .chip.on,
+html[data-skin^="light"] .numf-p.on { background: var(--lemon); color: #FFFFFF; border-color: var(--lemon); }
+html[data-skin^="light"] .chipst { border-color: var(--line2); color: var(--text); background: transparent; }
+html[data-skin^="light"] .chipst.live { background: transparent; border-color: var(--lemon); color: var(--lemon); }
+html[data-skin^="light"] .chipst.off { color: var(--muted2); border-color: var(--line2); }
+html[data-skin^="light"] .searchbar { background: #FFFFFF; border: 1px solid var(--hair); }
+html[data-skin^="light"] .frow2:hover, html[data-skin^="light"] .srow2:hover { background: rgba(15, 122, 66, .05); }
+html[data-skin^="light"] .tabbar a.on { background: rgba(15, 122, 66, .08); }
+html[data-skin^="light"] .rail-link.on { background: rgba(15, 122, 66, .08); color: var(--lemon); }
+
+
+/* ===== دفا النسخة الفاتحة: خلفية بتدرّج خفيف، شريط أفتح، ولمسة كورال ===== */
+html[data-skin^="light"], html[data-skin^="light"] body {
+  background-image: linear-gradient(180deg, #FBF8F2 0%, #F7FBF6 100%);
+  background-attachment: fixed;
+}
+html[data-skin^="light"] .topband {
+  background: #F1F7F1; color: var(--text);
+  border: 1px solid rgba(15, 122, 66, .22); box-shadow: none;
+}
+html[data-skin^="light"] .topband .sep { opacity: .35; }
+html[data-skin^="light"] .bignum { color: var(--text); }
+html[data-skin^="light"] .meter i { background: var(--lemon); }
+html[data-skin^="light"] .flame { color: #E2654F; }
+html[data-skin^="light"] .streakrow { color: var(--text); }
+html[data-skin^="light"] .streakrow .flame { color: #E2654F; }
+
+/* الرمادي المتدرّج في المكوّنات كان مكتوب بالكود، هنا بيرجع للمتغير بتاع الثيم */
+.srow2-m, .srow2-clock, .numf-u, .file-meta, .oc-m, .state-note, .kv span, .dd-t,
+.srow2-who, .fm, .sub, .muted, .small, .tabbar a, .rail-sub, .rail-link .num {
+  color: var(--gray-2);
+}
+.srow2-t, .file-t, .dd-btn, .btn-line, .link-v, .kv b {
+  color: var(--text);
+}
+
+/* الخلفيات: بنثبتها هنا لأن ملفات قديمة بتحدد أسود/أبيض ثابت */
+html[data-skin="coffee"], html[data-skin="coffee"] body, html[data-skin="coffee"] #app {
+  background-color: #1E1510; color: #F5E9DA;
+}
+html[data-skin="tea"], html[data-skin="tea"] body, html[data-skin="tea"] #app {
+  background-color: #F7EEE2; color: #2A1B12;
+}
+
+/* الشريط الجانبي بنفس دفا الخلفية، مش أسود */
+html[data-skin="coffee"] .rail { background: #241A13; border-inline-end: 1px solid var(--hair); }
+html[data-skin="coffee"] .rail-brand { color: var(--lemon); }
+html[data-skin="tea"] .rail { background: #FFF8EF; border-inline-end: 1px solid var(--hair); }
+html[data-skin="tea"] .rail-brand { color: var(--lemon); }
+
+/* الكروت: أفتح درجة من الخلفية + تدرّج دافي خفيف بدل السواد */
+html[data-skin="coffee"] .card,
+html[data-skin="coffee"] .outline-card,
+html[data-skin="coffee"] .confirm-card,
+html[data-skin="coffee"] .sheet,
+html[data-skin="coffee"] .nowcard {
+  background: linear-gradient(180deg, #2C2018 0%, #251B14 100%);
+  border-color: var(--hair); color: var(--text);
+}
+html[data-skin="tea"] .card,
+html[data-skin="tea"] .outline-card,
+html[data-skin="tea"] .confirm-card,
+html[data-skin="tea"] .sheet,
+html[data-skin="tea"] .nowcard {
+  background: linear-gradient(180deg, #FFF9F1 0%, #FCF1E4 100%);
+  border-color: var(--hair); color: var(--text);
+}
+
+/* أي رمادي بارد متبقّي في الصفوف يبقى دافي */
+.srow2-m { color: var(--gray-2); }
+.srow2-who { color: var(--gray-2); }
+
+/* التاب بار والـCTA بلون الصفحة نفسه */
+html[data-skin="coffee"] .tabbar { background: #1E1510; border-top: 1px solid var(--hair); }
+html[data-skin="coffee"] .tabbar a { color: var(--gray-2); }
+html[data-skin="coffee"] .tabbar a.on, html[data-skin="coffee"] .tabbar a.on svg { color: var(--lemon); }
+html[data-skin="coffee"] .ctabar { background: linear-gradient(to top, #1E1510 55%, rgba(30,21,16,0)); }
+html[data-skin="coffee"] .cta-btn { background: var(--lemon); color: var(--on-lemon); }
+
+html[data-skin="tea"] .topband { background: var(--lemon); color: var(--on-lemon); }
+html[data-skin="tea"] .cta-btn { background: var(--lemon); color: var(--on-lemon); }
+html[data-skin="tea"] .tabbar { background: #F7EEE2; border-top: 1px solid var(--hair); }
+html[data-skin="tea"] .tabbar a { color: var(--gray-2); }
+html[data-skin="tea"] .tabbar a.on, html[data-skin="tea"] .tabbar a.on svg { color: var(--lemon); }
+html[data-skin="tea"] .ctabar { background: linear-gradient(to top, #F7EEE2 55%, rgba(247,238,226,0)); }
+html[data-skin="tea"] .chip,
+html[data-skin="tea"] .dd-btn,
+html[data-skin="tea"] .numf-b,
+html[data-skin="tea"] .numf-i,
+html[data-skin="tea"] .numf-p { background: transparent; color: var(--text); border-color: var(--line2); }
+html[data-skin="tea"] .chip.on,
+html[data-skin="tea"] .numf-p.on { background: var(--lemon); color: var(--on-lemon); border-color: var(--lemon); }
+
+/* شيب الحالة: ألوان دافية مقروءة في الثيمين */
+.chipst { border: 1px solid var(--line2); color: var(--text); background: transparent; }
+.chipst.live { background: transparent; border-color: var(--lemon); color: var(--lemon); }
+html[data-skin="tea"] .chipst.live { color: #8A5527; border-color: #8A5527; }
+
+/* ===== laptop.css ===== */
+/* ===== لاب (1024+): عمود واحد 720px، رأس واحد، كارت واحد، وزر جوه المحتوى =====
+   القاعدة الأساسية: كل حاجة في الرئيسية بتتبع نفس عمود المحتوى، مفيش عنصر
+   طاير على جنب، ومفيش مسافة رأسية أكبر من 32px بين أي بلوك والتاني. */
+
+@media (min-width: 1024px) {
+  /* العمود: 720px في وسط المساحة اللي جنب الشريط الجانبي */
+  .page { max-width: 720px; margin-inline: auto; padding: 22px 24px 64px; }
+
+  /* الحالات الفاضية ما تاخدش نص الشاشة: مفيش فراغ رأسي أكبر من 32px */
+  .state-note { min-height: 0; padding: 8px 0; }
+  .state-b { min-height: 120px; }
+
+  /* الرئيسية: تسلسل واحد بمسافات متساوية (14px) بدل هوامش كل عنصر لوحده */
+  .page.home { display: flex; flex-direction: column; gap: 14px; }
+  .page.home > * { margin-top: 0; margin-bottom: 0; }
+  .page.home > .section { margin-top: 8px; }      /* 14 + 8 = 22px، أقل من 32 */
+  body.has-cta .page.home { padding-bottom: 32px; } /* الزر بقى جوه المحتوى */
+  /* الصفحة القصيرة: الزر يقعد في آخر الشاشة، مش يبان سايب فراغ تحته */
+  .page.home { min-height: calc(100vh - 32px); }
+  .page.home > .ctabar { margin-top: auto; }
+
+  /* الرأس: العنوان والرقم على سطر واحد بمسافة 16px من أول السطر */
+  .headrow { justify-content: flex-start; align-items: flex-end; gap: 16px; }
+  .headrow .head { flex: 0 0 auto; }
+  .headrow .bignum { font-size: 40px; line-height: 1; }
+  .headrow .bignum-l { margin-top: 4px; }
+  .h1 { font-size: 44px; line-height: 1.15; }
+  .livebar { padding: 4px 0 0; font-size: 15.5px; }
+
+  /* الحروف أكبر خطوة على اللابتوب: العمود 720px يتحمل نص أوضح من الموبايل */
+  .page { font-size: 16.5px; }
+  .srow2-t, .ft { font-size: 19px; }
+  .srow2-m, .fm { font-size: 14.5px; }
+  .section { font-size: 13.5px; letter-spacing: .02em; }
+  .bignum { font-size: 44px; }
+  .bignum-l { font-size: 11.5px; }
+  .state-note, .state-b { font-size: 16px; }
+
+  /* كارت الجلسة الشغالة: إطار واحد حوالين الاسم والوقت والأزرار */
+  .nowcard {
+    border: 1px solid var(--hair); border-radius: 2px;
+    padding: 14px 16px; background: rgba(255, 255, 255, .02);
+  }
+  .nowcard .srow2 { border-bottom: 0; padding: 0; align-items: center; }
+  .nowcard .srow2-clock { font-size: 26px; order: 2; margin-inline-start: 12px; }
+  .nowcard .srow2-b { order: 1; }
+
+  /* الزر الأساسي: 48px بالظبط، بعرض العمود، جوه تسلسل المحتوى */
+  .ctabar { position: static; inset-inline-start: auto; background: none; padding: 0; }
+  .cta-btn { max-width: none; width: 100%; height: 48px; min-height: 0; }
+
+  /* صفوف الإعدادات: اللابل والتحكم جنب بعض من اليمين، مش على طرفي الشاشة */
+  .set-row { justify-content: flex-start; gap: 16px; }
+
+  /* المكتبة: كل ملف كارت مستقل بدل صف ملزوق بخط تحته */
+  .page > .frow2 {
+    border: 1px solid var(--hair); border-radius: var(--r-card);
+    background: var(--card); padding: 14px 16px; margin: 0 0 10px;
+  }
+  /* الفلاتر: أزرار منفصلة مدوّرة بدل شريط مقسّم */
+  .fdroprow { gap: 10px; }
+  .fdroprow .dd-btn { flex: 1 1 0; border-radius: var(--r-inp); background: var(--card); border: 1px solid var(--hair); }
+
+  /* شاشة الدخول: من غير شريط جانبي خالص */
+  body.auth { display: block; }
+  body.auth .rail { display: none; }
+  body.auth #app { grid-column: auto; }
+}
+
+/* شيب الحالة جنب عنوان الجلسة (سطر واحد) */
+.srow2-tl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ===== warm.css ===== */
+/* ===== «حب» في التصميم: حواف مدوّرة، ضوء دافي، وظل ناعم =====
+   القاعدة: مفيش زاوية حادة، مفيش أبيض ناصع ولا أسود ناصع، ومفيش حدود سودا صلبة.
+   كل حاجة بتتحرك في 200ms ease-out، فالانتقال ناعم مش قافز. */
+
+:root {
+  --r-card: 16px;
+  --r-btn: 12px;
+  --r-inp: 10px;
+  --r-chip: 12px;
+  --shadow-warm: 0 2px 8px rgba(60, 30, 10, .18);
+  --shadow-warm-lg: 0 6px 20px rgba(60, 30, 10, .22);
+  --ease: 200ms ease-out;
+}
+
+/* الكروت: مدوّرة، أفتح من الخلفية، وفيها تدرّج دافي من فوق لتحت */
+.card, .outline-card, .confirm-card, .sheet, .nowcard, .auth-card, .goalbox, .upload-box, .pickbox {
+  border-radius: var(--r-card);
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow-warm);
+}
+html[data-skin="coffee"] .card,
+html[data-skin="coffee"] .outline-card,
+html[data-skin="coffee"] .confirm-card,
+html[data-skin="coffee"] .sheet,
+html[data-skin="coffee"] .nowcard,
+html[data-skin="coffee"] .auth-card,
+html[data-skin="coffee"] .pickbox {
+  background: linear-gradient(180deg, #2E2219 0%, #261C15 100%);
+}
+html[data-skin="tea"] .card,
+html[data-skin="tea"] .outline-card,
+html[data-skin="tea"] .confirm-card,
+html[data-skin="tea"] .sheet,
+html[data-skin="tea"] .nowcard,
+html[data-skin="tea"] .auth-card,
+html[data-skin="tea"] .pickbox {
+  background: linear-gradient(180deg, #FFFAF3 0%, #FBF0E2 100%);
+}
+
+/* الأزرار: 12px، والزر الأساسي عليه ظل دافي خفيف */
+.cta-btn, .btn, .btn-line, .chip, .chipst, .numf-b, .numf-p, button, .msg-retry {
+  border-radius: var(--r-btn);
+  transition: background-color var(--ease), color var(--ease), border-color var(--ease),
+    box-shadow var(--ease), transform var(--ease), opacity var(--ease);
+}
+.cta-btn { box-shadow: 0 2px 10px rgba(120, 70, 20, .22); }
+.cta-btn:active, .btn:active, .chip:active, .numf-b:active { transform: translateY(1px); }
+
+/* الحقول: 10px */
+.inp, input, textarea, .dd-btn, .searchbar input, .composer input {
+  border-radius: var(--r-inp);
+}
+
+/* الصفوف والصور الرمزية دايرية ناعمة */
+.av, .av-lg, .sysbar-av, .rail-ic { border-radius: 50%; overflow: hidden; }
+.chiprow .chip, .fdroprow .chip { border-radius: var(--r-chip); }
+
+/* أيقونات التاب بار والشريط الجانبي: خلفية دايرية عند التفاعل */
+.tabbar a, .rail-link {
+  border-radius: var(--r-btn);
+  transition: background-color var(--ease), color var(--ease);
+}
+.tabbar a.on { background: rgba(217, 160, 91, .10); }
+html[data-skin="tea"] .tabbar a.on { background: rgba(138, 85, 39, .10); }
+.rail-link.on { background: rgba(217, 160, 91, .10); border-radius: var(--r-btn); }
+html[data-skin="tea"] .rail-link.on { background: rgba(138, 85, 39, .10); }
+
+/* الحاويات الكبيرة: مفيش زوايا حادة */
+.topband { border-radius: var(--r-card); box-shadow: var(--shadow-warm); }
+.ctabar, .tabbar, .statebar { border-radius: 0; }
+.meter { border-radius: 999px; }
+.meter i { border-radius: 999px; }
+.searchbar, .fdroprow { border-radius: var(--r-card); }
+
+/* الصور والملفات في المكتبة */
+.frow2, .srow2 { border-radius: var(--r-btn); transition: background-color var(--ease); }
+.frow2:hover, .srow2:hover { background: rgba(217, 160, 91, .06); }
+html[data-skin="tea"] .frow2:hover, html[data-skin="tea"] .srow2:hover { background: rgba(138, 85, 39, .06); }
+
+/* مفيش أبيض ناصع ولا أسود ناصع في الوضع الغامق */
+html[data-skin="coffee"] .cta-btn { color: var(--on-lemon); }
+html[data-skin="coffee"] .card, html[data-skin="coffee"] .sheet { color: var(--text); }
+
+/* الحركة ناعمة في التنقلات */
+.page, #app { transition: opacity 160ms ease-out; }
+
+/* الحالات الفاضية ما تاخدش نص الشاشة: سطر واضح بدل فراغ كبير */
+.state-note { min-height: 0; padding: 10px 0; }
+.state-b { min-height: 120px; }
