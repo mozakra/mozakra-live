@@ -140,6 +140,10 @@
 .sysbar { position: fixed; inset-inline: 0; top: 0; z-index: 40;
   background: rgba(216,255,62,.14); border-bottom: 1px solid var(--lemon);
   padding: 8px var(--pad, 16px); backdrop-filter: blur(6px); }
+/* جوه الروم الشريط بيدخل الـflow فوق المحتوى بدل ما يطفو فوق العنوان */
+body.in-room .sysbar { position: static; inset-inline: auto; z-index: auto;
+  flex: 0 0 auto; border: 1px solid var(--lemon); border-radius: 12px;
+  padding: 8px 12px; margin: 0 0 2px; }
 .sysbar-row { display: flex; align-items: center; gap: 12px; justify-content: space-between;
   padding: 4px 0; }
 .sysbar-t { font-size: 13px; line-height: 1.5; color: var(--ink); }
@@ -322,11 +326,16 @@ body.has-newver .page { padding-top: calc(var(--newver-h, 40px) + 16px); }
 /* جوه الغرفة مفيش تاب بار، والزرار بيتثبت على آخر الشاشة على كل المقاسات
    (sticky مش بتنفع مع صفحة قصيرة مفيش فيها سكرول) */
 /* نفس هامش صفحة الروم 16px على شاشة الملخص، والزرار بعرض الحاوية مش الشاشة */
-body.in-room .page--plain.has-cta { padding-inline: 16px; }
+body.in-room .page--plain.has-cta { padding-inline: 16px; padding-bottom: 0;
+  gap: 10px; overflow-y: auto; overscroll-behavior: contain; }
+/* المسافات جاية من الـgap، فبنلغي هوامش الأبناء عشان مايتضاعفش */
+body.in-room .page--plain.has-cta > * { margin-top: 0; margin-bottom: 0; }
+/* الشات بياخد المساحة الفاضلة، وأرضية معقولة عشان ميتقلّصش لشريحة */
+body.in-room .page--plain.has-cta #chat-box.chat-list { flex: 1 1 auto; min-height: 300px; }
+/* الزرار في الـflow تحت الشات مش ثابت فوق المحتوى */
 body.in-room .page--plain.has-cta .ctabar {
-  position: fixed; left: 16px; right: 16px; bottom: 0; z-index: 30;
-  padding: 8px 0 calc(12px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to top, var(--bg) 65%, rgba(250, 249, 244, 0));
+  position: static; flex: 0 0 auto; z-index: auto;
+  padding: 4px 0 calc(10px + env(safe-area-inset-bottom, 0px)); background: none;
 }
 body.in-room .page--plain.has-cta .cta-btn { max-width: 592px; margin-inline: auto; height: 48px; }
 
