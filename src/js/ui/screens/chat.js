@@ -10,6 +10,9 @@ import { CONFIG } from '../../lib/config.js';
 import { t12 } from '../../lib/format.js';
 import { listMessages, sendMessage } from '../../data/chat.js';
 
+// أول تركيب بعد تحميل الصفحة: ننزل لآخر الشات. أي إعادة رسم بعد كده بتحافظ على المكان.
+let firstMount = true;
+
 /** بلوك الشات: الرسايل + مربع الكتابة الثابت تحت */
 export function chatBlock(ctx, sessionId) {
   // صاحب الجلسة مش في قايمة الأعضاء، فهو منضم بطبيعته
@@ -65,6 +68,10 @@ export function mountChat(root, ctx, sessionId, opts) {
    * ده اللي بيمنع إن الصفحة تنزل لتحت لوحدها مع أي إعادة رسم.
    */
   const SCROLL_KEY = 'sesh.chat.scroll:' + sessionId;
+  if (firstMount) {
+    firstMount = false;
+    try { sessionStorage.removeItem(SCROLL_KEY); } catch (e) {}
+  }
 
   /** هل المستخدم واقف على آخر الشات؟ (بهامش 80px جوه الحاوية) */
   function nearBottom() {
