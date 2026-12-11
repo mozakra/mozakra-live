@@ -634,6 +634,10 @@ function mount(root, ctx, sessionId, member, closed) {
       document.documentElement.style.setProperty('--vvh', h + 'px');
       const kb = h < window.innerHeight - 120;
       document.body.classList.toggle('kb', kb);
+      // ارتفاع الكيبورد = الفرق بين الشاشة الكاملة والمساحة الظاهرة.
+      // العناصر المثبتة (زرار «نزّل لآخر رسالة») بتتحسب من الشاشة الكاملة،
+      // فكانت بتقعد تحت الكيبورد وتظهر مقصوصة من الجنب.
+      document.documentElement.style.setProperty('--kb-h', Math.max(0, Math.round(window.innerHeight - h)) + 'px');
       if (kb) {
         const box = document.getElementById('chat-box');
         if (box) box.scrollTop = box.scrollHeight;
@@ -646,6 +650,7 @@ function mount(root, ctx, sessionId, member, closed) {
       vv.removeEventListener('resize', applyVvh);
       vv.removeEventListener('scroll', applyVvh);
       document.documentElement.style.removeProperty('--vvh');
+      document.documentElement.style.removeProperty('--kb-h');
       document.body.classList.remove('kb');
     });
   }

@@ -342,6 +342,13 @@ body.in-room .page > * { flex: 0 0 auto; min-height: 0; }
 body.in-room #chat-box.chat-list { flex: 1 1 auto; min-height: 120px; max-height: none;
   overflow-y: auto; overscroll-behavior: contain; }
 /* مربع الكتابة آخر عنصر في الـflex، مش ثابت فوق المحتوى */
+/* الكيبورد مفتوح (body.kb من JS): الشات ياخد المساحة، والعناصر الديكورية
+   (الاقتباس/تفاصيل/خروج) تتشال مؤقتًا عشان مكان الكتابة وآخر رسالة يفضلوا ظاهرين. */
+body.kb .page .room-quote, body.kb .page .room-more, body.kb .page .btn-line { display: none; }
+body.kb #chat-box.chat-list { min-height: 0; }
+/* زرار «نزّل لآخر رسالة» مثبّت من الشاشة الكاملة — بنرفعه بقدر الكيبورد */
+body.kb .jump-latest { bottom: calc(var(--kb-h, 0px) + 72px); }
+
 body.in-room .composer { position: static; inset-inline: auto; width: auto; margin: 8px 0 0;
   padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
 /* «تفاصيل»: مطوي افتراضيًا، ولو اتفتح بيسكرول جواه عشان مايزحمش الشات */
