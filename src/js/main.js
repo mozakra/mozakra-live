@@ -64,8 +64,8 @@ function paintRail(active) {
 
 /** التبديل بين الشكل الجديد والكلاسيك (مش معروض للمستخدم العادي) */
 function toggleSkin() {
-  const now = document.documentElement.getAttribute('data-skin') === 'classic' ? 'light-a' : 'classic';
-  setTheme(now);
+  const isDark = document.documentElement.getAttribute('data-skin') === 'dark';
+  setTheme(isDark ? 'light' : 'dark');
 }
 
 /** اسم التبويب النشط من المسار */

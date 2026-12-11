@@ -81,3 +81,37 @@
    بره الصندوق، فالطالب مش عارف إن فيه مواد تانية. اللف مضمون في أي عرض. */
 .page.home .chiprow { flex-wrap: wrap; overflow-x: visible; }
 .page.home .chiprow .chip { white-space: normal; }
+
+/* ===== v-4f85fb5c+ : الغرفة، الشات، والفقاعة الفاشلة ===== */
+
+/* الفقاعة الفاشلة: لازم تبان فاشلة، والزرار مقروء و44px */
+.msg-fail { background: var(--surface-2); border: 1px solid var(--err); }
+.msg-fail .msg-b, .msg-fail .msg-h, .msg-fail .msg-t { color: var(--ink); }
+.msg-fail .msg-h { color: var(--err); }
+.msg-retry { min-height: 44px; min-width: 44px; margin-top: 8px; padding: 0 16px;
+  background: transparent; border: 1px solid var(--err); color: var(--err);
+  border-radius: 2px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.msg-retry:hover { background: var(--err); color: var(--surface); }
+
+/* أيقونة قفل الجلسة في الهيدر (بدل زرار نص في نص الشاشة) */
+.rhead-x { width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  background: none; border: 1px solid transparent; border-radius: 2px;
+  color: var(--muted2); cursor: pointer; }
+.rhead-x svg { width: 20px; height: 20px; display: block; }
+.rhead-x:hover { color: var(--ink); border-color: var(--hair); }
+
+/* شريط الكتابة يقعد جوه عمود المحتوى على التابلت واللاب */
+@media (min-width: 768px) {
+  .composer, .actionbar { max-width: 560px; }
+}
+@media (min-width: 1024px) {
+  .composer, .actionbar {
+    inset-inline-start: 248px; inset-inline-end: 0;
+    max-width: 560px; margin-inline: auto; padding-inline: 24px;
+  }
+  /* الغرفة: السايدبار يختفي، والمحتوى ياخد الشاشة، وشريط الكتابة يتوسّط */
+  body.in-room { grid-template-columns: 1fr; }
+  body.in-room .rail { display: none; }
+  body.in-room #app { grid-column: 1; }
+  body.in-room .composer, body.in-room .actionbar { inset-inline-start: 0; inset-inline-end: 0; }
+}

@@ -174,6 +174,7 @@ export const DESIGN_AR = {
   'd.closedNow': 'قفلت',
   'd.periodOf': 'الفترة {a} من {b}',
   'd.breakNext': 'بعدها راحة {n} دقايق',
+  'd.endsAfter': 'بعدها نهاية الجلسة',
   'd.breakNow': 'دلوقتي وقت الراحة',
   'd.breakLabel': 'راحة',
   'd.skipBreak': 'تخطى الراحة',

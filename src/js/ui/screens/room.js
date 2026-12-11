@@ -82,7 +82,11 @@ function roomHead(ctx, closed) {
       '<div class="rhead-m">' + esc(meta) + (closed ? ' · ' + esc(t('d.locked')) : '') + '</div>' +
     '</div>' +
     '<div class="rhead-side">' +
-      '<span class="rhead-of">' + esc(t('d.ofMinutes', { n: num(s.period_minutes) })) + '</span>' +
+      (s.owner_id === ctx.me.id && !closed
+        ? '<button type="button" class="rhead-x" data-close="1" aria-label="' +
+            esc(t('session.close')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+            'stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+        : '') +
     '</div>' +
   '</div><div class="rhead-line"></div>';
 }
@@ -181,8 +185,9 @@ function liveBody(ctx, sessionId) {
       : '<div class="room-lines"><span><b>' +
           esc(t('d.periodOf', { a: st.index, b: st.total })) + '</b> · ' +
           esc(countOf(ctx.session.period_minutes, 'minute')) +
-          '</span><span>' + esc(t('d.breakNext', { n: num(ctx.session.break_minutes || 0) })) +
-          '</span></div>') +
+          '</span>' + (st.total > 1 && st.index < st.total
+            ? '<span>' + esc(t('d.breakNext', { n: num(ctx.session.break_minutes || 0) })) + '</span>'
+            : '<span>' + esc(t('d.endsAfter')) + '</span>') + '</div>') +
     lineHtml(moment, ctx.me && ctx.me.full_name, sessionId + ':' + moment) +
     membersBlock(ctx, false) +
     (f && f.title ? '<div class="outline-card"><div><div class="oc-t">' + esc(f.title) + '</div>' +
@@ -253,8 +258,6 @@ export function view(ctx, sessionId) {
     (!member ? entryBlock(ctx, closed) : '') +
     (closed ? '<button type="button" class="btn-lemon mt" data-open-period data-goal="' +
       esc(s.goal || '') + '">' + esc(t('d.openPeriod')) + '</button>' : '') +
-    (mine && !closed ? '<button type="button" class="room-close" data-close="1">' +
-      esc(t('session.close')) + '</button>' : '') +
     '</div>' + bar;
 
   return {

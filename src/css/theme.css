@@ -1,97 +1,7 @@
-/**
- * ثيمين دافيين بأسماء القهوة والشاي: «قهوة» بنّي غامق دافي، و«شاي» كريمي دافي.
- * الهدف: ضوء ودفا، مفيش أسود مزرق ولا رمادي بارد، والتباين AA في كل حالة.
- * المتغيرات هنا بتحل محل اللي في :root، فأي عنصر بيقرا من متغير بيتغيّر معاه.
- */
-html[data-skin="coffee"] {
-  --bg: #1E1510;          /* بنّي غامق دافي مش أسود */
-  --surface: #2A1F17;     /* الكروت أفتح درجة من الخلفية */
-  --surface-2: #342619;
-  --text: #F5E9DA;        /* تباين 15.0 */
-  --ink: #F5E9DA;
-  --muted: #B9A18C;
-  --muted2: #B9A18C;      /* تباين 7.3 */
-  --lemon: #D9A05B;       /* كراميل دافي مش برتقالي حاد */
-  --on-lemon: #22160C;    /* تباين 7.68 */
-  --violet: #E7C49A;
-  --violet2: #E7C49A;
-  --hair: #362820;
-  --line2: #45332A;
-  --ok: #9CCB84;
-  --warn: #E0B45C;
-  --bad: #E08B72;
-  --err: #E08B72;
-  --rail-bg: #241A13;
-  --card: #2A1F17;        /* الكروت أفتح درجة من الخلفية، مش أسود */
-  --card-2: #342619;
-  --on-accent: #22160C;
-  --sh: 0 8px 22px rgba(60, 30, 10, .28);
-  --sh-sm: 0 2px 8px rgba(60, 30, 10, .18);
-  --gray-1: #C6B2A0;
-  --gray-2: #B9A18C;
-  color-scheme: dark;
-}
-
-html[data-skin="tea"] {
-  --bg: #F7EEE2;          /* كريمي دافي */
-  --surface: #FFF8EF;
-  --surface-2: #FFFDF8;
-  --text: #2A1B12;        /* تباين 14.46 */
-  --ink: #2A1B12;
-  --muted: #7C6552;
-  --muted2: #7C6552;      /* تباين 4.76 */
-  --lemon: #8A5527;       /* كراميل غامق للنص على الكريمي */
-  --on-lemon: #FFF7EC;    /* تباين 5.8 */
-  --violet: #9C6532;
-  --violet2: #9C6532;
-  --hair: #E8DAC8;
-  --line2: #DCC9B4;
-  --ok: #4F7A3F;
-  --warn: #A9741F;
-  --bad: #B2452F;
-  --err: #B2452F;
-  --rail-bg: #FFF8EF;
-  --card: #FFF8EF;
-  --card-2: #FFFDF8;
-  --on-accent: #FFF7EC;
-  --sh: 0 8px 22px rgba(120, 80, 40, .14);
-  --sh-sm: 0 2px 8px rgba(120, 80, 40, .10);
-  --gray-1: #6B5645;
-  --gray-2: #7C6552;
-  color-scheme: light;
-}
-
-html[data-skin="classic"] {
-  --bg: #070707;
-  --surface: #121212;
-  --surface-2: #1A1A1A;
-  --text: #F2F2EA;
-  --ink: #F2F2EA;
-  --muted: #9C9C93;
-  --muted2: #9C9C93;
-  --lemon: #C8FF00;
-  --on-lemon: #0A0A0A;
-  --violet: #A78BFA;
-  --violet2: #A78BFA;
-  --hair: #242424;
-  --line2: #2E2E2E;
-  --ok: #8FBF7A;
-  --warn: #FFC53D;
-  --bad: #FF6B6B;
-  --err: #FF6B6B;
-  --gray-1: #B4B4AD;
-  --gray-2: #9C9C93;
-  --card: #121212;
-  --card-2: #1A1A1A;
-  --rail-bg: #0D0D0D;
-  color-scheme: dark;
-}
-
-
 /* ===== النسخ الفاتحة الحية: خلفية ورق، أخضر أساسي، وأحمر دافي للتنبيه =====
    كل الألوان محسوبة: النص على الخلفية 15+، والباهت 5.4+، والأخضر والأحمر
    بيعدّوا AA في الاتجاهين (على الخلفية الفاتحة وعلى الأبيض اللي جواهم). */
-html[data-skin="light-a"], html[data-skin="light-b"], html[data-skin="light-c"] {
+html[data-skin="light-a"]{
   --card: #FFFFFF;
   --card-2: #FCFCF8;
   --on-accent: #FFFFFF;
@@ -103,8 +13,7 @@ html[data-skin="light-a"], html[data-skin="light-b"], html[data-skin="light-c"] 
   --sh: 0 8px 22px rgba(20, 40, 25, .10);
   --sh-sm: 0 2px 8px rgba(20, 40, 25, .08);
   color-scheme: light;
-}
-html[data-skin="light-a"] {
+}html[data-skin="light-a"]{
   /* --hair و--surface-2 كانوا 1.19 و1.04: الكارت مكانش باين */
   --bg: #FAF9F4; --surface: #FFFFFF; --surface-2: #EEEFE4;
   --text: #14201A; --ink: #14201A; --muted: #586A5F; --muted2: #586A5F;
@@ -113,154 +22,31 @@ html[data-skin="light-a"] {
   --hair: #C4CDB6; --line2: #D6DBD0; --gray-1: #46564C; --gray-2: #586A5F;
   --err: #B23A2A; --bad: #B23A2A;
   --rail-bg: #FFFFFF;
-}
-html[data-skin="light-b"] {
-  --bg: #F3FAF6; --surface: #FFFFFF; --surface-2: #EDF6F0;
-  --text: #10241A; --ink: #10241A; --muted: #4C6A5A; --muted2: #4C6A5A;
-  --lemon: #0E7C43; --violet: #C4392B; --violet2: #C4392B;
-  --hair: #DCEAE0; --line2: #CBDDD2; --gray-1: #3F5C4C; --gray-2: #4C6A5A;
-  --rail-bg: #FFFFFF;
-}
-html[data-skin="light-c"] {
-  --bg: #FFF9F3; --surface: #FFFFFF; --surface-2: #FDF3E9;
-  --text: #1E1A14; --ink: #1E1A14; --muted: #6A6157; --muted2: #6A6157;
-  --lemon: #116B3A; --violet: #B8433A; --violet2: #B8433A;
-  --hair: #EFE3D5; --line2: #E4D5C4; --gray-1: #5A5248; --gray-2: #6A6157;
-  --rail-bg: #FFFFFF;
-}
-html[data-skin^="light"], html[data-skin^="light"] body, html[data-skin^="light"] #app {
+}html[data-skin^="light"], html[data-skin^="light"] body, html[data-skin^="light"] #app{
   background-color: var(--bg); color: var(--text);
-}
-html[data-skin^="light"] .rail { background: var(--rail-bg); border-inline-end: 1px solid var(--hair); }
-html[data-skin^="light"] .rail-brand { color: var(--lemon); }
-html[data-skin^="light"] .card,
-html[data-skin^="light"] .outline-card,
-html[data-skin^="light"] .confirm-card,
-html[data-skin^="light"] .sheet,
-html[data-skin^="light"] .nowcard,
-html[data-skin^="light"] .auth-card,
-html[data-skin^="light"] .pickbox {
+}html[data-skin^="light"] .rail{ background: var(--rail-bg); border-inline-end: 1px solid var(--hair); }html[data-skin^="light"] .rail-brand{ color: var(--lemon); }html[data-skin^="light"] .card, html[data-skin^="light"] .outline-card, html[data-skin^="light"] .confirm-card, html[data-skin^="light"] .sheet, html[data-skin^="light"] .nowcard, html[data-skin^="light"] .auth-card, html[data-skin^="light"] .pickbox{
   background: linear-gradient(180deg, #FFFFFF 0%, #FCFCF8 100%);
   border: 1px solid var(--hair); color: var(--text);
-}
-html[data-skin^="light"] .tabbar { background: var(--bg); border-top: 1px solid var(--hair); }
-html[data-skin^="light"] .tabbar a { color: var(--muted2); }
-html[data-skin^="light"] .tabbar a.on, html[data-skin^="light"] .tabbar a.on svg { color: var(--lemon); }
-html[data-skin^="light"] .ctabar { background: linear-gradient(to top, var(--bg) 55%, rgba(250, 249, 244, 0)); }
-html[data-skin^="light"] .cta-btn { background: var(--lemon); color: #FFFFFF; box-shadow: 0 2px 10px rgba(15, 122, 66, .22); }
-html[data-skin^="light"] .topband { background: var(--lemon); color: #FFFFFF; }
-html[data-skin^="light"] .chip,
-html[data-skin^="light"] .dd-btn,
-html[data-skin^="light"] .numf-b,
-html[data-skin^="light"] .numf-i,
-html[data-skin^="light"] .numf-p { background: #FFFFFF; color: var(--text); border-color: var(--line2); }
-html[data-skin^="light"] .chip.on,
-html[data-skin^="light"] .numf-p.on { background: var(--lemon); color: #FFFFFF; border-color: var(--lemon); }
-html[data-skin^="light"] .chipst { border-color: var(--line2); color: var(--text); background: transparent; }
-html[data-skin^="light"] .chipst.live { background: transparent; border-color: var(--lemon); color: var(--lemon); }
-html[data-skin^="light"] .chipst.off { color: var(--muted2); border-color: var(--line2); }
-html[data-skin^="light"] .searchbar { background: #FFFFFF; border: 1px solid var(--hair); }
-html[data-skin^="light"] .frow2:hover, html[data-skin^="light"] .srow2:hover { background: rgba(15, 122, 66, .05); }
-html[data-skin^="light"] .tabbar a.on { background: rgba(15, 122, 66, .08); }
-html[data-skin^="light"] .rail-link.on { background: rgba(15, 122, 66, .08); color: var(--lemon); }
-
-
-/* ===== دفا النسخة الفاتحة: خلفية بتدرّج خفيف، شريط أفتح، ولمسة كورال ===== */
-html[data-skin^="light"], html[data-skin^="light"] body {
+}html[data-skin^="light"] .tabbar{ background: var(--bg); border-top: 1px solid var(--hair); }html[data-skin^="light"] .tabbar a{ color: var(--muted2); }html[data-skin^="light"] .tabbar a.on, html[data-skin^="light"] .tabbar a.on svg{ color: var(--lemon); }html[data-skin^="light"] .ctabar{ background: linear-gradient(to top, var(--bg) 55%, rgba(250, 249, 244, 0)); }html[data-skin^="light"] .cta-btn{ background: var(--lemon); color: #FFFFFF; box-shadow: 0 2px 10px rgba(15, 122, 66, .22); }html[data-skin^="light"] .topband{ background: var(--lemon); color: #FFFFFF; }html[data-skin^="light"] .chip, html[data-skin^="light"] .dd-btn, html[data-skin^="light"] .numf-b, html[data-skin^="light"] .numf-i, html[data-skin^="light"] .numf-p{ background: #FFFFFF; color: var(--text); border-color: var(--line2); }html[data-skin^="light"] .chip.on, html[data-skin^="light"] .numf-p.on{ background: var(--lemon); color: #FFFFFF; border-color: var(--lemon); }html[data-skin^="light"] .chipst{ border-color: var(--line2); color: var(--text); background: transparent; }html[data-skin^="light"] .chipst.live{ background: transparent; border-color: var(--lemon); color: var(--lemon); }html[data-skin^="light"] .chipst.off{ color: var(--muted2); border-color: var(--line2); }html[data-skin^="light"] .searchbar{ background: #FFFFFF; border: 1px solid var(--hair); }html[data-skin^="light"] .frow2:hover, html[data-skin^="light"] .srow2:hover{ background: rgba(15, 122, 66, .05); }html[data-skin^="light"] .tabbar a.on{ background: rgba(15, 122, 66, .08); }html[data-skin^="light"] .rail-link.on{ background: rgba(15, 122, 66, .08); color: var(--lemon); }/* ===== دفا النسخة الفاتحة: خلفية بتدرّج خفيف، شريط أفتح، ولمسة كورال ===== */
+html[data-skin^="light"], html[data-skin^="light"] body{
   background-image: linear-gradient(180deg, #FBF8F2 0%, #F7FBF6 100%);
   background-attachment: fixed;
-}
-html[data-skin^="light"] .topband {
+}html[data-skin^="light"] .topband{
   background: #F1F7F1; color: var(--text);
   border: 1px solid rgba(15, 122, 66, .22); box-shadow: none;
-}
-html[data-skin^="light"] .topband .sep { opacity: .35; }
-html[data-skin^="light"] .bignum { color: var(--text); text-shadow: none; }
-/* لينكات الدخول الثانوية: #A8D900 على كارت فاتح = تباين 1.7:1 (الحد الأدنى 4.5:1).
+}html[data-skin^="light"] .topband .sep{ opacity: .35; }html[data-skin^="light"] .bignum{ color: var(--text); text-shadow: none; }/* لينكات الدخول الثانوية: #A8D900 على كارت فاتح = تباين 1.7:1 (الحد الأدنى 4.5:1).
    الأخضر الغامق ده تباينه ~5.9:1 على #FAF9F4. */
-html[data-skin^="light"] .link { color: #3C6B00; }
-html[data-skin^="light"] .auth-alt a { color: #3C6B00; }
-/* التوهج الليموني (0 0 34px) معمول للخلفية الغامقة؛ على الخلفية الفاتحة
+html[data-skin^="light"] .link{ color: #3C6B00; }html[data-skin^="light"] .auth-alt a{ color: #3C6B00; }/* التوهج الليموني (0 0 34px) معمول للخلفية الغامقة؛ على الخلفية الفاتحة
    كان بيبان كمستطيل أخضر باهت حوالين الرقم وبيغطّي الكلمة. */
-html[data-skin^="light"] .timer { text-shadow: none; }
-html[data-skin^="light"] .meter i { background: var(--lemon); }
-html[data-skin^="light"] .flame { color: #E2654F; }
-html[data-skin^="light"] .streakrow { color: var(--text); }
-html[data-skin^="light"] .streakrow .flame { color: #E2654F; }
-
-/* الرمادي المتدرّج في المكوّنات كان مكتوب بالكود، هنا بيرجع للمتغير بتاع الثيم */
-.srow2-m, .srow2-clock, .numf-u, .file-meta, .oc-m, .state-note, .kv span, .dd-t,
-.srow2-who, .fm, .sub, .muted, .small, .tabbar a, .rail-sub, .rail-link .num {
+html[data-skin^="light"] .timer{ text-shadow: none; }html[data-skin^="light"] .meter i{ background: var(--lemon); }html[data-skin^="light"] .flame{ color: #E2654F; }html[data-skin^="light"] .streakrow{ color: var(--text); }html[data-skin^="light"] .streakrow .flame{ color: #E2654F; }/* الرمادي المتدرّج في المكوّنات كان مكتوب بالكود، هنا بيرجع للمتغير بتاع الثيم */
+.srow2-m, .srow2-clock, .numf-u, .file-meta, .oc-m, .state-note, .kv span, .dd-t, .srow2-who, .fm, .sub, .muted, .small, .tabbar a, .rail-sub, .rail-link .num{
   color: var(--gray-2);
-}
-.srow2-t, .file-t, .dd-btn, .btn-line, .link-v, .kv b {
+}.srow2-t, .file-t, .dd-btn, .btn-line, .link-v, .kv b{
   color: var(--text);
-}
-
-/* الخلفيات: بنثبتها هنا لأن ملفات قديمة بتحدد أسود/أبيض ثابت */
-html[data-skin="coffee"], html[data-skin="coffee"] body, html[data-skin="coffee"] #app {
-  background-color: #1E1510; color: #F5E9DA;
-}
-html[data-skin="tea"], html[data-skin="tea"] body, html[data-skin="tea"] #app {
-  background-color: #F7EEE2; color: #2A1B12;
-}
-
-/* الشريط الجانبي بنفس دفا الخلفية، مش أسود */
-html[data-skin="coffee"] .rail { background: #241A13; border-inline-end: 1px solid var(--hair); }
-html[data-skin="coffee"] .rail-brand { color: var(--lemon); }
-html[data-skin="tea"] .rail { background: #FFF8EF; border-inline-end: 1px solid var(--hair); }
-html[data-skin="tea"] .rail-brand { color: var(--lemon); }
-
-/* الكروت: أفتح درجة من الخلفية + تدرّج دافي خفيف بدل السواد */
-html[data-skin="coffee"] .card,
-html[data-skin="coffee"] .outline-card,
-html[data-skin="coffee"] .confirm-card,
-html[data-skin="coffee"] .sheet,
-html[data-skin="coffee"] .nowcard {
-  background: linear-gradient(180deg, #2C2018 0%, #251B14 100%);
-  border-color: var(--hair); color: var(--text);
-}
-html[data-skin="tea"] .card,
-html[data-skin="tea"] .outline-card,
-html[data-skin="tea"] .confirm-card,
-html[data-skin="tea"] .sheet,
-html[data-skin="tea"] .nowcard {
-  background: linear-gradient(180deg, #FFF9F1 0%, #FCF1E4 100%);
-  border-color: var(--hair); color: var(--text);
-}
-
-/* أي رمادي بارد متبقّي في الصفوف يبقى دافي */
-.srow2-m { color: var(--gray-2); }
-.srow2-who { color: var(--gray-2); }
-
-/* التاب بار والـCTA بلون الصفحة نفسه */
-html[data-skin="coffee"] .tabbar { background: #1E1510; border-top: 1px solid var(--hair); }
-html[data-skin="coffee"] .tabbar a { color: var(--gray-2); }
-html[data-skin="coffee"] .tabbar a.on, html[data-skin="coffee"] .tabbar a.on svg { color: var(--lemon); }
-html[data-skin="coffee"] .ctabar { background: linear-gradient(to top, #1E1510 55%, rgba(30,21,16,0)); }
-html[data-skin="coffee"] .cta-btn { background: var(--lemon); color: var(--on-lemon); }
-
-html[data-skin="tea"] .topband { background: var(--lemon); color: var(--on-lemon); }
-html[data-skin="tea"] .cta-btn { background: var(--lemon); color: var(--on-lemon); }
-html[data-skin="tea"] .tabbar { background: #F7EEE2; border-top: 1px solid var(--hair); }
-html[data-skin="tea"] .tabbar a { color: var(--gray-2); }
-html[data-skin="tea"] .tabbar a.on, html[data-skin="tea"] .tabbar a.on svg { color: var(--lemon); }
-html[data-skin="tea"] .ctabar { background: linear-gradient(to top, #F7EEE2 55%, rgba(247,238,226,0)); }
-html[data-skin="tea"] .chip,
-html[data-skin="tea"] .dd-btn,
-html[data-skin="tea"] .numf-b,
-html[data-skin="tea"] .numf-i,
-html[data-skin="tea"] .numf-p { background: transparent; color: var(--text); border-color: var(--line2); }
-html[data-skin="tea"] .chip.on,
-html[data-skin="tea"] .numf-p.on { background: var(--lemon); color: var(--on-lemon); border-color: var(--lemon); }
-
-/* شيب الحالة: ألوان دافية مقروءة في الثيمين */
-.chipst { border: 1px solid var(--line2); color: var(--text); background: transparent; }
-.chipst.live { background: transparent; border-color: var(--lemon); color: var(--lemon); }
-html[data-skin="tea"] .chipst.live { color: #8A5527; border-color: #8A5527; }
-
-/* «داكن»: رمادي مزرق محايد — مش بني ومش قهوة، والتفاصيل بلون حي */
-html[data-skin="dark"] {
+}/* أي رمادي بارد متبقّي في الصفوف يبقى دافي */
+.srow2-m{ color: var(--gray-2); }.srow2-who{ color: var(--gray-2); }/* شيب الحالة: ألوان دافية مقروءة في الثيمين */
+.chipst{ border: 1px solid var(--line2); color: var(--text); background: transparent; }.chipst.live{ background: transparent; border-color: var(--lemon); color: var(--lemon); }/* «داكن»: رمادي مزرق محايد — مش بني ومش قهوة، والتفاصيل بلون حي */
+html[data-skin="dark"]{
   --bg: #0A0A0A;          /* أسود حقيقي، مش رمادي مزرق */
   --surface: #141414;     /* الأسطح أفتح درجة عشان تبان */
   --surface-2: #202020;
@@ -287,55 +73,28 @@ html[data-skin="dark"] {
   --gray-1: #C9C9C9;
   --gray-2: #B3B3B3;
   color-scheme: dark;
-}
-
-/* ===== الداكن: تباين مقاس بالأرقام ===== */
+}/* ===== الداكن: تباين مقاس بالأرقام ===== */
 /* البانر الأخضر كان ألمع حاجة على الشاشة (10.94:1) — بقى 10% شفاف */
-html[data-skin="dark"] .topband {
+html[data-skin="dark"] .topband{
   background: rgba(74,222,128,.10); color: #4ade80;
   border: 1px solid rgba(74,222,128,.25);
-}
-html[data-skin="dark"] .topband .sep { opacity: .55; }
-/* الزرار الرئيسي في الداكن: #4ADE80 + أسود (قرار المصمم) */
-html[data-skin="dark"] .btn-lemon { color: #0a0a0a; background: #4ade80; }
-html[data-skin^="light"] .btn-lemon { color: #ffffff; background: #0f7a42; }
-/* أزرار «حسابي» كانت بلوكات رمادية فاتحة (rgb(159,159,159)) = ألمع من الصفحة */
-html[data-skin="dark"] .link-v,
-html[data-skin="dark"] .btn-line {
+}html[data-skin="dark"] .topband .sep{ opacity: .55; }/* الزرار الرئيسي في الداكن: #4ADE80 + أسود (قرار المصمم) */
+html[data-skin="dark"] .btn-lemon{ color: #0a0a0a; background: #4ade80; }html[data-skin^="light"] .btn-lemon{ color: #ffffff; background: #0f7a42; }/* أزرار «حسابي» كانت بلوكات رمادية فاتحة (rgb(159, 159, 159)) = ألمع من الصفحة */
+html[data-skin="dark"] .link-v, html[data-skin="dark"] .btn-line{
   background: rgba(255,255,255,.06); color: #e5e5e5;
   border: 1px solid rgba(255,255,255,.12);
-}
-
-/* عناصر البانر ما تتقسمش في نص العبارة، والفاصلة ملزوقة في العنوان */
-.topband span { white-space: nowrap; }
-#ns-tot, #ns-end { white-space: nowrap; }
-/* الملخص على الموبايل: تلات سطور تحت بعض بدل ما يتزنقوا في صف واحد */
-@media (max-width: 520px) {
+}/* عناصر البانر ما تتقسمش في نص العبارة، والفاصلة ملزوقة في العنوان */
+.topband span{ white-space: nowrap; }#ns-tot, #ns-end{ white-space: nowrap; }/* الملخص على الموبايل: تلات سطور تحت بعض بدل ما يتزنقوا في صف واحد */
+@media (max-width: 520px){
   .summary { flex-direction: column; align-items: flex-start; gap: 4px; }
   .summary > * { text-align: right; }
-}
-
-/* ===== تباين الزرار الرئيسي: الحالة المقفولة كانت 2.43:1 ===== */
+}/* ===== تباين الزرار الرئيسي: الحالة المقفولة كانت 2.43:1 ===== */
 /* مقفول بلون صريح بدل opacity، والنص يعدي 4.5:1 في السكينين */
-.btn-lemon:disabled, .btn-lemon[aria-disabled="true"] { opacity: 1; }
-html[data-skin^="light"] .btn-lemon:disabled,
-html[data-skin^="light"] .btn-lemon[aria-disabled="true"] {
+.btn-lemon:disabled, .btn-lemon[aria-disabled="true"]{ opacity: 1; }html[data-skin^="light"] .btn-lemon:disabled, html[data-skin^="light"] .btn-lemon[aria-disabled="true"]{
   background: #d6ded8; color: #2d3a34;
-}
-html[data-skin="dark"] .btn-lemon:disabled,
-html[data-skin="dark"] .btn-lemon[aria-disabled="true"] {
+}html[data-skin="dark"] .btn-lemon:disabled, html[data-skin="dark"] .btn-lemon[aria-disabled="true"]{
   background: #1f2b24; color: #9fb3a8;
-}
-
-/* ===== شريط تقدم الفترة تحت العدّاد ===== */
-.tbar { height: 4px; border-radius: 2px; background: var(--hair); overflow: hidden; margin: 16px 0 4px; width: 100%; }
-.tbar i { display: block; height: 100%; background: var(--lemon); transition: width .4s linear; }
-.timer.is-break { color: var(--muted) !important; }
-
-/* ===== التاب بار يختفي جوه الغرفة ===== */
-body.in-room .tabbar { display: none; }
-body.in-room { --tab-h: 0px; }
-body.in-room .page { padding-bottom: 24px; }
-
-/* ===== المحتوى ما يستخبش تحت الزرار الثابت ===== */
-body.has-cta .page { padding-bottom: 168px; }
+}/* ===== شريط تقدم الفترة تحت العدّاد ===== */
+.tbar{ height: 4px; border-radius: 2px; background: var(--hair); overflow: hidden; margin: 16px 0 4px; width: 100%; }.tbar i{ display: block; height: 100%; background: var(--lemon); transition: width .4s linear; }.timer.is-break{ color: var(--muted) !important; }/* ===== التاب بار يختفي جوه الغرفة ===== */
+body.in-room .tabbar{ display: none; }body.in-room{ --tab-h: 0px; }body.in-room .page{ padding-bottom: 24px; }/* ===== المحتوى ما يستخبش تحت الزرار الثابت ===== */
+body.has-cta .page{ padding-bottom: 168px; }
