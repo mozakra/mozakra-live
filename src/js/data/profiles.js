@@ -96,11 +96,19 @@ export async function updateProfile(patch) {
     // مفيش RETURNING هنا: الصلاحيات على مستوى الأعمدة، فبنكتب وبعدها بنقرا بالاسم
     const up = await sb.from('profiles').update(pub).eq('id', auth.user.id);
     if (up.error) throw new Error(humanError(up.error));
-    row = (await sb.from('profiles').select(COLUMNS).eq('id', auth.user.id).single()).data;
+    const back = await sb.from('profiles').select(COLUMNS).eq('id', auth.user.id).single();
+    row = back.data || null;
   }
   // نرجّع الصف كامل بعد الحفظ عشان الشاشة تتحدث صح
-  const fresh = row || (await sb.from('profiles').select(COLUMNS).eq('id', auth.user.id).single()).data;
-  return withAvatarUrl(sb, await mergePrivate(sb, auth.user.id, fresh));
+  if (!row) {
+    const again = await sb.from('profiles').select(COLUMNS).eq('id', auth.user.id).single();
+    row = again.data || null;
+  }
+  // الحفظ نجح والقراءة اللي بعده فشلت: مفيش خطأ حفظ.
+  // زمان كان بيرجع null ويكمّل في الدمج فبيرمي TypeError،
+  // والشاشة كانت تعرض «حصل خطأ غير متوقع» بعد حفظ ناجح فعلاً.
+  if (!row) return null;
+  return withAvatarUrl(sb, await mergePrivate(sb, auth.user.id, row));
 }
 
 /**
