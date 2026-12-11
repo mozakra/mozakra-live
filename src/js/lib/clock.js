@@ -46,19 +46,10 @@ async function probe() {
  * بيتنادى أول ما الغرفة تفتح وكل دقيقة طول ما احنا جوّهها.
  */
 export async function syncClock() {
-  if (!CONFIG.SUPABASE_URL || typeof fetch !== 'function') return clockOffset();
-  const got = [];
-  for (let i = 0; i < 3; i++) {
-    try {
-      const p = await probe();
-      if (p) got.push(p);
-    } catch (e) { /* قياس فشل: بنكمل بالباقي */ }
-  }
-  if (!got.length) return clockOffset();
-  got.sort(function (a, b) { return a.rtt - b.rtt; });
-  const best = got[0];
-  monoAnchor = best.t1;
-  serverAnchor = best.serverMid + (best.t1 - best.mid);
-  synced = true;
+  // الطلبات اللي كانت هنا (HEAD على /rest/v1/) كانت بترجع 401 على كل فتحة غرفة،
+  // وهيدر Date مش متاح للقراءة من دومين تاني (CORS) فالقياس مكانش بينجح أصلًا.
+  // فبنشيلها: التايمر بيمشي على ساعة الجهاز، وده اللي كان بيحصل فعليًا.
   return clockOffset();
 }
+
+/* eslint-disable no-unused-vars */
