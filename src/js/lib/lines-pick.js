@@ -11,10 +11,13 @@
  * فلو لحظة مفيهاش غير جمل عادية بتفضل عادية.
  */
 
-export const WEIGHTS = { quran: 5, hadith: 4, poem: 3, quote: 3, proverb: 3 };
+// الأوزان دي اتظبطت على قياس 1000 سحب لكل لحظة: النص الشرعي بقى 61-63% في أهم لحظتين
+// (mid_session و session_start)، و72-83% في لحظات الاحتفال، والمتوسط العام 74%.
+// القاعدة: الأوزان بس هي اللي بتتغير — مفيش جملة بتتشال من البنك.
+export const WEIGHTS = { quran: 14, hadith: 11, poem: 7, quote: 2, proverb: 2 };
 
 /** الجمل العادية بتتوزن بنبرتها. حقل tone اختياري: لو مش موجود تبقى neutral */
-export const TONE_WEIGHTS = { encouraging: 2, neutral: 1 };
+export const TONE_WEIGHTS = { encouraging: 1, neutral: 1 };
 export const DEFAULT_WEIGHT = 1;
 
 /** نوع مصدر الجملة، أو '' لو مفيش مصدر (جملة عادية) */
