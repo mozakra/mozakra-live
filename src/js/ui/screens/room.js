@@ -121,18 +121,26 @@ function xButton(ctx, closed) {
 function refreshCount(root, ctx, isMember, sid) {
   if (!qs('.rhead-m', root)) return;
   memberCount(sid).then(function (n) {
-    if (n === null || n < 1) return;
+    if (n === null) return;
     const m = qs('.rhead-m', root);
     if (!m) return;
-    const label = esc(t('d.attendeesN', { n: num(n) }));
     const btn = m.querySelector('[data-members-open], .rhead-count');
+    // العدد بيتشال لما يقل عن 2 (زي ما كان بيظهر عند 2 وطالع) — وإلا الرقم بيفضل قديم
+    if (n < 2) {
+      if (btn) {
+        const prev = btn.previousSibling;
+        btn.remove();
+        if (prev && prev.nodeType === 3 && /^\s*·\s*$/.test(prev.nodeValue)) prev.remove();
+      }
+      return;
+    }
+    const label = esc(t('d.attendeesN', { n: num(n) }));
     if (btn) {
       // بنحدّث النص بس: استبدال الزرار بيفقد المستمع اللي اتـربط تحت
       const last = btn.lastChild;
       if (last && last.nodeType === 3) last.textContent = label;
       return;
     }
-    if (n < 2) return;
     const sep = m.textContent.trim() ? ' · ' : '';
     // العضو بياخد زرار يفتح القايمة، وغير العضو العدد بس (الأسماء مش بتيجي له أصلاً)
     m.insertAdjacentHTML('beforeend', sep + (isMember
