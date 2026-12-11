@@ -9,6 +9,11 @@ import * as home from './screens/home.js';
 import * as sessions from './screens/sessions.js';
 import * as newSession from './screens/new-session.js';
 import * as room from './screens/room.js';
+
+/** هل اتقال لي إن طلبي اترفض في الجلسة دي؟ (الرفض بيشيل صف الطلب) */
+function wasRejected(sessionId) {
+  try { return sessionStorage.getItem('sesh.rej:' + sessionId) === '1'; } catch (e) { return false; }
+}
 import * as library from './screens/library.js';
 import * as upload from './screens/upload.js';
 import * as fileScreen from './screens/file.js';
@@ -184,7 +189,7 @@ export async function buildCtx(r, me, tree) {
       const peek = await peekSession(r.id).catch(function () { return null; });
       if (peek && !peek.is_closed) {
         const mine = await myRequest(r.id).catch(function () { return null; });
-        const g = baseCtx(me, { peek: peek, myRequest: mine });
+        const g = baseCtx(me, { peek: peek, myRequest: mine, rejectedRequest: wasRejected(r.id) });
         g.view = room.guestView(g, r.id);
         return g;
       }
@@ -209,6 +214,7 @@ export async function buildCtx(r, me, tree) {
     ]);
     const ctx = baseCtx(me, {
       session: s, members: rest[0], myRequest: rest[1], requests: rest[2],
+      rejectedRequest: wasRejected(r.id),
       closed: Boolean(s.closed_at)
     });
     // لقطة للفتحة الجاية: الجلسة بس (الأعضاء والطلبات بيتقرأوا من الداتابيز كل مرة)

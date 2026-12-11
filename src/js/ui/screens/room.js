@@ -436,6 +436,8 @@ function entryBlock(ctx, closed) {
       '<button type="button" class="btn-line mt8" data-enter="normal">' + esc(t('admin.normalEnter')) + '</button>';
   }
   if (ctx.myRequest === 'pending') return '<div class="state-note" data-join-pending="1">' + esc(t('session.pending')) + '</div>';
+  // اترفض قبل كده؟ الرسالة واضحة بدل ما يفضل مستني أو يشوف فورم كأن مفيش حاجة حصلت
+  if (ctx.rejectedRequest) return '<div class="state-note">' + esc(t('session.rejected')) + '</div>';
   return '<form id="join-form" class="mt">' +
     '<div class="frow"><span class="frow-l">' + esc(t('session.joinNote')) + '</span>' +
     '<span class="frow-v"><input name="note" maxlength="140" placeholder="' +
@@ -924,6 +926,7 @@ function bindJoinForm(root, ctx, sessionId) {
       joinForm.replaceWith(box);
     };
     try {
+      try { sessionStorage.removeItem('sesh.rej:' + sessionId); } catch (e0) {}
       await requestJoin(sessionId, joinForm.note.value);
       // الحالة الثابتة كفاية — مفيش toast بيطير ويقول نفس الكلام
       showPending();
@@ -965,9 +968,11 @@ function watchMyRequest(root, ctx, sessionId) {
       if (stopped) return;
       if (own) { stop(); ctx.reload(); return; }
       stop();
-      const note = qs('[data-join-pending]', root);
-      if (note) { note.textContent = t('session.rejected'); note.removeAttribute('data-join-pending'); }
-      else ctx.reload();
+      // الرفض بيشيل صف الطلب، فمفيش حالة نقراها بعد كده — بنحفظها عشان
+      // الشاشة تعرض «الطلب اترفض» بعد إعادة الرسم بدل فورم فاضي.
+      try { sessionStorage.setItem('sesh.rej:' + sessionId, '1'); } catch (e) {}
+      ctx.rejectedRequest = true;
+      ctx.reload();
     }
   };
   const onVis = function () { if (document.visibilityState === 'visible') tick(); };
