@@ -17,6 +17,10 @@ import { goneView, missingView } from './screens/gone.js';
 import { listDepartments } from '../data/catalog.js';
 import { t } from './i18n.js';
 
+// أحدث أعضاء/طلبات/طلبي من الداتابيز لكل جلسة — في الذاكرة بس (مش في الكاش).
+// لازم يكون على مستوى الموديول: لو اتعمل جوه buildCtx بيرجع فاضي كل رندر ويحصل لوب.
+const freshRoom = {};
+
 /**
  * تسخين بيانات الرئيسية: الجلسات والأرقام والملفات والأقسام والتسجيلات.
  * كلها مستقلة عن الملف الشخصي والشجرة، فبنبدأها من غير ما نستنى الموجة الأولى.
@@ -102,9 +106,6 @@ export async function buildCtx(r, me, tree) {
     ctx.view = fileScreen.view(ctx, r.id);
     return ctx;
   }
-  // أحدث أعضاء/طلبات/طلبي من الداتابيز لكل جلسة — في الذاكرة بس (مش في الكاش)
-  const freshRoom = {};
-
   if (r.name === 'session') {
     // الغرفة بتفتح من آخر لقطة محفوظة فوراً، والتحديث بيحصل في الخلفية
     const snap = cachedRoom(r.id);
