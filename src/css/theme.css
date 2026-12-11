@@ -302,3 +302,7 @@ html[data-skin="dark"] .btn-line {
   background: rgba(255,255,255,.06); color: #e5e5e5;
   border: 1px solid rgba(255,255,255,.12);
 }
+
+/* عناصر البانر ما تتقسمش في نص العبارة، والفاصلة ملزوقة في العنوان */
+.topband span { white-space: nowrap; }
+#ns-tot, #ns-end { white-space: nowrap; }

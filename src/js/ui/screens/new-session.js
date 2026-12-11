@@ -52,7 +52,7 @@ export function newView(ctx) {
   let loading = '';       // الترم اللي بيتحمّل دلوقتي
 
   const html = '<div class="page">' +
-    '<div class="topband"><span>' + esc(t('d.newSession')) + '</span><span class="sep">،</span>' +
+    '<div class="topband"><span>' + esc(t('d.newSession')) + '،</span>' +
       '<span id="ns-band"></span></div>' +
     head('', t('d.newSession')) +
     '<div style="margin-top:22px">' +
