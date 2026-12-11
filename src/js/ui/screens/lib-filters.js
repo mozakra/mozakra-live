@@ -16,26 +16,24 @@ export function optionsFor(ctx, state) {
   const years = [];
   const terms = [];
   const subs = [];
-  // الداتابيز فيها صفوف سنة مكررة (نفس الاسم بـid مختلف)، فبنجمّع بالاسم:
-  // قيمة الفلتر بقت اسم السنة، والتصفية بتقارن بالاسم عشان مواد الصفوف المكررة تظهر كلها
+  // السنين 4 × قسمين في الداتابيز. لو الطالب له قسم بنفلتر عليه (بالـid الصح)،
+  // ولو لسه مالوش قسم بنجمّع بالاسم عشان مايشوفش 8 اختيارات لنفس السنة.
+  const myDept = (ctx.me && ctx.me.department_id) || '';
+  const scopeDept = state.dept || myDept;
   const seenYear = {};
   tree.forEach(function (y, yi) {
-    if (state.dept && y.department_id !== state.dept) return;
+    if (scopeDept && y.department_id !== scopeDept) return;
     const yName = String(y.name || '').trim();
-    if (yName && !seenYear[yName]) {
+    if (!scopeDept && yName) {
+      if (seenYear[yName]) return;   // مكرر بالاسم (مفيش قسم نفلتر عليه)
       seenYear[yName] = true;
-      years.push({ id: yName, label: String(years.length + 1), sub: yName });
     }
+    years.push({ id: scopeDept ? y.id : yName, label: String(years.length + 1), sub: yName });
     (y.terms || []).forEach(function (tm) {
-      const inYear = !state.year || yName === state.year;
-      // الترم بيتعرض بموضعه (الأول/التاني) مرة واحدة بس، مش صف لكل سنة
-      const pos = String(tm.position || 1);
-      if (inYear && !terms.some(function (x) { return x.id === pos; })) {
-        terms.push({ id: pos, label: tm.name });
-      }
+      const inYear = !state.year || (scopeDept ? y.id === state.year : yName === state.year);
       (tm.subjects || []).forEach(function (s) {
         if (state.term && String(tm.position || 1) !== state.term) return;
-        if (state.year && yName !== state.year) return;
+        if (state.year && (scopeDept ? y.id !== state.year : yName !== state.year)) return;
         subs.push({ id: s.id, label: s.name });
       });
     });
