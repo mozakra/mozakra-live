@@ -211,9 +211,11 @@ export async function buildCtx(r, me, tree) {
     const rest = await Promise.all([
       listMembers(r.id),
       myRequest(r.id),
-      // الطلبات بتتجاب لكل حد؛ الـRLS هي اللي بترجع [] لغير المسموح له.
-      // الشرط القديم (المالك بس) كان بيخفي الطلبات عن الأدمن اللي داخل كعضو.
-      listRequests(r.id)
+      // الطلبات بتتجاب للمالك والأدمن بس: دالة session_request_names بترفض غيرهم
+      // بـ400 «owner only»، والاستعلام الاحتياطي مش بيرجع حاجة لهم أصلًا.
+      (s.owner_id === me.id || me.role === 'admin')
+        ? listRequests(r.id).catch(function () { return []; })
+        : Promise.resolve([])
     ]);
     const ctx = baseCtx(me, {
       session: s, members: rest[0], myRequest: rest[1], requests: rest[2],

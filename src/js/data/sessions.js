@@ -21,6 +21,32 @@ export function purgeStale() {
   }, function () {});
 }
 
+/**
+ * تنضيف مخزن المتصفح: مفاتيح الغرف/آخر جلسة كانت بتتراكم في localStorage
+ * (أكتر من 150 مفتاح بعد كام يوم). بنسيب اللي بتاع جلسة شغالة أو الجلسة اللي
+ * المستخدم واقف فيها دلوقتي، والباقي بيتشال.
+ */
+function pruneRoomCache(liveIds) {
+  try {
+    const keep = {};
+    (liveIds || []).forEach(function (x) {
+      if (!x || !x.id) return;
+      keep['sesh:room:' + x.id] = 1;
+      keep['sesh:last-session:' + x.id] = 1;
+    });
+    const hash = (typeof location !== 'undefined' && location.hash) || '';
+    const m = String(hash).match(/#\/room\/([0-9a-f-]{8,})/i);
+    if (m) { keep['sesh:room:' + m[1]] = 1; keep['sesh:last-session:' + m[1]] = 1; }
+    const drop = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !/^sesh:(room|last-session):/.test(k)) continue;
+      if (!keep[k]) drop.push(k);
+    }
+    drop.forEach(function (k) { localStorage.removeItem(k); });
+  } catch (e) { /* التخزين مقفول: منكملش عادي */ }
+}
+
 /** الجلسات الجاية (بعد الوقت الحالي) — بكاش 20 ثانية عشان التنقل يبقى سريع */
 export function listUpcoming() {
   // كاش + منع تكرار: الشاشة والـprefetch بيطلبوها في نفس اللحظة
@@ -30,7 +56,9 @@ export function listUpcoming() {
     try {
       const b = await getBundle();
       // الجلسة المقفولة بقت صف باقي في الداتابيز (closed_at) — مش بتظهر كجلسة شغالة
-      return (b.upcoming || []).filter(function (x) { return !x.closed_at; });
+      const live = (b.upcoming || []).filter(function (x) { return !x.closed_at; });
+      pruneRoomCache(live);
+      return live;
     } catch (e) { /* بنكمل على الاستعلام القديم */ }
     const sb = requireDb();
     const { data, error } = await sb.from('sessions').select(ROW)
@@ -38,6 +66,7 @@ export function listUpcoming() {
       .gte('starts_at', new Date(Date.now() - 3 * 3600 * 1000).toISOString())
       .order('starts_at').limit(50);
     if (error) throw new Error(humanError(error));
+    pruneRoomCache(data || []);
     return data || [];
   });
 }

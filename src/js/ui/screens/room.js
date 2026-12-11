@@ -498,7 +498,9 @@ export function view(ctx, sessionId) {
     (reqBar ? ' has-sysbar' : '') + (closed ? ' has-cta' : '') + '">' + reqBar + roomHead(ctx, closed) +
     (closed ? lockedBody(ctx) : waiting ? waitingBody(ctx, sessionId) : liveBody(ctx, sessionId)) +
     (!member ? entryBlock(ctx, closed) : '') +
-    (closed && !ctx.readonly ? '<div class="ctabar"><button type="button" class="cta-btn" data-open-period data-goal="' +
+    // «افتح فترة كمان» لصاحب الجلسة بس: هو اللي بيدير وبيبدأ جلسة جديدة بنفس الهدف.
+    // غير المالك كان بيشوفها وهي مش بتعمل حاجة، والمالك ماكانش بيشوفها في السجل.
+    (closed && mine ? '<div class="ctabar"><button type="button" class="cta-btn" data-open-period data-goal="' +
       esc(s.goal || '') + '">' + esc(t('d.openPeriod')) + '</button></div>' : '') +
     '</div>' + bar;
 
@@ -598,7 +600,12 @@ function softPatch(root, ctx, sessionId, closed, member) {
     if (running) { again = true; return; }
     running = true;
     try {
-      const res = await Promise.all([listMembers(sessionId), listRequests(sessionId)]);
+      // طلبات الانضمام لصاحب الجلسة أو الأدمن بس — غير كده النداء بيرجع خطأ من السيرفر
+      const canReqs = ctx.session.owner_id === ctx.me.id || ctx.me.role === 'admin';
+      const res = await Promise.all([
+        listMembers(sessionId),
+        canReqs ? listRequests(sessionId) : Promise.resolve([])
+      ]);
       ctx.members = res[0] || [];
       // بقيت عضو؟ (الطلب اتقبل) → الشاشة كلها بتتغير (الشات بيفتح) فبنعيد الرسم مرة واحدة
       const nowMember = ctx.session.owner_id === ctx.me.id ||
