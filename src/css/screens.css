@@ -332,10 +332,11 @@ body.in-room .page--plain.has-cta { padding-inline: 16px; padding-bottom: 0;
 body.in-room .page--plain.has-cta > * { margin-top: 0; margin-bottom: 0; }
 /* الشات بياخد المساحة الفاضلة، وأرضية معقولة عشان ميتقلّصش لشريحة */
 body.in-room .page--plain.has-cta #chat-box.chat-list { flex: 1 1 auto; min-height: 300px; }
-/* الزرار في الـflow تحت الشات مش ثابت فوق المحتوى */
+/* الزرار في الـflow تحت الشات، وبيتثبت على آخر الشاشة وقت السكرول عشان مايغيبش */
 body.in-room .page--plain.has-cta .ctabar {
-  position: static; flex: 0 0 auto; z-index: auto;
-  padding: 4px 0 calc(10px + env(safe-area-inset-bottom, 0px)); background: none;
+  position: sticky; bottom: 0; flex: 0 0 auto; z-index: 5;
+  padding: 6px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--bg) 72%, rgba(250, 249, 244, 0));
 }
 body.in-room .page--plain.has-cta .cta-btn { max-width: 592px; margin-inline: auto; height: 48px; }
 
