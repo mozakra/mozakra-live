@@ -201,13 +201,25 @@ export async function listRequests(sessionId) {
 }
 
 /** طلب انضمام بجملة واحدة */
+/**
+ * طلب انضمام. رسالة الـ400 الجاية من الداتابيز عربي واضح
+ * («انت عضو في الجلسة بالفعل» / «انت صاحب الجلسة» / «الجلسة اتقفلت») —
+ * بنعرضها زي ما هي بدل ما نلخبطها في «حصل خطأ غير متوقع».
+ */
 export async function requestJoin(sessionId, note) {
   const sb = requireDb();
   const { data: auth } = await getAuthUser();
   const { error } = await sb.from('session_requests').insert({
     session_id: sessionId, user_id: auth.user.id, note: note ? note.trim().slice(0, 140) : null
   });
-  if (error) throw new Error(humanError(error));
+  if (error) {
+    const raw = String((error && error.message) || '');
+    // نص عربي من السيرفر ومفيهوش أي تفاصيل تقنية → يوصله زي ما هو
+    if (/[\u0600-\u06FF]/.test(raw) && !/https?:\/\/|PGRST|uuid|row-level/i.test(raw)) {
+      throw new Error(raw);
+    }
+    throw new Error(humanError(error));
+  }
 }
 
 /** حالة طلبي أنا في الجلسة: pending / accepted / rejected / none */
