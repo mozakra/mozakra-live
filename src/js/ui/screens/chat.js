@@ -7,6 +7,7 @@ import { esc, qs, safeMsg } from '../dom.js';
 import { t } from '../i18n.js';
 import { toast } from '../components.js';
 import { CONFIG } from '../../lib/config.js';
+import { t12 } from '../../lib/format.js';
 import { listMessages, sendMessage } from '../../data/chat.js';
 
 /** بلوك الشات: الرسايل + مربع الكتابة الثابت تحت */
@@ -68,10 +69,9 @@ export function mountChat(root, ctx, sessionId, opts) {
     if (jump) jump.hidden = false;
   }
 
-  /** وقت الرسالة 14:32 (أرقام لاتينية) */
+  /** وقت الرسالة «2:32 م» (12 ساعة، أرقام لاتينية) */
   function clockTxt(iso) {
-    const d = iso ? new Date(iso) : new Date();
-    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return t12(iso ? new Date(iso) : new Date());
   }
 
   /**

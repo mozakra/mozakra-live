@@ -62,6 +62,16 @@ function unitAr(n, one, two, few, many) {
 /** اللغة الحالية للعرض */
 function loc() { return LOC[store.lang()] || LOC.ar; }
 
+/** ساعة 12 ساعة بالعربي: «2:40 م» (من غير صفر قبل الساعة، وص/م عشان مفيش لبس) */
+export function t12(d) {
+  const date = d instanceof Date ? d : new Date(d);
+  let h = date.getHours();
+  const m = String(date.getMinutes()).padStart(2, '0');
+  const ap = h < 12 ? 'ص' : 'م';
+  const h12 = h % 12 || 12;
+  return h12 + ':' + m + ' ' + ap;
+}
+
 /** ساعة زي 8:30 م / 8:30 PM */
 export function clock(iso) {
   if (!iso) return '';

@@ -4,6 +4,7 @@
  * من غير أي طلب شبكة ومن غير إعادة رسم الشاشة كلها (ده اللي كان بيخلي التبديل بطيء).
  */
 import { esc } from '../dom.js';
+import { t12 } from '../../lib/format.js';
 import { t } from '../i18n.js';
 import { subscribeAll } from '../../data/live.js';
 import { band, head, fab, bigNum } from '../design.js';
@@ -53,8 +54,7 @@ function dateKicker() {
   const d = new Date();
   const day = d.toLocaleDateString('ar-EG', { weekday: 'long' });
   const mon = d.toLocaleDateString('ar-EG', { month: 'long' });
-  return day + ' ' + d.getDate() + ' ' + mon + ' · ' +
-    String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return day + ' ' + d.getDate() + ' ' + mon + ' · ' + t12(d);
 }
 
 /** الجزء العلوي: الشريط + الرقم + العنوان + البحث + الشيبس */
