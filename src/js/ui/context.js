@@ -123,9 +123,13 @@ export async function buildCtx(r, me, tree) {
           if (!res[0]) return 'gone';
           // اللقطة بتخزن الجلسة بس
           saveRoom(r.id, { session: res[0] });
+          const before = { m: c.members || [], r: c.requests || [] };
           c.members = res[1] || [];
           c.requests = res[2] || [];
-          const changed = JSON.stringify(res[0]) !== JSON.stringify(snap.session);
+          // اللقطة بتترسم من غير أعضاء ولا طلبات، فأي نتيجة من الداتابيز = إعادة رسم
+          const changed = JSON.stringify(res[0]) !== JSON.stringify(snap.session) ||
+            JSON.stringify(c.members) !== JSON.stringify(before.m) ||
+            JSON.stringify(c.requests) !== JSON.stringify(before.r);
           return changed ? 'changed' : 'same';
         });
       };
