@@ -109,8 +109,8 @@
     .boot-btn { background: #C8FF00; color: #0A0A0A; border: 0; padding: 10px 18px;
       border-radius: 10px; font-size: 15px; margin-top: 14px; }
   </style>
-  <link rel="preload" as="style" href="v-b77f8d2c/css/app.css" onload="this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="v-b77f8d2c/css/app.css"></noscript>
+  <link rel="preload" as="style" href="v-ba55d73b/css/app.css" onload="this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="v-ba55d73b/css/app.css"></noscript>
 </head>
 <body>
   <!-- الشل الأولي: جزء من الـHTML نفسه، مش متولد من JS — بيظهر من أول لحظة -->
@@ -157,22 +157,30 @@
   </noscript>
   <aside class="rail" id="rail" aria-hidden="true"></aside>
   <div id="toast" class="toast" hidden></div>
-  <script defer src="v-b77f8d2c/js/vendor/supabase.js"></script>
-  <script defer src="v-b77f8d2c/js/app.js"></script>
+  <script defer src="v-ba55d73b/js/vendor/supabase.js"></script>
+  <script defer src="v-ba55d73b/js/app.js"></script>
   <script>
     // لو التطبيق ما اشتغلش لأي سبب (سكربت وقع أو الملف ما وصلش) الشل بيفضل ظاهر،
     // فبعد 8 ثواني بنحوّله لرسالة عربية وزرار «جرب تاني» بدل ما يفضل يدور للأبد.
-    setTimeout(function () {
-      var app = document.getElementById('app');
-      if (app && app.getAttribute('data-shell') === '1') {
+    // الشل بيفضل ظاهر لحد ما التطبيق يرسم. الشبكة البطيئة (Supabase بياخد ثواني)
+    // كانت بتخلي فحص الـ8 ثواني يطلع رسالة خطأ والتطبيق لسه بيرسم — فبقى الفحص
+    // بيتكرر كل 4 ثواني لحد 24 ثانية، ولو التطبيق بدأ يرسم (data-shell=0) مفيش رسالة.
+    (function () {
+      var tries = 0;
+      var t = setInterval(function () {
+        tries += 1;
+        var app = document.getElementById('app');
+        if (!app || app.getAttribute('data-shell') !== '1') { clearInterval(t); return; }
+        if (tries < 6) return;               // 24 ثانية قبل ما نقول إن فيه مشكلة
+        clearInterval(t);
         if (window.mozakraFatal) { window.mozakraFatal('التطبيق ما اشتغلش في الوقت المتوقع'); return; }
         app.innerHTML = '<div class="boot-wrap"><div class="boot-card">' +
           '<div class="boot-logo">Sesh</div>' +
           '<div class="boot-msg">الصفحة ما حملتش</div>' +
           '<div class="boot-sub">اتأكد إن النت شغال وجرب تاني.</div>' +
           '<button class="boot-btn" onclick="location.reload()">جرب تاني</button></div></div>';
-      }
-    }, 8000);
+      }, 4000);
+    })();
   </script>
 </body>
 </html>
