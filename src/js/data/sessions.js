@@ -253,6 +253,17 @@ export async function memberCount(sessionId) {
 
 /** طلبات الانضمام المعلّقة (تظهر لصاحب الجلسة) */
 /**
+ * خريطة أسماء الأعضاء من صفوف الطلبات: السيرفر بيرجع الاسم في session_request_names
+ * حتى لو بروفايل العضو مش مقروء (البروفايل مقروء لصاحبه بس)، والصف بيفضل موجود بعد القبول.
+ */
+const nameMap = {};
+
+/** أسماء الأعضاء المتاحة للمالك/الأدمن من آخر نداء طلبات */
+export function nameMapOf(sessionId) {
+  return nameMap[sessionId] || null;
+}
+
+/**
  * أسماء اللي طلبوا الانضمام من دالة السيرفر (0051).
  * بترجع null لو الدالة لسه مش موجودة، فالواجهة ترجع للاستعلام القديم.
  */
@@ -260,6 +271,11 @@ export async function requestNames(sessionId) {
   const sb = requireDb();
   const { data, error } = await sb.rpc('session_request_names', { sid: sessionId });
   if (error) return null;
+  const map = {};
+  (data || []).forEach(function (r) {
+    if (r.user_id && r.full_name) map[r.user_id] = r.full_name;
+  });
+  nameMap[sessionId] = map;
   return (data || []).map(function (r) {
     return {
       id: r.request_id,

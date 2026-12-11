@@ -13,7 +13,7 @@ import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
   listMembers, listRequests, pauseSession, resumeSession, addPeriod, skipPeriod, restartPeriod,
-  memberCount, leaveSession, myRequest, myMembership } from '../../data/sessions.js';
+  memberCount, leaveSession, myRequest, myMembership, nameMapOf } from '../../data/sessions.js';
 import { isLive, endsAt } from './home.js';
 import { chatBlock, mountChat } from './chat.js';
 import { mountShare, shareIcon } from '../share.js';
@@ -173,8 +173,9 @@ function memberRows(ctx, closed) {
   const list = ctx.members.filter(function (m) { return !m.silent; });
   const shown = list.slice(0, 3);
   const rest = list.length - shown.length;
+  const fallback = nameMapOf(ctx.session.id) || {};
   return shown.map(function (m, i) {
-    const name = (m.profiles && m.profiles.full_name) || '';
+    const name = (m.profiles && m.profiles.full_name) || fallback[m.user_id] || '';
     const isHost = m.user_id === ctx.session.owner_id;
     return row({
       num: String(i + 1).padStart(2, '0'),

@@ -138,6 +138,11 @@ export async function buildCtx(r, me, tree) {
       c.view = missingView('d.sessionMissing', 'd.sessionMissingNote', '#/sessions?tab=done', t('nav.sessions'));
       return c;
     }
+    // أسماء الأعضاء: بروفايل أي حد غيرك مقروء لك من السيرفر إلا لو انت في جلسة معاه،
+    // فبناخد الاسم من صف طلبه (الدالة بترجع المقبول والمعلّق مع الاسم) لو البروفايل جه null.
+    if (hs.owner_id === me.id || me.role === 'admin') {
+      await listRequests(r.id).catch(function () { return []; });
+    }
     // الدقايق المحسوبة بتيجي من صف السجل نفسه، مش من ذاكرة المتصفح
     const cl = await closureOf(r.id).catch(function () { return null; });
     const c = baseCtx(me, {
