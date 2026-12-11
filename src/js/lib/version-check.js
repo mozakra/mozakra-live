@@ -26,8 +26,14 @@ function triedRecently(v) {
   } catch (e) { return false; }
 }
 
+/** الطالب جوّه جلسة شغالة؟ التحديث في نص الجلسة بيمسح العدّاد */
+function inRoom() {
+  return document.body && document.body.classList.contains('in-room');
+}
+
 /** شريط «فيه نسخة جديدة» بدل reload بالإجبار */
 function showBar() {
+  if (inRoom()) return;
   if (document.getElementById('sesh-newver')) return;
   const d = document.createElement('div');
   d.id = 'sesh-newver';
@@ -45,6 +51,7 @@ function showBar() {
 
 /** يفتح نفس الصفحة بلينك جديد بيكسر الكاش، مع الحفاظ على الهاش */
 function hardReload() {
+  if (inRoom()) return;   // مفيش reload والطالب في جلسة
   const hash = location.hash || '';
   const url = location.pathname + '?v=' + Date.now() + hash;
   location.replace(url);

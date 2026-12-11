@@ -397,6 +397,9 @@ function mount(root, ctx, sessionId, member, closed) {
   // نضبط فرق الساعة مرة واحدة قبل ما التايمر يبدأ
   syncClock().catch(function () {});
   document.body.classList.add('in-room');
+  // شريط «فيه نسخة جديدة» مالوش لازمة جوّه الغرفة
+  const nv = document.getElementById('sesh-newver');
+  if (nv && nv.parentNode) nv.parentNode.removeChild(nv);
   ctx.onLeave(function () { document.body.classList.remove('in-room'); });
   const timer = qs('[data-timer]', root);
   if (timer && !closed) {

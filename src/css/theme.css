@@ -105,10 +105,13 @@ html[data-skin="light-a"], html[data-skin="light-b"], html[data-skin="light-c"] 
   color-scheme: light;
 }
 html[data-skin="light-a"] {
-  --bg: #FAF9F4; --surface: #FFFFFF; --surface-2: #F4F5EE;
+  /* --hair و--surface-2 كانوا 1.19 و1.04: الكارت مكانش باين */
+  --bg: #FAF9F4; --surface: #FFFFFF; --surface-2: #EEEFE4;
   --text: #14201A; --ink: #14201A; --muted: #586A5F; --muted2: #586A5F;
-  --lemon: #0F7A42; --violet: #C4392B; --violet2: #C4392B;
-  --hair: #E4E7DF; --line2: #D6DBD0; --gray-1: #46564C; --gray-2: #586A5F;
+  /* --violet كان #C4392B = نفس لون الخطأ بالظبط، فأي تمييز كان بيبان كخطأ */
+  --lemon: #0F7A42; --violet: #586A5F; --violet2: #586A5F;
+  --hair: #C4CDB6; --line2: #D6DBD0; --gray-1: #46564C; --gray-2: #586A5F;
+  --err: #B23A2A; --bad: #B23A2A;
   --rail-bg: #FFFFFF;
 }
 html[data-skin="light-b"] {
@@ -260,7 +263,7 @@ html[data-skin="tea"] .chipst.live { color: #8A5527; border-color: #8A5527; }
 html[data-skin="dark"] {
   --bg: #0A0A0A;          /* أسود حقيقي، مش رمادي مزرق */
   --surface: #141414;     /* الأسطح أفتح درجة عشان تبان */
-  --surface-2: #1B1B1B;
+  --surface-2: #202020;
   --text: #F2F2F2;        /* تباين 17.6 على الخلفية */
   --ink: #F2F2F2;
   --muted: #A6A6A6;       /* تباين 8.9 */
@@ -269,7 +272,7 @@ html[data-skin="dark"] {
   --on-lemon: #06210F;
   --violet: #93C5FD;
   --violet2: #93C5FD;
-  --hair: #262626;
+  --hair: #333333;
   --line2: #303030;
   --ok: #6EE7A0;
   --warn: #F5C265;
