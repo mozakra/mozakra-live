@@ -85,8 +85,8 @@
     .boot-btn { background: #C8FF00; color: #0A0A0A; border: 0; padding: 10px 18px;
       border-radius: 10px; font-size: 15px; margin-top: 14px; }
   </style>
-  <link rel="preload" as="style" href="v-2806b0f8/css/app.css" onload="this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="v-2806b0f8/css/app.css"></noscript>
+  <link rel="preload" as="style" href="v-05bf3c57/css/app.css" onload="this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="v-05bf3c57/css/app.css"></noscript>
 </head>
 <body>
   <!-- الشل الأولي: جزء من الـHTML نفسه، مش متولد من JS — بيظهر من أول لحظة -->
@@ -96,6 +96,34 @@
     <div class="boot-sub">لحظة واحدة</div>
     <div class="boot-spin"></div>
   </div></div></div>
+  <script>
+    /* معاينة شاشة الدخول: بترسم من غير ما تستنى أي JS، عشان أول رسم يبقى الفورم نفسه
+       مش سبينر. دي معاينة بصرية بس (مش حقول حقيقية)، والتطبيق بيرسم الفورم الحقيقي فوقها.
+       لو فيه جلسة محفوظة بنسيب سبينر التحميل زي ما هو. */
+    (function () {
+      try {
+        var has = false;
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i) || '';
+          if (k.indexOf('sb-') === 0 && k.indexOf('auth-token') >= 0) { has = true; break; }
+        }
+        if (has) return;
+        var app = document.getElementById('app');
+        if (!app) return;
+        var box = 'border:1px solid #E4E4DA;border-radius:12px;background:#fff';
+        app.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;' +
+          'background:#FAF9F4;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:20px">' +
+          '<div style="width:100%;max-width:360px">' +
+          '<div style="color:#0F7A42;font-weight:900;font-size:26px;text-align:center;margin-bottom:18px">Sesh</div>' +
+          '<div style="background:#fff;border:1px solid #E4E4DA;border-radius:18px;padding:20px">' +
+          '<div style="font-weight:800;font-size:18px;color:#10201B;margin-bottom:14px">ادخل على حسابك</div>' +
+          '<div style="height:46px;' + box + ';margin-bottom:10px"></div>' +
+          '<div style="height:46px;' + box + ';margin-bottom:14px"></div>' +
+          '<div style="height:46px;border-radius:12px;background:#C8FF00"></div>' +
+          '</div></div></div>';
+      } catch (e) {}
+    })();
+  </script>
   <noscript>
     <div class="boot-wrap"><div class="boot-card">
       <div class="boot-logo">Sesh</div>
@@ -105,8 +133,8 @@
   </noscript>
   <aside class="rail" id="rail" aria-hidden="true"></aside>
   <div id="toast" class="toast" hidden></div>
-  <script defer src="v-2806b0f8/js/vendor/supabase.js"></script>
-  <script defer src="v-2806b0f8/js/app.js"></script>
+  <script defer src="v-05bf3c57/js/vendor/supabase.js"></script>
+  <script defer src="v-05bf3c57/js/app.js"></script>
   <script>
     // لو التطبيق ما اشتغلش لأي سبب (سكربت وقع أو الملف ما وصلش) الشل بيفضل ظاهر،
     // فبعد 8 ثواني بنحوّله لرسالة عربية وزرار «جرب تاني» بدل ما يفضل يدور للأبد.
