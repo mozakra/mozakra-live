@@ -31,7 +31,18 @@ function inRoom() {
   return document.body && document.body.classList.contains('in-room');
 }
 
-/** شريط «فيه نسخة جديدة» بدل reload بالإجبار */
+/**
+ * الطالب بيكتب رسالة في الشات؟ (الحقل في التركيز وفيه نص)
+ * التحديث في اللحظة دي بيضيع اللي كتبه، فبنستنى لحد ما يبعت أو يخرج من الحقل.
+ */
+function typingInChat() {
+  const el = document.activeElement;
+  if (!el) return false;
+  if (el.id !== 'chat-input') return false;
+  return String(el.value || '').trim().length > 0;
+}
+
+/** شريط «فيه نسخة جديدة» — بقى fallback لو التحديث التلقائي فشل */
 function showBar() {
   if (inRoom()) return;
   if (document.getElementById('sesh-newver')) return;
@@ -51,7 +62,7 @@ function showBar() {
 
 /** يفتح نفس الصفحة بلينك جديد بيكسر الكاش، مع الحفاظ على الهاش */
 function hardReload() {
-  if (inRoom()) return;   // مفيش reload والطالب في جلسة
+  // بنحدّث جوه الروم كمان: النسخة القديمة أسوأ من لحظة تحميل
   const hash = location.hash || '';
   const url = location.pathname + '?v=' + Date.now() + hash;
   location.replace(url);
@@ -65,19 +76,39 @@ async function check() {
     try { sessionStorage.removeItem(KEY); } catch (e) {}
     return;
   }
+  // جربنا نحدّث لنفس النسخة وماوصلتش (Pages لسه بيبني) → الشريط كـfallback
   if (triedRecently(v)) { showBar(); return; }
   try { sessionStorage.setItem(KEY, v + '|' + Date.now()); } catch (e) {}
-  // مفيش reload تلقائي: الشريط بس، والمستخدم هو اللي يقرر
-  showBar();
+  // تحديث تلقائي من غير أي تدخل — إلا لو الطالب بيكتب في الشات
+  if (typingInChat()) { pendingReload = true; return; }
+  hardReload();
 }
+
+/** اتحجز تحديث مستني الطالب يخلص كتابة */
+let pendingReload = false;
 
 /** التشغيل: أول تحميل + رجوع للتاب + focus + فحص دوري */
 export function watchVersion() {
   check();
+  // لو التحديث كان مستني الكتابة: أول ما يبعت الرسالة أو يخرج من الحقل ننفّذه
+  document.addEventListener('focusout', function (e) {
+    if (!pendingReload) return;
+    if (e.target && e.target.id === 'chat-input') {
+      pendingReload = false;
+      setTimeout(check, 0);
+    }
+  }, true);
+  document.addEventListener('submit', function (e) {
+    if (!pendingReload) return;
+    if (e.target && e.target.id === 'chat-form') {
+      pendingReload = false;
+      setTimeout(check, 0);
+    }
+  }, true);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) check();
   });
   window.addEventListener('focus', function () { check(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
-  setInterval(check, 600000);
+  // فحص كل دقيقة: التحديث التلقائي مايستناش 10 دقايق (الطلب صغير: version.txt)
 }
