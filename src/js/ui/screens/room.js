@@ -13,7 +13,7 @@ import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
   listMembers, listRequests, pauseSession, resumeSession, addPeriod, skipPeriod, restartPeriod,
-  memberCount, leaveSession } from '../../data/sessions.js';
+  memberCount, leaveSession, myRequest } from '../../data/sessions.js';
 import { isLive, endsAt } from './home.js';
 import { chatBlock, mountChat } from './chat.js';
 import { mountShare, shareIcon } from '../share.js';
@@ -435,7 +435,7 @@ function entryBlock(ctx, closed) {
       '<button type="button" class="btn-line mt" data-enter="silent">' + esc(t('admin.silentEnter')) + '</button>' +
       '<button type="button" class="btn-line mt8" data-enter="normal">' + esc(t('admin.normalEnter')) + '</button>';
   }
-  if (ctx.myRequest === 'pending') return '<div class="state-note">' + esc(t('session.pending')) + '</div>';
+  if (ctx.myRequest === 'pending') return '<div class="state-note" data-join-pending="1">' + esc(t('session.pending')) + '</div>';
   return '<form id="join-form" class="mt">' +
     '<div class="frow"><span class="frow-l">' + esc(t('session.joinNote')) + '</span>' +
     '<span class="frow-v"><input name="note" maxlength="140" placeholder="' +
@@ -898,6 +898,11 @@ function mount(root, ctx, sessionId, member, closed) {
   });
 
   bindJoinForm(root, ctx, sessionId);
+  // نفس المتابعة للطالب اللي شايف الغرفة كاملة (مش عضو) وطلبه معلّق
+  if (!member && !closed) {
+    const stopWatch = watchMyRequest(root, ctx, sessionId);
+    if (stopWatch) ctx.onLeave(stopWatch);
+  }
 }
 
 /**
@@ -934,6 +939,39 @@ function bindJoinForm(root, ctx, sessionId) {
 }
 
 /**
+ * متابعة حالة طلب الانضمام وأنا واقف على «طلبك مستني».
+ * اتقبل → الشاشة تتحول للغرفة لوحدها (كان لازم reload، وده محرج لو الصاحب
+ * قبِل قدام الطالب). اترفض → رسالة واضحة بدل انتظار للأبد.
+ * قراءة خفيفة كل 4 ثواني، وبتقف أول ما الحالة تتحدد أو الشاشة تتقفل.
+ */
+function watchMyRequest(root, ctx, sessionId) {
+  if (ctx.myRequest !== 'pending') return null;
+  let stopped = false;
+  let iv = null;
+  const stop = function () {
+    stopped = true;
+    if (iv) { clearInterval(iv); iv = null; }
+    document.removeEventListener('visibilitychange', onVis);
+  };
+  const tick = async function () {
+    if (stopped || document.visibilityState === 'hidden') return;
+    const st = await myRequest(sessionId).catch(function () { return null; });
+    if (stopped) return;
+    if (st === 'accepted') { stop(); ctx.reload(); return; }   // بقى عضو: الغرفة بالشات
+    if (st === 'rejected') {
+      stop();
+      const note = qs('[data-join-pending]', root);
+      if (note) { note.textContent = t('session.rejected'); note.removeAttribute('data-join-pending'); }
+      else ctx.reload();
+    }
+  };
+  const onVis = function () { if (document.visibilityState === 'visible') tick(); };
+  document.addEventListener('visibilitychange', onVis);
+  iv = setInterval(tick, 4000);
+  return stop;
+}
+
+/**
  * شاشة الضيف: العنوان والصاحب وزرار طلب الانضمام وبس — من غير شات ولا أعضاء.
  * الغريب مالوش صف في sessions، فكل اللي بنعرفه جاي من peek_session.
  */
@@ -949,6 +987,9 @@ export function guestView(ctx, sessionId) {
     : entryBlock(ctx, false);
   return {
     html: head + action,
-    mount: function (root) { bindJoinForm(root, ctx, sessionId); }
+    mount: function (root) {
+      bindJoinForm(root, ctx, sessionId);
+      return watchMyRequest(root, ctx, sessionId);
+    }
   };
 }

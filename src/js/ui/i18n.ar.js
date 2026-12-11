@@ -58,6 +58,7 @@ export const AR = {
     'session.join': 'اطلب انضمام',
     'session.joinNote': 'هتذاكر إيه؟',
     'session.pending': 'طلبك مستني موافقة صاحب الجلسة',
+    'session.rejected': 'صاحب الجلسة رفض طلبك.',
     'session.requesterFallback': 'طالب انضمام',
     'session.ownerLine': 'صاحب الجلسة: {name}',
     'session.guestTitle': 'انت مش عضو في الجلسة دي',

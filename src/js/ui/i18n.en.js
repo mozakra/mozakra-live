@@ -57,6 +57,7 @@ export const EN = {
     'session.join': 'Ask to join',
     'session.joinNote': 'What will you study?',
     'session.pending': 'Waiting for the host to accept',
+    'session.rejected': 'The host declined your request.',
     'session.requesterFallback': 'Wants to join',
     'session.ownerLine': 'Host: {name}',
     'session.guestTitle': 'You are not a member of this session',
