@@ -62,7 +62,7 @@ export const EN = {
     'session.accept': 'Accept',
     'session.reject': 'Reject',
     'session.close': 'Close session',
-    'session.closeConfirm': 'Close this session? It gets deleted from sessions, and everyone who attended gets the minutes saved to their account.',
+    'session.closeConfirm': 'Close this session? It gets saved to your history, and everyone who attended gets the minutes saved to their account.',
     'session.closedGone': 'Session closed · {n} minutes saved',
     'session.closed': 'This session is closed',
     'session.starts': 'Starts',

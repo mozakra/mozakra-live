@@ -656,6 +656,8 @@ function mount(root, ctx, sessionId, member, closed) {
   document.body.classList.add('in-room');
   ctx.onLeave(function () { document.body.classList.remove('in-room'); });
   const timer = qs('[data-timer]', root);
+  // مقبض العدّاد برة البلوك عشان زرار الإغلاق يقدر يوقفه فورًا
+  let roomTimerId = null;
   if (timer && !closed) {
     // احتفال بعد نهاية كل فترة: مرة بعد الفترة الأولى (قبل الراحة) ومرة بعد الأخيرة
     // الاحتفال كان بيتبع remain<=0 وinBreak=false: نافذة أقل من ثانية، والتيك بيوصل بعدها
@@ -698,6 +700,7 @@ function mount(root, ctx, sessionId, member, closed) {
         showSessionEnd(info);
       }).catch(function () { showSessionEnd(info); });
     }, 1000);
+    roomTimerId = id;
     ctx.onLeave(function () { clearInterval(id); });
   }
   mountShare(root);
@@ -718,10 +721,16 @@ function mount(root, ctx, sessionId, member, closed) {
     busy(closeBtn, true);
     try {
       const mins = await closeSession(sessionId);
+      // العدّاد يقف على طول: مفيش عدّاد بيكمل على جلسة مقفولة
+      if (roomTimerId) { clearInterval(roomTimerId); roomTimerId = null; }
       // الجلسة بقت بتتقفل بـclosed_at والصف بيفضل: بنعرض الملخص في نفس المكان.
       // 0 معناها إنها كانت مقفولة قبل كده — مش خطأ ومفيش دقايق تتضاف
       if (mins > 0) toast(t('session.closedGone', { n: mins }));
       ctx.reload();
+      // وبعد لحظة نطلع لصفحة الجلسات على تاب «خلصت» عشان يشوف جلسته اتسجلت
+      setTimeout(function () {
+        if (location.hash.indexOf('/room/') > -1) location.hash = '#/sessions?tab=done';
+      }, 1400);
     } catch (e) {
       toast(safeMsg(e));
       busy(closeBtn, false);
