@@ -74,7 +74,8 @@ function roomHead(ctx, closed) {
   const list = ctx.members || [];
   const ownerIn = list.some(function (m) { return m.user_id === s.owner_id; });
   const n = Math.max(1, list.length + (ownerIn ? 0 : 1));
-  const meta = [subj, t('d.attendeesN', { n: num(n) })].filter(Boolean).join(' · ');
+  // جلسة لوحده: مفيش «1 حاضر» — العدّاد بيظهر بس لما يبقى في حد تاني
+  const meta = [subj, n > 1 ? t('d.attendeesN', { n: num(n) }) : ''].filter(Boolean).join(' · ');
   return '<div class="rhead">' +
     '<div class="rhead-main">' +
       '<div class="rhead-t" title="' + esc(s.title) + '">' + esc(s.title) + '</div>' +
@@ -118,6 +119,14 @@ function lockedBody(ctx) {
     '<div class="state-note">' + esc(t('d.lockedNote')) + '</div>';
 }
 
+/** كارت هدف الجلسة — مبيظهرش لو نفس عنوان الجلسة (كان بيتكرر مرتين) */
+function goalCard(s) {
+  const g = (s.goal || '').trim();
+  if (!g || g === (s.title || '').trim()) return '';
+  return '<div class="room-goal"><span class="room-goal-l">' + esc(t('d.sessionGoal')) +
+    '</span><span class="room-goal-v">' + esc(g) + '</span></div>';
+}
+
 /** هل الجلسة مجدولة ولسه ما بدأتش؟ */
 function notStarted(s) {
   return serverNow() < new Date(s.starts_at).getTime();
@@ -126,8 +135,7 @@ function notStarted(s) {
 /** بلوك الجلسة المجدولة: عدّاد تنازلي + زرار ستارت */
 function waitingBody(ctx, sessionId) {
   const left = new Date(ctx.session.starts_at).getTime() - serverNow();
-  return (ctx.session.goal ? '<div class="room-goal"><span class="room-goal-l">' + esc(t('d.sessionGoal')) +
-      '</span><span class="room-goal-v">' + esc(ctx.session.goal) + '</span></div>' : '') +
+  return goalCard(ctx.session) +
     '<div class="wait-kicker">' + esc(t('d.scheduled')) + '</div>' +
     '<div class="timer" data-countdown>' + esc(clockOf(left)) + '</div>' +
     '<div class="room-lines"><span data-startsin>' + esc(t('d.startsIn', { t: clockOf(left) })) + '</span></div>' +
@@ -161,8 +169,7 @@ function liveBody(ctx, sessionId) {
   // لحظة الجملة: في الراحة / أول عشر دقايق / وسط الجلسة
   const elapsedMin = (serverNow() - new Date(ctx.session.starts_at).getTime()) / 60000;
   const moment = st.inBreak ? 'break' : (elapsedMin < 10 ? 'session_start' : 'mid_session');
-  return (ctx.session.goal ? '<div class="room-goal"><span class="room-goal-l">' + esc(t('d.sessionGoal')) +
-      '</span><span class="room-goal-v">' + esc(ctx.session.goal) + '</span></div>' : '') +
+  return goalCard(ctx.session) +
     '<div class="timer' + (st.inBreak ? ' is-break' : '') + '" data-timer>' +
       esc(timerText(st.remain)) + '</div>' +
     '<div class="tbar" aria-hidden="true"><i style="width:' + progressPct(ctx.session, st) + '%"></i></div>' +
@@ -244,7 +251,8 @@ export function view(ctx, sessionId) {
     (reqBar ? ' has-sysbar' : '') + '">' + reqBar + roomHead(ctx, closed) +
     (closed ? lockedBody(ctx) : waiting ? waitingBody(ctx, sessionId) : liveBody(ctx, sessionId)) +
     (!member ? entryBlock(ctx, closed) : '') +
-    (closed ? '<a class="btn-lemon mt" href="#/new">' + esc(t('d.openPeriod')) + '</a>' : '') +
+    (closed ? '<button type="button" class="btn-lemon mt" data-open-period data-goal="' +
+      esc(s.goal || '') + '">' + esc(t('d.openPeriod')) + '</button>' : '') +
     (mine && !closed ? '<button type="button" class="room-close" data-close="1">' +
       esc(t('session.close')) + '</button>' : '') +
     '</div>' + bar;
@@ -306,6 +314,14 @@ function patchRequests(root, ctx, sessionId, reqs, closed) {
     page.classList.add('has-sysbar');
   } else if (page) {
     page.classList.remove('has-sysbar');
+  }
+  const openPeriod = qs('[data-open-period]', root);
+  if (openPeriod) {
+    openPeriod.addEventListener('click', function () {
+      // نفس هدف الجلسة اللي خلصت بيتعبّى في الفورم الجديد
+      try { sessionStorage.setItem('sesh:newgoal', openPeriod.dataset.goal || ''); } catch (e) {}
+      window.location.hash = '#/new';
+    });
   }
   bindRequests(root, ctx, sessionId, closed);
 }

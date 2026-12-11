@@ -258,6 +258,15 @@ export function newView(ctx) {
 
       const goalInput = qs('#ns-goal', root);
       if (goalInput) goalInput.addEventListener('input', syncCreate);
+      // «افتح فترة كمان»: هدف الجلسة اللي خلصت بيتعبّى لوحده في الفورم
+      try {
+        const carried = sessionStorage.getItem('sesh:newgoal');
+        if (carried && goalInput) {
+          goalInput.value = carried;
+          sessionStorage.removeItem('sesh:newgoal');
+          syncCreate();
+        }
+      } catch (e) {}
 
       mountStart(root, start, refresh);
       qs('[data-create]', root).addEventListener('click', function (e) {
