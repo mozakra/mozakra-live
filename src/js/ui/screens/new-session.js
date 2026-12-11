@@ -61,7 +61,7 @@ export function newView(ctx) {
       '<div class="frow-col"><input id="ns-goal" class="fld" maxlength="90" placeholder="' +
         esc(t('d.sessionGoalPh')) + '" aria-label="' + esc(t('d.sessionGoal')) + '"></div>' +
       numField({ name: 'minutes', label: t('d.periodUnit'), value: state.minutes,
-        min: 5, max: 90, step: 5, unit: t('d.minWord'), presets: [15, 25, 40, 50] }) +
+        min: 1, max: 120, step: 1, unit: t('d.minWord'), presets: [15, 25, 40, 50] }) +
       '<div class="summary"><span class="summary-l" id="ns-sum"></span>' +
         '<span class="summary-t" id="ns-tot"></span>' +
         '<span class="summary-v" id="ns-end"></span></div>' +
@@ -78,7 +78,7 @@ export function newView(ctx) {
         numField({ name: 'periods', label: t('d.periods'), value: state.periods,
           min: 1, max: 6, unit: t('d.periodsWord') }) +
         numField({ name: 'breakMin', label: t('d.breakLen'), value: state.breakMin,
-          min: 0, max: 30, step: 5, unit: t('d.minWord'), presets: [5, 10, 15, 20] }) +
+          min: 0, max: 30, step: 1, unit: t('d.minWord'), presets: [5, 10, 15, 20] }) +
         startBlock(start) +
       '</details>' +
     '</div></div>';
@@ -251,7 +251,7 @@ export function newView(ctx) {
       // نفس الحدود بالظبط وقت الكتابة اليدوية كمان (مش بس في الزرار)
       mountNumFields(root, {
         periods: { min: 1, max: 6 },
-        minutes: { min: 5, max: 90 },
+        minutes: { min: 1, max: 120 },
         breakMin: { min: 0, max: 30 }
       }, function (name, val) {
         if (name === 'periods') state.periods = val;

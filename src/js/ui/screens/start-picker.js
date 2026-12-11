@@ -8,8 +8,9 @@ import { t } from '../i18n.js';
 import { dd, mountDropdowns } from '../dropdown.js';
 
 export const MIN_DELAY = 1;
-// أقصى تأجيل لبداية الجلسة: 15 دقيقة (كان 120 = ساعتين)
-export const MAX_DELAY = 15;
+// المدى المعلن للمستخدم: من 1 لـ 120 دقيقة — والتحقق بيمشي على نفس الرقم ده
+// (كان 15، فالنص كان بيقول 120 والشاشة بترفض بعد 15)
+export const MAX_DELAY = 120;
 
 /** الحالة الابتدائية: «لما أدوس ابدأ» مختار — ده اللي 99% من الناس عايزينه */
 export function startState() {
@@ -56,7 +57,7 @@ export function startBlock(state) {
     radio('manual', esc(t('d.startManual'))) +
     radio('delay', esc(t('d.startAfter')),
       '<input id="ns-delay" class="num-inp" type="number" inputmode="numeric" min="' + MIN_DELAY +
-      '" max="' + MAX_DELAY + '" placeholder="10" value="' + esc(state.delay) + '">' +
+      '" max="' + MAX_DELAY + '" placeholder="' + esc(t('d.delayInvalid')) + '" value="' + esc(state.delay) + '">' +
       '<span>' + esc(t('d.minWord')) + '</span>') +
     radio('at', esc(t('d.startExact'))) +
     '<div id="ns-at-slot"></div></div>';
