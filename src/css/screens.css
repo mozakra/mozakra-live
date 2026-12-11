@@ -145,7 +145,7 @@
 
 /* زرار نزّل لآخر رسالة: بيظهر بس لما تكون طالع فوق وفيه رسايل جديدة */
 .jump-latest { position: fixed; inset-inline-end: 16px;
-  bottom: calc(var(--tab-h, 62px) + 76px + env(safe-area-inset-bottom));
+  bottom: calc(var(--composer-h, 48px) + 24px + env(safe-area-inset-bottom, 0px));
   z-index: 30; display: inline-flex; align-items: center; gap: 8px;
   background: var(--lemon); color: var(--on-lemon); border: 0; border-radius: 999px;
   padding: 12px 14px; font-size: 13px; font-weight: 800; font-family: inherit;

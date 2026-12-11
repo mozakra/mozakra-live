@@ -38,6 +38,19 @@ export function mountChat(root, ctx, sessionId, opts) {
   const myId = ctx.me.id;
   const jump = qs('#jump-latest', root);
   const jumpN = qs('#jl-n', root);
+  /**
+   * مربع الكتابة ثابت تحت، فلازم المحتوى ياخد padding سفلي بقيمته بالظبط
+   * (المقاس الحقيقي مش تخمين)، وإلا آخر رسالة تختفي تحته.
+   */
+  const composer = qs('#chat-form', root);
+  function syncComposer() {
+    if (!composer) return;
+    const h = Math.ceil(composer.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--composer-h', h + 'px');
+  }
+  syncComposer();
+  window.addEventListener('resize', syncComposer);
+  if (window.requestAnimationFrame) requestAnimationFrame(syncComposer);
   const pending = [];        // الرسايل اللي لسه بتتأكد عند السيرفر
   // أسماء الأعضاء جاهزة عندنا، فبنستخدمها لأي رسالة جديدة بدل ما نعمل كويري لكل رسالة
   let lastUid = null;        // آخر مرسل، عشان نجمّع رسايل نفس الشخص
@@ -104,6 +117,11 @@ export function mountChat(root, ctx, sessionId, opts) {
   }
 
   if (jump) jump.addEventListener('click', toBottom);
+  // نزل لآخر الشات بإيده؟ الزرار يختفي والعدّاد يتصفّر
+  window.addEventListener('scroll', function () {
+    if (!jump || jump.hidden) return;
+    if (nearBottom()) toBottom();
+  }, { passive: true });
 
   // سجل الرسايل: مرة واحدة عند فتح الغرفة
   listMessages(sessionId).then(function (rows) {
@@ -167,13 +185,13 @@ export function mountChat(root, ctx, sessionId, opts) {
       e.preventDefault();
       const text = input.value.trim();
       if (!text) return;
-      const atBottom = nearBottom();
       const ph = box.querySelector('.state-note');
       if (ph) ph.remove();
       const el = msgEl({ body: text, user_id: myId, created_at: new Date().toISOString() }, true);
       el.classList.add('msg-pending');
       box.appendChild(el);
-      afterAppend(atBottom);
+      // رسالتي أنا: ننزل لآخر الشات مهما كان مكان السكرول
+      toBottom();
       input.value = '';          // بتتفضى بعد ما الرسالة ظهرت
       input.focus();
       push(text, el);

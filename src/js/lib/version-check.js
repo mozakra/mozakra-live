@@ -111,4 +111,5 @@ export function watchVersion() {
   window.addEventListener('focus', function () { check(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
   // فحص كل دقيقة: التحديث التلقائي مايستناش 10 دقايق (الطلب صغير: version.txt)
+  setInterval(check, 60000);
 }
