@@ -10,12 +10,6 @@ import { duration, countOf } from '../lib/format.js';
 import { celebrationHtml, lineCardHtml, lineFor } from '../lib/lines.js';
 
 // جمل نهاية الجلسة — مكتوبة للنهاية، مش من بنك جمل الفترات
-const END_LINES = [
-  'خلصتها. الوقت ده بقى مذاكرة حقيقية مش نية.',
-  'الجلسة دي خلصت كاملة. ده اللي بيفرق.',
-  'كل دقيقة في الجلسة دي انت اللي عملتها.'
-];
-
 /** كارت احتفال الفترة: علامة صح + جملة اللحظة + زرار واحد */
 export function showCelebration(sessionId, moment, name) {
   const body = celebrationHtml(sessionId, moment, name);
@@ -44,7 +38,7 @@ export function showSessionEnd(info) {
   wrap.className = 'bigcele';
   const line = i.weeklyGoal
     ? lineCardHtml(lineFor('celebration_weekly_goal', 'endgoal:' + (i.minutes || 0)), i.name)
-    : '<p class="bigcele-t">' + esc(END_LINES[Math.floor(Math.random() * END_LINES.length)]) + '</p>';
+    : lineCardHtml(lineFor('celebration_big', 'endbig:' + (i.minutes || 0)), i.name);
   wrap.innerHTML = '<div class="bigcele-card" role="dialog" aria-modal="true">' +
     '<div class="bigcele-badge" aria-hidden="true">&#10003;</div>' +
     '<div class="bigcele-k">' + esc(t('d.sessionDone')) + '</div>' +
