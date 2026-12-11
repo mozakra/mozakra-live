@@ -27,7 +27,10 @@ import { watchOffline } from './lib/offline.js';
 
 const app = document.getElementById('app');
 const NET_MS = 10000; // أقصى وقت للطلبات الصغيرة
-const SESSION_MS = 4000; // سؤال «فيه جلسة؟» ما يعلّقش الشاشة
+// سؤال «فيه جلسة؟» ما يعلّقش الشاشة — لكن لو التوكن منتهي، النداء ده بيجدده على الشبكة،
+// و4 ثواني كانت بتخليه يقع في «السيرفر مش بيرد» وانت جوّه الروم. التوكن المحفوظ والصالح
+// بيرجع من غير أي شبكة، فالرقم الكبير مابيبطّاش الفتحة العادية.
+const SESSION_MS = 12000;
 // أول فتحة بتحمّل البروفايل والشجرة مع بعض، ووقت الحمل المتزامن بيطول:
 // سقفها أعلى، ومعاها محاولتين تلقائيتين قبل شاشة «النت قطع».
 const NET_FIRST_MS = 12000; // سقف كل نداء في أول فتحة (7 كانت قصيرة على 3G: الطالب بيشوف «السيرفر مش بيرد» وهو لسه بيحمّل)
@@ -89,6 +92,7 @@ function paint(html) {
   }
   app.removeAttribute('data-shell');
   app.removeAttribute('data-busy');
+  netErrorShown = false;
   app.innerHTML = html;
   painted = true;
   paintRail(activeTab());
@@ -187,8 +191,13 @@ function showLoading() {
   paint(loading());
 }
 
+// شاشة الخطأ معروضة دلوقتي؟ بنستخدمها عشان أي حدث مصادقة ناجح (تجديد توكن مثلًا)
+// يرسم تاني بدل ما المستخدم يفضل واقف على «السيرفر مش بيرد» وهو داخل أصلًا.
+let netErrorShown = false;
+
 /** شاشة انقطاع: «جرب تاني» + محاولة تلقائية أول ما النت يرجع */
 function showNetError() {
+  netErrorShown = true;
   teardown();
   // «مفيش نت» غير «النت موجود والسيرفر مردش»
   paint(netError(navigator.onLine === false ? 'offline' : 'slow'));
@@ -333,6 +342,12 @@ async function renderOnce() {
     const isAuthProblem = !/timeout|network|failed to fetch/i.test(msg) &&
       /401|403|invalid.*token|token.*invalid|jwt|refresh_token|session.*missing|auth session/i.test(msg);
     if (isAuthProblem) {
+      // التوكن ممكن يكون منتهي بس لسه بيتجدد: بنجرب تجديد واحد قبل ما نطرد المستخدم
+      // من نص الجلسة. الطرد لشاشة الدخول بيحصل بس لو التجديد نفسه فشل.
+      try {
+        const renewed = await currentSession();
+        if (renewed && renewed.user) { render(); return; }
+      } catch (e2) { /* التجديد فشل: بنكمل للطرد */ }
       clearStoredSession();
       showAuth('signin');
       return;
@@ -376,6 +391,8 @@ async function boot() {
   showLoading(); // أول حاجة المستخدم يشوفها: واجهة، مش شاشة فاضية
   onAuthChange(function (session, event) {
     const uid = session && session.user ? session.user.id : null;
+    // لو الشاشة واقفة على «السيرفر مش بيرد» والتوكن اتجدد في الخلفية، دي فرصة نرسم تاني
+    if (netErrorShown && uid) { netErrorShown = false; render(); return; }
     // تحديث التوكن مش بيغيّر حاجة على الشاشة
     if (event === 'TOKEN_REFRESHED') return;
     // نفس المستخدم: الشاشة اللي مرسومة صح بالفعل

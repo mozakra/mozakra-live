@@ -2,7 +2,7 @@
  * تجهيز بيانات كل شاشة: بتحمّل اللي الشاشة محتاجاه من طبقة الداتا،
  * وبترجع سياق واحد { data + view + reload }.
  */
-import { listUpcoming, listClosures, getSession, listMembers, listRequests, myRequest, cachedRoom, saveRoom, myMembership } from '../data/sessions.js';
+import { listUpcoming, listClosures, getSession, listMembers, listRequests, myRequest, cachedRoom, saveRoom, myMembership, peekSession } from '../data/sessions.js';
 import { listFiles, getFile, ratingOf, listRecordings } from '../data/library.js';
 import { myStats } from '../data/stats.js';
 import * as home from './screens/home.js';
@@ -179,6 +179,15 @@ export async function buildCtx(r, me, tree) {
     let s = null;
     try { s = await getSession(r.id); } catch (e) { s = null; }
     if (!s) {
+      // 0051: الغريب مالوش صف مقروء في sessions — بنسأل peek_session عن العنوان
+      // والصاحب، فالشاشة تعرض «اطلب انضمام» بدل ما تقول له الجلسة اتقفلت.
+      const peek = await peekSession(r.id).catch(function () { return null; });
+      if (peek && !peek.is_closed) {
+        const mine = await myRequest(r.id).catch(function () { return null; });
+        const g = baseCtx(me, { peek: peek, myRequest: mine });
+        g.view = room.guestView(g, r.id);
+        return g;
+      }
       // الجلسة دي اتقفلت واتمسحت: رسالة واضحة بدل شاشة خطأ
       const gone = baseCtx(me, {});
       gone.view = goneView();

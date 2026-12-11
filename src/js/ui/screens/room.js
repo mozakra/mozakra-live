@@ -408,11 +408,14 @@ function requestsBlock(ctx) {
     const meta = [(yr.departments && yr.departments.name) || '', yr.name || '']
       .filter(Boolean).join(' · ');
     const attended = (p.session_members && p.session_members[0] && p.session_members[0].count) || 0;
-    const pic = thumbUrl(avatarUrl(p.avatar_path), 48);
-    const initial = String(p.full_name || '؟').trim().charAt(0);
+    const pic = thumbUrl(avatarUrl(p.avatar_path));
+    // 0051: الاسم ممكن يرجع فاضي (حساب لسه pending أو بروفايله مش مقروء)
+    // — بنكتب «طالب انضمام» بدل علامة استفهام لوحدها
+    const who = String(p.full_name || '').trim() || t('session.requesterFallback');
+    const initial = who.charAt(0);
     return '<div class="sysbar-row">' +
       '<span class="sysbar-av">' + (pic ? '<img src="' + esc(pic) + '" alt="" width="32" height="32" loading="lazy">' : esc(initial)) + '</span>' +
-      '<span class="sysbar-t"><b>' + esc(p.full_name || '') + '</b> ' +
+      '<span class="sysbar-t"><b>' + esc(who) + '</b> ' +
         esc(t('d.wantsJoin')) +
         (meta ? '<span class="sysbar-m">' + esc(meta) + '</span>' : '') +
         (attended ? '<span class="sysbar-m">' + esc(t('d.attendedN', { n: num(attended) })) + '</span>' : '') +
@@ -894,6 +897,14 @@ function mount(root, ctx, sessionId, member, closed) {
     });
   });
 
+  bindJoinForm(root, ctx, sessionId);
+}
+
+/**
+ * ربط فورم طلب الانضمام. مطلوبة في الغرفة العادية وفي شاشة الضيف (0051)
+ * اللي بتظهر للغريب اللي معاه لينك الجلسة.
+ */
+function bindJoinForm(root, ctx, sessionId) {
   const joinForm = qs('#join-form', root);
   if (joinForm) joinForm.addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -920,4 +931,24 @@ function mount(root, ctx, sessionId, member, closed) {
       busy(btn, false);
     }
   });
+}
+
+/**
+ * شاشة الضيف: العنوان والصاحب وزرار طلب الانضمام وبس — من غير شات ولا أعضاء.
+ * الغريب مالوش صف في sessions، فكل اللي بنعرفه جاي من peek_session.
+ */
+export function guestView(ctx, sessionId) {
+  const p = ctx.peek || {};
+  const head = '<div class="page page--plain">' +
+    '<div class="section">' + esc(t('session.guestTitle')) + '</div>' +
+    '<h1 class="room-title">' + esc(p.title || '') + '</h1>' +
+    (p.owner_name ? '<div class="state-note">' + esc(t('session.ownerLine', { name: p.owner_name })) + '</div>' : '') +
+    '</div>';
+  const action = ctx.myRequest === 'pending'
+    ? '<div class="state-note">' + esc(t('session.pending')) + '</div>'
+    : entryBlock(ctx, false);
+  return {
+    html: head + action,
+    mount: function (root) { bindJoinForm(root, ctx, sessionId); }
+  };
 }

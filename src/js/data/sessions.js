@@ -183,7 +183,44 @@ export async function memberCount(sessionId) {
 }
 
 /** طلبات الانضمام المعلّقة (تظهر لصاحب الجلسة) */
+/**
+ * أسماء اللي طلبوا الانضمام من دالة السيرفر (0051).
+ * بترجع null لو الدالة لسه مش موجودة، فالواجهة ترجع للاستعلام القديم.
+ */
+export async function requestNames(sessionId) {
+  const sb = requireDb();
+  const { data, error } = await sb.rpc('session_request_names', { sid: sessionId });
+  if (error) return null;
+  return (data || []).map(function (r) {
+    return {
+      id: r.request_id,
+      user_id: r.user_id,
+      note: r.note,
+      status: r.status,
+      created_at: r.created_at,
+      // نفس شكل الصف القديم عشان شريط الطلبات مايتغيرش
+      profiles: { full_name: r.full_name || null }
+    };
+  });
+}
+
+/**
+ * معاينة جلسة لغير الأعضاء (0051): العنوان والصاحب وحالته وبس.
+ * الغريب مالوش صف مقروء في sessions، فدي الطريقة الوحيدة يعرف عنوان الجلسة.
+ */
+export async function peekSession(sessionId) {
+  const sb = requireDb();
+  const { data, error } = await sb.rpc('peek_session', { sid: sessionId });
+  if (error) return null;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row || null;
+}
+
 export async function listRequests(sessionId) {
+  // 0051: دالة السيرفر بترجع اسم اللي طلب حتى لو بروفايله مش مقروء بالـRLS
+  // (حساب لسه pending بيرجع null من الـembed، وده اللي كان بيخلي الشريط يقول «؟»)
+  const viaRpc = await requestNames(sessionId);
+  if (viaRpc) return viaRpc.filter(function (r) { return r.status === 'pending'; });
   const sb = requireDb();
   // استعلام واحد: الطلب + بروفايل الطالب (قسمه وسنته) + عدد الجلسات اللي حضرها
   const rich = 'id, user_id, note, status, created_at, ' +
