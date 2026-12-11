@@ -1,5 +1,5 @@
 /**
- * بنك الجمل — نسخة 6 (179 جملة على 11 لحظة، صفر محايدة).
+ * بنك الجمل — نسخة 6 (184 جملة على 11 لحظة، صفر محايدة).
  * الحقول: id · text · moment · theme · uses_name · emoji · tone · text_no_name · source
  * uses_name: بدّل {name} بالاسم الأول. text_no_name احتياطي لو الاسم فاضي.
  * tone: encouraging على الجمل العادية. source.kind: quran/hadith/poem/quote/proverb.
@@ -1340,6 +1340,34 @@ export const BANK = [
   }
  },
  {
+  "id": "ay_end_tawfiq",
+  "text": "وَمَا تَوْفِيقِىٓ إِلَّا بِٱللَّهِ",
+  "moment": "session_end",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "هود: 88",
+   "segment": true,
+   "full_text": "قَالَ يَٰقَوْمِ أَرَءَيْتُمْ إِن كُنتُ عَلَىٰ بَيِّنَةٍۢ مِّن رَّبِّى وَرَزَقَنِى مِنْهُ رِزْقًا حَسَنًۭا ۚ وَمَآ أُرِيدُ أَنْ أُخَالِفَكُمْ إِلَىٰ مَآ أَنْهَىٰكُمْ عَنْهُ ۚ إِنْ أُرِيدُ إِلَّا ٱلْإِصْلَٰحَ مَا ٱسْتَطَعْتُ ۚ وَمَا تَوْفِيقِىٓ إِلَّا بِٱللَّهِ ۚ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
+  "id": "ay_end_rghab",
+  "text": "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
+  "moment": "session_end",
+  "uses_name": false,
+  "emoji": false,
+  "source": {
+   "kind": "quran",
+   "display": "الشرح: 8",
+   "segment": false,
+   "full_text": "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
+   "verified_from": "api.alquran.cloud (quran-uthmani)"
+  }
+ },
+ {
   "id": "ay_reg_shukr",
   "text": "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
   "moment": "celebration_regular",
@@ -1675,6 +1703,30 @@ export const BANK = [
   "id": "gp_once",
   "text": "رجوع واحد بيفرق أكتر من عشر بدايات.",
   "moment": "after_gap",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "se_done_counted",
+  "text": "الجلسة خلصت، واللي عملته النهارده محسوب، حتى لو حسيت إنه قليل.",
+  "moment": "session_end",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "se_rest_after",
+  "text": "اقفل الكتاب وارتاح. انت خلصت حاجة كنت قادر تأجلها.",
+  "moment": "session_end",
+  "uses_name": false,
+  "emoji": false,
+  "tone": "encouraging"
+ },
+ {
+  "id": "se_no_compare",
+  "text": "متقارنش جلسة النهارده بأي جلسة تانية. كل مرة بتتحسب لوحدها.",
+  "moment": "session_end",
   "uses_name": false,
   "emoji": false,
   "tone": "encouraging"
