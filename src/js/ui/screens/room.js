@@ -8,7 +8,7 @@ import { subscribeAll } from '../../data/live.js';
 import { toast, thumbUrl, confirmDialog } from '../components.js';
 import { head, row, rowBtn, lockIcon, num } from '../design.js';
 import { countOf } from '../../lib/format.js';
-import { lineHtml } from '../../lib/lines.js';
+import { lineHtml, lineById } from '../../lib/lines.js';
 import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
@@ -128,7 +128,7 @@ function lockedBody(ctx) {
   const st = periodState(ctx.session);
   return '<div class="state-icon">' + lockIcon() + '</div>' +
     '<div class="state-t">' + esc(t('d.lockedTitle')) + '</div>' +
-    '<div class="state-meta">' + esc(t('d.lockedMeta', { time: clockOf(st.remain), n: st.total })) + '</div>' +
+    '<div class="state-meta">' + esc(t('d.lockedMeta', { time: clockOf(st.remain), n: countOf(st.total, 'period') })) + '</div>' +
     lineHtml('session_end', ctx.me && ctx.me.full_name, ctx.session.id + ':end') +
     membersBlock(ctx, true) +
     '<div class="state-note">' + esc(t('d.lockedNote')) + '</div>';
@@ -190,7 +190,7 @@ function liveBody(ctx, sessionId) {
     '<div class="tbar" aria-hidden="true"><i style="width:' + progressPct(ctx.session, st) + '%"></i></div>' +
     // نهاية الفترة سطر صغير تحت العدّاد، مش مودال: المودال الكبير لآخر الجلسة بس
     (st.inBreak ? '<div class="period-note">' +
-      lineHtml('celebration_regular', ctx.me && ctx.me.full_name, sessionId + ':perioddone') + '</div>' : '') +
+      lineById('celebration_2', ctx.me && ctx.me.full_name) + '</div>' : '') +
     (st.inBreak
       ? '<div class="room-lines"><span><b>' + esc(t('d.breakLabel')) + '</b> · ' +
           esc(countOf(ctx.session.break_minutes || 0, 'minute')) + '</span>' +

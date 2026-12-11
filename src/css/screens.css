@@ -302,3 +302,12 @@ body.in-room .page--plain.has-cta .ctabar {
   background: linear-gradient(to top, var(--bg) 65%, rgba(250, 249, 244, 0));
 }
 body.in-room .page--plain.has-cta .cta-btn { max-width: 592px; margin-inline: auto; height: 48px; }
+
+/* ===== الشاشات العالية: البلوك المقفول يتوسّط رأسياً بدل ما يتكدّس فوق =====
+   على 1280 كان فيه ~460 بكسل فراغ تحت المحتوى والزرار لازق تحت. */
+@media (min-width: 1024px) {
+  body.in-room .page--plain.has-cta { display: flex; flex-direction: column; min-height: calc(100vh - 40px); }
+  body.in-room .page--plain.has-cta > .rhead { flex: 0 0 auto; }
+  body.in-room .page--plain.has-cta > .state-icon { margin-top: auto; }
+  body.in-room .page--plain.has-cta > .state-note { margin-bottom: auto; }
+}

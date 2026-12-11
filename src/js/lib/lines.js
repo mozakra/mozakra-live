@@ -61,6 +61,12 @@ export function lineCardHtml(line, name) {
   return '<div class="line-card"><p class="ln-t">' + body + '</p>' + ref + '</div>';
 }
 
+/** جملة محددة بالـid (للسطور اللي لازم تبقى ثابتة، مش عشوائية) */
+export function lineById(id, name) {
+  const line = BANK.filter(function (l) { return l.id === id; })[0];
+  return line ? lineCardHtml(line, name) : '';
+}
+
 /** HTML كارت الجملة للحظة الحالية، أو '' لو مفيش جمل للحظة دي */
 export function lineHtml(moment, name, key) {
   return lineCardHtml(lineFor(moment, key), name);

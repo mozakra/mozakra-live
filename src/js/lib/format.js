@@ -35,6 +35,9 @@ export function relDay(iso) {
 export function streakText(n) {
   const k = Math.max(0, Math.round(n));
   if (store.lang() === 'en') return k + (k === 1 ? ' day streak' : ' day streak');
+  // الواحد والاتنين بالكلمة: «يوم متتالي» و«يومين متتاليين»، مش «1 يوم متتالي»
+  if (k === 1) return 'يوم متتالي';
+  if (k === 2) return 'يومين متتاليين';
   return arNum(k) + ' ' + unitAr(k, 'يوم متتالي', 'يومين متتاليين', 'أيام متتالية', 'يوم متتالي');
 }
 
@@ -42,6 +45,9 @@ export function streakText(n) {
 export function hoursText(n) {
   const k = Math.max(0, Math.round(n));
   if (store.lang() === 'en') return k + 'h';
+  // «ساعة» و«ساعتين» من غير رقم، زي باقي العدّادات
+  if (k === 1) return 'ساعة';
+  if (k === 2) return 'ساعتين';
   return arNum(k) + ' ' + unitAr(k, 'ساعة', 'ساعتين', 'ساعات', 'ساعة');
 }
 
