@@ -213,7 +213,8 @@ function lockedBody(ctx) {
     '<div class="state-t">' + esc(t('d.lockedTitle')) + '</div>' +
     '<div class="state-meta">' + esc(meta) + '</div>' +
     (times ? '<div class="state-meta">' + esc(times) + '</div>' : '') +
-    lineHtml('session_end', ctx.me && ctx.me.full_name, ctx.session.id + ':end') +
+    // صفحة القراءة بلوك معلومات بس: مفيش سطر دعاء وسط بيانات الجلسة
+    (ctx.readonly ? '' : lineHtml('session_end', ctx.me && ctx.me.full_name, ctx.session.id + ':end')) +
     membersBlock(ctx, true) +
     '<div class="state-note">' + esc(t(ctx.readonly ? 'd.readOnlyNote' : 'd.lockedNote')) + '</div>' +
     (ctx.readonly ? '' : '<div class="state-note">' + esc(t('d.savedInHistory')) + '</div>') +
