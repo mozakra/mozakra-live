@@ -60,17 +60,39 @@ export function mountChat(root, ctx, sessionId, opts) {
   });
   let unseen = 0;
 
-  /** هل المستخدم واقف على آخر الشات؟ (بهامش 80px) */
+  /**
+   * السكرول كله جوه حاوية الشات (#chat-box) — مفيش أي لمس للـwindow.
+   * ده اللي بيمنع إن الصفحة تنزل لتحت لوحدها مع أي إعادة رسم.
+   */
+  const SCROLL_KEY = 'sesh.chat.scroll:' + sessionId;
+
+  /** هل المستخدم واقف على آخر الشات؟ (بهامش 80px جوه الحاوية) */
   function nearBottom() {
-    return window.innerHeight + window.scrollY >= document.body.scrollHeight - 80;
+    return box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   }
 
-  /** نزّل لآخر رسالة */
+  /** نزّل لآخر رسالة جوه الحاوية بس */
   function toBottom() {
-    window.scrollTo(0, document.body.scrollHeight);
+    box.scrollTop = box.scrollHeight;
     unseen = 0;
     if (jumpN) jumpN.textContent = '';
     if (jump) jump.hidden = true;
+  }
+
+  /** نحفظ مكان السكرول عشان يفضل زي ما هو بعد أي إعادة رسم */
+  function saveScroll() {
+    try { sessionStorage.setItem(SCROLL_KEY, String(Math.round(box.scrollTop))); } catch (e) {}
+  }
+
+  /** نرجّع المكان المحفوظ (لو المستخدم كان فوق)، وإلا ننزل لآخر مرة واحدة */
+  function restoreScroll() {
+    let saved = '';
+    try { saved = sessionStorage.getItem(SCROLL_KEY) || ''; } catch (e) {}
+    if (saved && Number(saved) > 0 && !nearBottom()) {
+      box.scrollTop = Number(saved);
+      return true;
+    }
+    return false;
   }
 
   /** بعد إضافة رسالة: ننزل لو احنا في الآخر، وإلا نعدّ ونظهر الزرار */
@@ -117,8 +139,9 @@ export function mountChat(root, ctx, sessionId, opts) {
   }
 
   if (jump) jump.addEventListener('click', toBottom);
-  // نزل لآخر الشات بإيده؟ الزرار يختفي والعدّاد يتصفّر
-  window.addEventListener('scroll', function () {
+  // سكرول الحاوية: بنحفظ المكان دايمًا، والزرار بيختفي لو المستخدم نزل لآخره بإيده
+  box.addEventListener('scroll', function () {
+    saveScroll();
     if (!jump || jump.hidden) return;
     if (nearBottom()) toBottom();
   }, { passive: true });
@@ -132,7 +155,8 @@ export function mountChat(root, ctx, sessionId, opts) {
     const frag = document.createDocumentFragment();
     rows.forEach(function (m) { frag.appendChild(msgEl(m, m.user_id === myId)); });
     box.appendChild(frag);
-    toBottom();
+    // مرة واحدة عند التركيب: نرجّع مكان المستخدم لو كان فوق، وإلا ننزل لآخر الشات
+    if (!restoreScroll()) toBottom();
   }).catch(function (e) { toast(safeMsg(e)); });
 
   /** رسالة جديدة جاية من قناة الغرفة الموحّدة */
