@@ -227,3 +227,7 @@ a.drow, a.drow:hover { color: inherit; }
 /* صفوف السجل قابلة للدوس: بتفتح صفحة قراءة فقط */
 a.hrow { display: block; color: inherit; text-decoration: none; }
 a.hrow:active { background: var(--hair); }
+
+/* زرار الخروج من الجلسة: بعيد عن أزرار التحكم، تحت التفاصيل وفوق الشات */
+.leave-row { margin: 8px 0 4px; }
+.leave-row .btn-line { width: 100%; }

@@ -13,7 +13,7 @@ import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
   listMembers, listRequests, pauseSession, resumeSession, addPeriod, skipPeriod, restartPeriod,
-  memberCount } from '../../data/sessions.js';
+  memberCount, leaveSession } from '../../data/sessions.js';
 import { isLive, endsAt } from './home.js';
 import { chatBlock, mountChat } from './chat.js';
 import { mountShare, shareIcon } from '../share.js';
@@ -236,6 +236,7 @@ function waitingBody(ctx, sessionId) {
     '<div class="timer" data-countdown>' + esc(clockOf(left)) + '</div>' +
     '<div class="room-lines"><span data-startsin>' + esc(t('d.startsIn', { t: clockOf(left) })) + '</span></div>' +
     membersBlock(ctx, false) +
+    leaveRow(ctx, false) +
     chatBlock(ctx, sessionId);
 }
 
@@ -256,6 +257,19 @@ function actionBar(ctx, closed) {
 /** هل أنا عضو في الجلسة؟ */
 function isMember(ctx) {
   return (ctx.members || []).some(function (m) { return m.user_id === ctx.me.id; });
+}
+
+/**
+ * زرار «خروج من الجلسة»: للعضو بس — الصاحب بيقفل الجلسة مش بيخرج منها.
+ * مكانه تحت بلوك التفاصيل وفوق الشات، بعيد عن أزرار التحكم عشان محدش يدوسه بالغلط.
+ */
+function leaveRow(ctx, closed) {
+  if (closed) return '';
+  const s = ctx.session;
+  if (!s || s.owner_id === ctx.me.id) return '';
+  if (!isMember(ctx)) return '';
+  return '<div class="leave-row"><button type="button" class="btn-line" data-leave="1">' +
+    esc(t('d.leaveSession')) + '</button></div>';
 }
 
 /**
@@ -339,6 +353,7 @@ function liveBody(ctx, sessionId) {
         '<a class="link-v" href="#/file/' + esc(ctx.session.file_id) + '">' + esc(t('d.open')) + '</a></div>' : '') +
     '</details>' +
     membersSheet(ctx) +
+    leaveRow(ctx, false) +
     chatBlock(ctx, sessionId));
 }
 
@@ -602,6 +617,19 @@ function mount(root, ctx, sessionId, member, closed) {
     ctx.onLeave(function () { clearInterval(id); });
     if (left <= 0) ctx.reload();
   }
+  // خروج العضو من الجلسة: تأكيد، وبعدها مفيش رجوع للروم من غير طلب جديد
+  const leaveBtn = qs('[data-leave]', root);
+  if (leaveBtn) leaveBtn.addEventListener('click', async function () {
+    const ok = await confirmDialog(t('d.leaveConfirm'), 'd.leaveYes');
+    if (!ok) return;
+    busy(leaveBtn, true);
+    try {
+      await leaveSession(sessionId);
+      try { localStorage.removeItem('sesh:room:' + sessionId); } catch (e) {}
+      location.hash = '#/sessions';
+    } catch (e) { toast(safeMsg(e)); busy(leaveBtn, false); }
+  });
+
   const skipBtn = qs('[data-skipbreak]', root);
   if (skipBtn) skipBtn.addEventListener('click', async function () {
     busy(skipBtn, true);
