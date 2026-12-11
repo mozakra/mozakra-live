@@ -107,18 +107,27 @@ export async function buildCtx(r, me, tree) {
     const snap = cachedRoom(r.id);
     if (snap) {
       const c = baseCtx(me, {
-        session: snap.session, members: snap.members || [], myRequest: snap.myRequest || null,
-        requests: snap.requests || [], closed: Boolean(snap.session.closed_at)
+        // مفيش أعضاء ولا طلبات من اللقطة: بيتجابوا من الداتابيز في أول تحديث
+        session: snap.session, members: [], myRequest: null,
+        requests: [], closed: Boolean(snap.session.closed_at)
       });
       c.view = room.view(c, r.id);
       c.refresh = function () {
-        return Promise.all([getSession(r.id).catch(function () { return null; }), listMembers(r.id).catch(function () { return []; })])
-          .then(function (res) {
-            if (!res[0]) return 'gone';
-            saveRoom(r.id, { session: res[0], members: res[1], myRequest: snap.myRequest || null, requests: snap.requests || [] });
-            const changed = JSON.stringify(res[0]) !== JSON.stringify(snap.session);
-            return changed ? 'changed' : 'same';
-          });
+        // الطلبات والأعضاء بيتجابوا من الداتابيز كل مرة — مش من اللقطة.
+        // اللقطة كانت بتمنع نداء session_requests خالص، فالمالك مكانش بيشوف طلبات جديدة.
+        return Promise.all([
+          getSession(r.id).catch(function () { return null; }),
+          listMembers(r.id).catch(function () { return []; }),
+          listRequests(r.id).catch(function () { return []; })
+        ]).then(function (res) {
+          if (!res[0]) return 'gone';
+          // اللقطة بتخزن الجلسة بس
+          saveRoom(r.id, { session: res[0] });
+          c.members = res[1] || [];
+          c.requests = res[2] || [];
+          const changed = JSON.stringify(res[0]) !== JSON.stringify(snap.session);
+          return changed ? 'changed' : 'same';
+        });
       };
       return c;
     }
@@ -141,8 +150,8 @@ export async function buildCtx(r, me, tree) {
       session: s, members: rest[0], myRequest: rest[1], requests: rest[2],
       closed: Boolean(s.closed_at)
     });
-    // لقطة للفتحة الجاية: تفتح من غير ما تستنى الشبكة
-    saveRoom(r.id, { session: s, members: rest[0], myRequest: rest[1], requests: rest[2] });
+    // لقطة للفتحة الجاية: الجلسة بس (الأعضاء والطلبات بيتقرأوا من الداتابيز كل مرة)
+    saveRoom(r.id, { session: s });
     ctx.view = room.view(ctx, r.id);
     return ctx;
   }

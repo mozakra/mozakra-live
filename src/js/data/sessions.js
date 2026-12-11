@@ -226,6 +226,12 @@ export function cachedRoom(id) {
     if (!raw) return null;
     const box = JSON.parse(raw);
     if (!box || !box.session) return null;
+    // اللقطات القديمة كانت مخزنة الأعضاء والطلبات — بنرميهم ومش بنستخدمهم
+    if (box.members || box.requests) {
+      delete box.members;
+      delete box.requests;
+      saveRoom(id, { session: box.session });
+    }
     return box;
   } catch (e) { return null; }
 }

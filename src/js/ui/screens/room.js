@@ -493,6 +493,8 @@ function softPatch(root, ctx, sessionId, closed, member) {
 function mount(root, ctx, sessionId, member, closed) {
   // الغرفة لايف: ستارت من صاحب الجلسة، طلب انضمام جديد، عضو اتقبل، أو الجلسة اتقفلت
   const soft = softPatch(root, ctx, sessionId, closed, member);
+  // أول ما الروم يفتح: الأعضاء والطلبات من الداتابيز فورًا (مش مستنيين أي حدث)
+  soft();
   // الشات على نفس قناة الغرفة (قناة واحدة لكل غرفة بدل اتنين)
   let chatApi = null;
   ctx.onLeave(subscribeAll(function (info) {
