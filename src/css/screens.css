@@ -355,11 +355,21 @@ body.in-room #chat-box.chat-list { flex: 1 1 auto; min-height: 0; max-height: no
    (الاقتباس/تفاصيل/خروج) تتشال مؤقتًا عشان مكان الكتابة وآخر رسالة يفضلوا ظاهرين. */
 body.kb .page .room-quote, body.kb .page .room-more, body.kb .page .btn-line { display: none; }
 body.kb #chat-box.chat-list { min-height: 0; }
+/* الكيبورد مفتوح: الشات هو اللي بياخد المكان. التايمر يفضل ظاهر بس صغير،
+   وشريط التقدم وسطر «الفترة 2 من 2» وملاحظة الإيقاف بيتشالوا —
+   من غير كده كان الشات بيبقى سطر واحد فوق الكومبوزر. */
+body.kb .page .timer { font-size: 26px; line-height: 1.15; margin: 0; }
+body.kb .page .tbar { display: none; }
+body.kb .page .room-lines { display: none; }
+body.kb .page .paused-note { display: none; }
+body.kb .page .room-ctl { margin: 2px 0 0; }
 /* شاشة قصيرة (كيبورد أو موبايل صغير/بالعرض): نفس التقلّص، عشان مكان الكتابة
    مايتدفعش برّه الشاشة. الاقتباس/تفاصيل/خروج مش أساسيين وقت الكتابة. */
 @media (max-height: 640px) {
   .page .room-quote, .page .room-more, .page .btn-line { display: none; }
-  .page .timer { font-size: 40px; }
+  .page .timer { font-size: 34px; }
+  /* نفس تقليص الكيبورد: الشاشة القصيرة (كيبورد أو موبايل صغير) الشات فيها أولوية */
+  .page .tbar, .page .room-lines, .page .paused-note { display: none; }
 }
 /* زرار «نزّل لآخر رسالة» مثبّت من الشاشة الكاملة — بنرفعه بقدر الكيبورد */
 body.kb .jump-latest { bottom: calc(var(--kb-h, 0px) + 72px); }
