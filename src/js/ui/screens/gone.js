@@ -27,3 +27,18 @@ export function goneView() {
       '</div>'
   };
 }
+
+/**
+ * شاشة محايدة لما مانعرفشش حالة الجلسة أصلًا: peek_session رجعت null.
+ * null مش معناها إن الجلسة اتقفلت — ممكن تكون محجوبة عن السؤال ده،
+ * فمينفعش نقول للمستخدم حاجة مش صحيحة.
+ */
+export function unavailableView() {
+  return {
+    html: '<div class="page page--plain">' +
+      '<div class="state-t">' + esc(t('d.sessionUnavailable')) + '</div>' +
+      '<div class="state-note">' + esc(t('d.sessionUnavailableNote')) + '</div>' +
+      '<a class="btn-lemon mt" href="#/sessions">' + esc(t('nav.sessions')) + '</a>' +
+      '</div>'
+  };
+}

@@ -13,7 +13,7 @@ import * as library from './screens/library.js';
 import * as upload from './screens/upload.js';
 import * as fileScreen from './screens/file.js';
 import * as profile from './screens/profile.js';
-import { goneView, missingView } from './screens/gone.js';
+import { goneView, unavailableView, missingView } from './screens/gone.js';
 import { listDepartments } from '../data/catalog.js';
 import { t } from './i18n.js';
 
@@ -188,10 +188,17 @@ export async function buildCtx(r, me, tree) {
         g.view = room.guestView(g, r.id);
         return g;
       }
-      // الجلسة دي اتقفلت واتمسحت: رسالة واضحة بدل شاشة خطأ
-      const gone = baseCtx(me, {});
-      gone.view = goneView();
-      return gone;
+      // مقفولة فعلًا (peek قالت كده) → رسالة الإقفال
+      if (peek && peek.is_closed) {
+        const gone = baseCtx(me, {});
+        gone.view = goneView();
+        return gone;
+      }
+      // peek رجعت null: يعني مش عارفين حالة الجلسة (مش بالضرورة إنها اتقفلت).
+      // «الجلسة دي اتقفلت» هنا كانت بتكدب على المستخدم، فبقيت رسالة محايدة.
+      const unknown = baseCtx(me, {});
+      unknown.view = unavailableView();
+      return unknown;
     }
     const rest = await Promise.all([
       listMembers(r.id),
