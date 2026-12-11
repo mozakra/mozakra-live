@@ -237,7 +237,8 @@
 .room-close:hover { color: var(--ink); border-color: var(--line2); }
 
 /* ===== رأس الغرفة ===== */
-.rhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 8px; }
+.rhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 8px;
+  will-change: transform; }
 .rhead-main { min-width: 0; flex: 1; }
 .rhead-t { font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
@@ -403,3 +404,6 @@ body.in-room .room-quote .ln-t { font-size: 13px; line-height: 1.6; }
 .ms-name { font-size: 15px; }
 .ms-tag { font-size: 12px; color: var(--muted2); margin-inline-start: auto; }
 body.msheet-open { overflow: hidden; }
+
+/* الشات: مانع تثبيت المكان بتاع المتصفح عشان مفيش رعشة وقت الطي */
+#chat-box { overflow-anchor: none; }

@@ -558,43 +558,42 @@ function mount(root, ctx, sessionId, member, closed) {
   if (chatBox) {
     let userAt = 0;
     let lastTop = chatBox.scrollTop;
+    let acc = 0;        // الحركة التراكمية في الاتجاه الحالي
+    let dir = 0;        // 1 نازل، -1 طالع
+    let raf = 0;
+    // الطي/الفرد = تبديل كلاس واحد على <body>. مفيش أي إعادة رسم للقايمة.
+    const setMin = function (on) {
+      if (on === document.body.classList.contains('hdr-min')) return;
+      document.body.classList.toggle('hdr-min', on);
+    };
     ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
       chatBox.addEventListener(ev, function () { userAt = Date.now(); }, { passive: true });
     });
+    // كل حدث سكرول بيسجّل إن المستخدم لمس، والقراءة والتطبيق مرة واحدة في الفرام
     chatBox.addEventListener('scroll', function () {
-      const top = chatBox.scrollTop;
-      const dy = top - lastTop;
-      lastTop = top;
-      // سكرول مش من المستخدم (رسالة جديدة / re-render / زرار): بنسجّل المكان بس ومش بنغيّر حاجة
-      if (Date.now() - userAt > 700) return;
-      const on = document.body.classList.contains('hdr-min');
-      // أول الشات: مفرد دايمًا مهما حصل
-      if (top <= 0) { if (on) document.body.classList.remove('hdr-min'); return; }
-      // عتبة 10px عشان الاهتزاز في التاتش ما يخليش الهيدر يرقص
-      if (!on && dy > 10) document.body.classList.add('hdr-min');
-      else if (on && dy < -10) document.body.classList.remove('hdr-min');
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        const top = chatBox.scrollTop;
+        const dy = top - lastTop;
+        lastTop = top;
+        // مش سكرول مستخدم (رسالة جديدة / re-render / زرار): مفيش تغيير خالص
+        if (Date.now() - userAt > 700) { acc = 0; return; }
+        // أول الشات: مفرد دايمًا
+        if (top <= 0) { acc = 0; dir = -1; setMin(false); return; }
+        // الاتجاه اتقلب؟ نبدأ العد من الأول
+        if ((dy > 0 && dir < 0) || (dy < 0 && dir > 0)) acc = 0;
+        if (dy !== 0) dir = dy > 0 ? 1 : -1;
+        acc += dy;
+        // منطقة ميتة 12px: أقل من كده مفيش أي تغيير
+        if (acc >= 12) { setMin(true); acc = 0; }
+        else if (acc <= -12) { setMin(false); acc = 0; }
+      });
     }, { passive: true });
-    ctx.onLeave(function () { document.body.classList.remove('hdr-min'); });
-  }
-
-  // الجملة بتتبدل كل 3 دقايق في مكانها بالـfade — من غير أي re-render للروم.
-  // نفس الـseed على كل الأجهزة (مشتق من ساعة السيرفر)، فالكل بيشوف نفس الجملة.
-  const quoteBox = qs('.room-quote', root);
-  if (quoteBox && !closed) {
-    const swapQuote = function () {
-      const st2 = periodState(ctx.session);
-      const mins = (serverNow() - new Date(ctx.session.starts_at).getTime()) / 60000;
-      const mom = st2.inBreak ? 'break' : (mins < 10 ? 'session_start' : 'mid_session');
-      const html = lineHtml(mom, ctx.me && ctx.me.full_name, mom + ':' + Math.floor(serverNow() / 180000));
-      if (!html) return;
-      quoteBox.style.opacity = '0';
-      setTimeout(function () {
-        quoteBox.innerHTML = html;
-        quoteBox.style.opacity = '1';
-      }, 200);
-    };
-    const qId = setInterval(swapQuote, 180000);
-    ctx.onLeave(function () { clearInterval(qId); });
+    ctx.onLeave(function () {
+      if (raf) cancelAnimationFrame(raf);
+      document.body.classList.remove('hdr-min');
+    });
   }
 
   // قايمة الأعضاء: تفتح من عدد الحاضرين، وتقفل بالضغط بره أو بالزرار
