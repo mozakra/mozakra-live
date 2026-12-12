@@ -158,31 +158,30 @@ export function mountChat(root, ctx, sessionId, opts) {
 
   /** الرسالة بتتحط في مكانها حسب created_at (والتعادل بالـid)، مش على الآخر بالضرورة */
   function insertSorted(el) {
-    const ts = el.dataset.ts || '';
-    const id = el.dataset.id || '';
-    if (!ts) { box.appendChild(el); return; }
-    // مقارنة برقم الوقت مش نص: الصيغ بتختلف (Z و+00:00 وعدد الكسور) فمقارنة النص
-    // كانت بتخلط الترتيب. والتعادل بيتحسم بالـid.
-    const t = Date.parse(ts) || 0;
     const sq = Number(el.dataset.seq || 0);
+    const ts = el.dataset.ts || '';
+    if (!sq && !ts) { box.appendChild(el); return; }
+    // الترتيب الرسمي seq (رتيب من السيرفر). الرسالة اللي لسه بتتبعت ملهاش seq،
+    // فبتتحط في الآخر لحد ما السيرفر يرجّع seq بتاعها وبعدها بتتظبط مكانها.
+    const t = Date.parse(ts) || 0;
     const kids = box.querySelectorAll('.msg');
     for (let i = 0; i < kids.length; i++) {
       const k = kids[i];
-      const kts = k.dataset.ts || '';
-      if (!kts) continue;
-      const kt = Date.parse(kts) || 0;
       const ksq = Number(k.dataset.seq || 0);
-      if (kt > t || (kt === t && ksq > sq) || (kt === t && ksq === sq && id && k.dataset.id && k.dataset.id > id)) {
-        box.insertBefore(el, k);
-        return;
-      }
+      const kts = k.dataset.ts || '';
+      if (!ksq && !kts) continue;
+      let before;
+      if (sq && ksq) before = ksq > sq;
+      else if (!sq && ksq) before = false;      // بتاعتنا لسه من غير seq: الآخر
+      else before = (Date.parse(kts) || 0) > t; // مفيش seq لأي منهم: بالوقت
+      if (before) { box.insertBefore(el, k); return; }
     }
     box.appendChild(el);
   }
 
   /** إضافة رسالة من غير أي مسح للي موجود */
   function append(m) {
-    noteTs(m.created_at);
+    noteSeq(m);
     const atBottom = nearBottom();
     const ph = box.querySelector('.state-note');
     if (ph) ph.remove();
@@ -204,7 +203,7 @@ export function mountChat(root, ctx, sessionId, opts) {
 
   // سجل الرسايل: مرة واحدة عند فتح الغرفة
   listMessages(sessionId).then(function (rows) {
-    rows.forEach(function (m) { noteTs(m.created_at); });
+    rows.forEach(function (m) { noteSeq(m); });
     if (!rows.length) {
       // جلسة مقفولة: سطر «الشات مقفول بعد نهاية الجلسة» تحت كفاية،
       // و«الشات مفتوح لو حبيت» بيتناقض معاه
@@ -219,15 +218,18 @@ export function mountChat(root, ctx, sessionId, opts) {
     if (!restoreScroll()) toBottom();
   }).catch(function (e) { toast(safeMsg(e)); });
 
-  // آخر وقت رسالة شفناها — عليه بنحسب اللي فاتنا
-  let lastTs = '';
-  function noteTs(iso) { if (iso && String(iso) > lastTs) lastTs = String(iso); }
+  // آخر seq شفناه — عليه بنحسب اللي فاتنا (الترتيب الرسمي للرسايل)
+  let lastSeq = 0;
+  function noteSeq(m) {
+    const v = Number((m && m.seq) || 0);
+    if (v > lastSeq) lastSeq = v;
+  }
 
   /** رسالة جديدة جاية من قناة الغرفة الموحّدة */
   function onInsert(row) {
     if (!row) return;
     // نفس الرسالة بالظبط (نفس الـid) موجودة عندنا؟ يبقى الصدى ده مكرر وبنرميه
-    if (row.id && box.querySelector('[data-id="' + row.id + '"]')) { noteTs(row.created_at); return; }
+    if (row.id && box.querySelector('[data-id="' + row.id + '"]')) { noteSeq(row); return; }
     // رسالتنا هي؟ بنأكد الرسالة المتفائلة بدل ما نضيف نسخة تانية
     if (row.user_id === myId) {
       // بنربط الرسالة المتفائلة اللي لسه من غير id — مش بمطابقة النص لرسالة ليها id
@@ -237,7 +239,9 @@ export function mountChat(root, ctx, sessionId, opts) {
         hit.el.classList.remove('msg-pending');
         if (row.id) hit.el.dataset.id = row.id;
         if (row.seq !== undefined && row.seq !== null) hit.el.dataset.seq = String(row.seq);
-        if (row.created_at) { hit.el.dataset.ts = row.created_at; insertSorted(hit.el); markLast(); }
+        if (row.created_at) { hit.el.dataset.ts = row.created_at; }
+        noteSeq(row);
+        insertSorted(hit.el); markLast();
         return;
       }
     }
@@ -305,11 +309,11 @@ export function mountChat(root, ctx, sessionId, opts) {
    */
   let catching = false;
   async function catchUp() {
-    if (catching || !lastTs || ctx.closed) return;   // جلسة مقفولة: مفيش رسايل جديدة
+    if (catching || !lastSeq || ctx.closed) return;   // جلسة مقفولة: مفيش رسايل جديدة
     if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
     catching = true;
     try {
-      const rows = await listMessagesSince(sessionId, lastTs);
+      const rows = await listMessagesSince(sessionId, lastSeq);
       (rows || []).forEach(function (r) { onInsert(r); });
     } catch (e) { /* الشبكة لسه مقطوعة: المحاولة الجاية */ }
     catching = false;

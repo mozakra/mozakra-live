@@ -14,9 +14,7 @@ export async function listMessages(sessionId) {
   const { data, error } = await sb.from('chat_messages').select(ROW)
     .eq('session_id', sessionId)
     // الترتيب لازم يكون حاسم: created_at وبعده id (لو اتنين ليهم نفس اللحظة)
-    // created_at الأول (الصفوف القديمة seq بتاعها عشوائي لحد ما الـbackfill ينزل)
-    // وبعده seq كـtiebreak حاسم. لما الـbackfill يخلص هيبقى seq لوحده.
-    .order('created_at', { ascending: false })
+    // الترتيب الرسمي بقى seq (bigint identity، اتعبّى للصفوف القديمة بالـbackfill)
     .order('seq', { ascending: false })
     .limit(CONFIG.CHAT_MAX_ROWS);
   if (error) throw new Error(humanError(error));
@@ -27,13 +25,12 @@ export async function listMessages(sessionId) {
  * الرسايل اللي جات بعد وقت معروف: ده اللي بيغطي أي رسالة ضاعت وقت ما القناة
  * كانت ميتة (تاب في الخلفية، شبكة قطعت). الترتيب تصاعدي عشان تتحط في مكانها.
  */
-export async function listMessagesSince(sessionId, sinceIso) {
-  if (!sinceIso) return [];
+export async function listMessagesSince(sessionId, sinceSeq) {
+  if (!sinceSeq) return [];
   const sb = requireDb();
   const { data, error } = await sb.from('chat_messages').select(ROW)
     .eq('session_id', sessionId)
-    .gt('created_at', sinceIso)
-    .order('created_at', { ascending: true })
+    .gt('seq', sinceSeq)
     .order('seq', { ascending: true })
     .limit(100);
   if (error) throw new Error(humanError(error));
