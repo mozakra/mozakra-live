@@ -954,7 +954,11 @@ function mount(root, ctx, sessionId, member, closed) {
     joinByLink(sessionId).then(function () { ctx.reload(); }).catch(function () {});
   }
   // المقفولة: الشات بيتحمّل للقراءة بس (من غير اشتراك إرسال)
-  if (member || closed) chatApi = mountChat(root, ctx, sessionId);
+  if (member || closed) {
+    chatApi = mountChat(root, ctx, sessionId);
+    // الشات بيلف على نفسه (استدراك + مستمعات ظهور/شبكة) — لازم يتقفل مع الخروج من الغرفة
+    ctx.onLeave(function () { if (chatApi && chatApi.destroy) chatApi.destroy(); });
+  }
 
   bindRequests(root, ctx, sessionId, closed);
 

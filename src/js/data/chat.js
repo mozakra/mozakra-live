@@ -19,6 +19,22 @@ export async function listMessages(sessionId) {
   return (data || []).reverse();
 }
 
+/**
+ * الرسايل اللي جات بعد وقت معروف: ده اللي بيغطي أي رسالة ضاعت وقت ما القناة
+ * كانت ميتة (تاب في الخلفية، شبكة قطعت). الترتيب تصاعدي عشان تتحط في مكانها.
+ */
+export async function listMessagesSince(sessionId, sinceIso) {
+  if (!sinceIso) return [];
+  const sb = requireDb();
+  const { data, error } = await sb.from('chat_messages').select(ROW)
+    .eq('session_id', sessionId)
+    .gt('created_at', sinceIso)
+    .order('created_at', { ascending: true })
+    .limit(100);
+  if (error) throw new Error(humanError(error));
+  return data || [];
+}
+
 /** إرسال رسالة (بعد التحقق من الطول ومنع الفاضي) — بترجع الصف اللي اتسجل */
 export async function sendMessage(sessionId, body) {
   const text = String(body || '').trim();

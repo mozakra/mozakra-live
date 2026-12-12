@@ -8,7 +8,7 @@ import { t } from '../i18n.js';
 import { toast } from '../components.js';
 import { CONFIG } from '../../lib/config.js';
 import { t12 } from '../../lib/format.js';
-import { listMessages, sendMessage } from '../../data/chat.js';
+import { listMessages, listMessagesSince, sendMessage } from '../../data/chat.js';
 import { serverNow } from '../../lib/clock.js';
 
 // أول تركيب بعد تحميل الصفحة: ننزل لآخر الشات. أي إعادة رسم بعد كده بتحافظ على المكان.
@@ -174,6 +174,7 @@ export function mountChat(root, ctx, sessionId, opts) {
 
   /** إضافة رسالة من غير أي مسح للي موجود */
   function append(m) {
+    noteTs(m.created_at);
     const atBottom = nearBottom();
     const ph = box.querySelector('.state-note');
     if (ph) ph.remove();
@@ -195,6 +196,7 @@ export function mountChat(root, ctx, sessionId, opts) {
 
   // سجل الرسايل: مرة واحدة عند فتح الغرفة
   listMessages(sessionId).then(function (rows) {
+    rows.forEach(function (m) { noteTs(m.created_at); });
     if (!rows.length) {
       // جلسة مقفولة: سطر «الشات مقفول بعد نهاية الجلسة» تحت كفاية،
       // و«الشات مفتوح لو حبيت» بيتناقض معاه
@@ -209,11 +211,15 @@ export function mountChat(root, ctx, sessionId, opts) {
     if (!restoreScroll()) toBottom();
   }).catch(function (e) { toast(safeMsg(e)); });
 
+  // آخر وقت رسالة شفناها — عليه بنحسب اللي فاتنا
+  let lastTs = '';
+  function noteTs(iso) { if (iso && String(iso) > lastTs) lastTs = String(iso); }
+
   /** رسالة جديدة جاية من قناة الغرفة الموحّدة */
   function onInsert(row) {
     if (!row) return;
     // نفس الرسالة بالظبط (نفس الـid) موجودة عندنا؟ يبقى الصدى ده مكرر وبنرميه
-    if (row.id && box.querySelector('[data-id="' + row.id + '"]')) return;
+    if (row.id && box.querySelector('[data-id="' + row.id + '"]')) { noteTs(row.created_at); return; }
     // رسالتنا هي؟ بنأكد الرسالة المتفائلة بدل ما نضيف نسخة تانية
     if (row.user_id === myId) {
       // بنربط الرسالة المتفائلة اللي لسه من غير id — مش بمطابقة النص لرسالة ليها id
@@ -279,5 +285,35 @@ export function mountChat(root, ctx, sessionId, opts) {
     });
     input.focus();
   }
-  return { onInsert: onInsert };
+  /**
+   * الاستدراك: بنجيب أي رسالة اتكتبت بعد آخر رسالة عندنا.
+   * القناة اللحظية بتفصل لما التاب ينام أو الشبكة تقطع (وبترجع لوحدها بعدين)،
+   * وأي رسالة بتتكتب وهي ميتة كانت بتضيع من الشات لحد ما الشاشة تترسم من جديد.
+   * ده بيلف كل 12 ثانية طول ما الشاشة ظاهرة، وفورًا أول ما ترجع أو النت يرجع.
+   */
+  let catching = false;
+  async function catchUp() {
+    if (catching || !lastTs || ctx.closed) return;   // جلسة مقفولة: مفيش رسايل جديدة
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+    catching = true;
+    try {
+      const rows = await listMessagesSince(sessionId, lastTs);
+      (rows || []).forEach(function (r) { onInsert(r); });
+    } catch (e) { /* الشبكة لسه مقطوعة: المحاولة الجاية */ }
+    catching = false;
+  }
+  const sweep = ctx.closed ? null : setInterval(catchUp, 12000);
+  const onVisible = function () { if (document.visibilityState === 'visible') catchUp(); };
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('online', catchUp);
+  window.addEventListener('focus', catchUp);
+
+  function destroy() {
+    if (sweep) clearInterval(sweep);
+    document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('online', catchUp);
+    window.removeEventListener('focus', catchUp);
+  }
+
+  return { onInsert: onInsert, catchUp: catchUp, destroy: destroy };
 }
