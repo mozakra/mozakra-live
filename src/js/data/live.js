@@ -98,9 +98,32 @@ export function subscribeAll(onChange, tables, sessionId, onChat, debounceMs) {
     }
   }
   ch.subscribe(watch);
+
+  // نبضة حياتنا: القناة ساعات بتسكت من غير ما تعلن CLOSED (شبكة موبايل بتقطع نص الطريق)،
+  // ووقتها الرسايل بتفضل مستنية الاستدراك. كل 8 ثواني بنبص على حالة القناة محليًا
+  // (مفيش أي طلب شبكة) ولو مش joined بنفصل ونوصل صريح.
+  let lastForce = 0;
+  function checkAlive() {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+    const st = ch.state;
+    if (!st || st === 'joined' || st === 'joining') return;
+    const now = Date.now();
+    if (now - lastForce < 8000) return;   // مش بنعمل disconnect كل ثانية
+    lastForce = now;
+    try { sb.realtime.disconnect(); } catch (e) {}
+    try { sb.realtime.connect(); } catch (e) {}
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () { try { ch.subscribe(watch); } catch (e) {} }, 400);
+  }
+  const alive = setInterval(checkAlive, 8000);
+  const onVis = function () { if (document.visibilityState === 'visible') checkAlive(); };
+  try { document.addEventListener('visibilitychange', onVis); } catch (e) {}
+
   return function () {
     clearTimeout(timer);
     clearTimeout(retryTimer);
+    clearInterval(alive);
+    try { document.removeEventListener('visibilitychange', onVis); } catch (e) {}
     try { sb.removeChannel(ch); } catch (e) {}
   };
 }

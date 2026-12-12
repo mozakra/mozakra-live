@@ -133,7 +133,9 @@ export function db() {
         // لو الصفحة اتعملها reload وهو ماسك القفل. هنا بننفّذ الدالة على طول من غير أي قفل.
         lock: function (_name, _timeout, fn) { return fn(); }
       },
-      global: { fetch: netFetch }
+      global: { fetch: netFetch },
+      // heartbeat أسرع من الافتراضي (30 ثانية): سوكيت ميت بيتكشف في نص الوقت
+      realtime: { params: { heartbeatIntervalMs: 15000 } }
     });
   }
   return client;
