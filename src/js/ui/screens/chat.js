@@ -182,6 +182,8 @@ export function mountChat(root, ctx, sessionId, opts) {
   /** إضافة رسالة من غير أي مسح للي موجود */
   function append(m) {
     noteSeq(m);
+    const k = keyOf(m);
+    if (k) shown.add(k);
     const atBottom = nearBottom();
     const ph = box.querySelector('.state-note');
     if (ph) ph.remove();
@@ -211,7 +213,7 @@ export function mountChat(root, ctx, sessionId, opts) {
       return;
     }
     const frag = document.createDocumentFragment();
-    rows.forEach(function (m) { frag.appendChild(msgEl(m, m.user_id === myId)); });
+    rows.forEach(function (m) { const k = keyOf(m); if (k) shown.add(k); frag.appendChild(msgEl(m, m.user_id === myId)); });
     box.appendChild(frag);
     markLast();
     // مرة واحدة عند التركيب: نرجّع مكان المستخدم لو كان فوق، وإلا ننزل لآخر الشات
@@ -225,10 +227,20 @@ export function mountChat(root, ctx, sessionId, opts) {
     if (v > lastSeq) lastSeq = v;
   }
 
+  // مفاتيح الرسايل اللي اتعرضت فعلًا: seq هو المفتاح الرسمي، والـid احتياطي.
+  // ده اللي بيمنع التكرار لما الـrealtime والاستدراك يجيبوا نفس الرسالة.
+  const shown = new Set();
+  function keyOf(m) {
+    if (m && m.seq !== undefined && m.seq !== null && m.seq !== '') return 's' + m.seq;
+    if (m && m.id) return 'i' + m.id;
+    return '';
+  }
+
   /** رسالة جديدة جاية من قناة الغرفة الموحّدة */
   function onInsert(row) {
     if (!row) return;
-    // نفس الرسالة بالظبط (نفس الـid) موجودة عندنا؟ يبقى الصدى ده مكرر وبنرميه
+    const k = keyOf(row);
+    if (k && shown.has(k)) { noteSeq(row); return; }
     if (row.id && box.querySelector('[data-id="' + row.id + '"]')) { noteSeq(row); return; }
     // رسالتنا هي؟ بنأكد الرسالة المتفائلة بدل ما نضيف نسخة تانية
     if (row.user_id === myId) {
@@ -239,13 +251,17 @@ export function mountChat(root, ctx, sessionId, opts) {
         hit.el.classList.remove('msg-pending');
         if (row.id) hit.el.dataset.id = row.id;
         if (row.seq !== undefined && row.seq !== null) hit.el.dataset.seq = String(row.seq);
+        const kk = keyOf(row); if (kk) shown.add(kk);
         if (row.created_at) { hit.el.dataset.ts = row.created_at; }
         noteSeq(row);
         insertSorted(hit.el); markLast();
         return;
       }
     }
-    append({ user_id: row.user_id, body: row.body, created_at: row.created_at,
+    // لازم نمرّر الـid والـseq: من غيرهم الرسالة الجاية من الريل تايم كانت بتتعرض
+    // من غير مفتاح، فالاستدراك كان بيضيفها تاني (تكرار على شاشة المستقبل).
+    append({ id: row.id, seq: row.seq, user_id: row.user_id, body: row.body,
+      created_at: row.created_at,
       profiles: { full_name: names[row.user_id] || '' } });
   }
 
