@@ -333,7 +333,9 @@ body.in-room .page--plain.has-cta { padding-inline: 16px; padding-bottom: 0;
 /* المسافات جاية من الـgap، فبنلغي هوامش الأبناء عشان مايتضاعفش */
 body.in-room .page--plain.has-cta > * { margin-top: 0; margin-bottom: 0; }
 /* الشات بياخد المساحة الفاضلة، وأرضية معقولة عشان ميتقلّصش لشريحة */
-body.in-room .page--plain.has-cta #chat-box.chat-list { flex: 1 1 auto; min-height: 300px; }
+/* basis 0 مش auto: مع auto كان الصندوق بيكبر مع كل رسالة جديدة (الارتفاع كان بيتبع المحتوى)
+   والأرضية 300 بتضمن إنه مايتقلّصش لشريحة */
+body.in-room .page--plain.has-cta #chat-box.chat-list { flex: 1 1 0; min-height: 300px; }
 /* الزرار في الـflow تحت الشات (مش ثابت ومش فوق المحتوى) */
 body.in-room .page--plain.has-cta .ctabar {
   position: static; flex: 0 0 auto; z-index: auto;

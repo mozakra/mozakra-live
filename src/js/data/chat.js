@@ -13,7 +13,9 @@ export async function listMessages(sessionId) {
   const sb = requireDb();
   const { data, error } = await sb.from('chat_messages').select(ROW)
     .eq('session_id', sessionId)
+    // الترتيب لازم يكون حاسم: created_at وبعده id (لو اتنين ليهم نفس اللحظة)
     .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
     .limit(CONFIG.CHAT_MAX_ROWS);
   if (error) throw new Error(humanError(error));
   return (data || []).reverse();
@@ -30,6 +32,7 @@ export async function listMessagesSince(sessionId, sinceIso) {
     .eq('session_id', sessionId)
     .gt('created_at', sinceIso)
     .order('created_at', { ascending: true })
+    .order('id', { ascending: true })
     .limit(100);
   if (error) throw new Error(humanError(error));
   return data || [];

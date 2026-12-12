@@ -64,6 +64,7 @@ export function mountChat(root, ctx, sessionId, opts) {
   window.addEventListener('resize', syncComposer);
   if (window.requestAnimationFrame) requestAnimationFrame(syncComposer);
   const pending = [];        // الرسايل اللي لسه بتتأكد عند السيرفر
+  let sendQueue = Promise.resolve();   // طابور الإرسال: رسالة ورا رسالة بالترتيب
   // أسماء الأعضاء جاهزة عندنا، فبنستخدمها لأي رسالة جديدة بدل ما نعمل كويري لكل رسالة
   let lastUid = null;        // آخر مرسل، عشان نجمّع رسايل نفس الشخص
   const names = {};
@@ -159,12 +160,16 @@ export function mountChat(root, ctx, sessionId, opts) {
     const ts = el.dataset.ts || '';
     const id = el.dataset.id || '';
     if (!ts) { box.appendChild(el); return; }
+    // مقارنة برقم الوقت مش نص: الصيغ بتختلف (Z و+00:00 وعدد الكسور) فمقارنة النص
+    // كانت بتخلط الترتيب. والتعادل بيتحسم بالـid.
+    const t = Date.parse(ts) || 0;
     const kids = box.querySelectorAll('.msg');
     for (let i = 0; i < kids.length; i++) {
       const k = kids[i];
       const kts = k.dataset.ts || '';
       if (!kts) continue;
-      if (kts > ts || (kts === ts && id && k.dataset.id && k.dataset.id > id)) {
+      const kt = Date.parse(kts) || 0;
+      if (kt > t || (kt === t && id && k.dataset.id && k.dataset.id > id)) {
         box.insertBefore(el, k);
         return;
       }
@@ -281,7 +286,9 @@ export function mountChat(root, ctx, sessionId, opts) {
       input.value = '';          // بتتفضى بعد ما الرسالة ظهرت
       fitInput();
       input.focus();
-      push(text, el);
+      // طابور إرسال: الرسايل بتتكتب في الداتابيز بنفس ترتيب ما الطالب بعتها.
+      // قبل كده كانوا بيتبعتوا مع بعض، فترتيبهم في السجل كان بيطلع مقلوب.
+      sendQueue = sendQueue.then(function () { return push(text, el); }).catch(function () {});
     });
     input.focus();
   }
