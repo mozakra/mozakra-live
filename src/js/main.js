@@ -331,7 +331,12 @@ async function renderOnce() {
     if (r.name === 'home') warmHome();
     // الملف الشخصي والشجرة مستقلين: بنجيبهم مع بعض بدل رحلة ورا رحلة
     const both = await Promise.all([meP, treeP]);
-    const me = both[0];
+    let me = both[0];
+    // البروفايل المحفوظ في المتصفح ممكن يكون لحساب تاني (دخول بحساب جديد على نفس الجهاز)
+    if (me && session.user && me.id !== session.user.id) {
+      resetMe();
+      me = await getMeFast(loadMe);
+    }
     if (!me) { await signOut(); showAuth('signin'); return; }
     firstTriesLeft = FIRST_TRIES;   // الشبكة رجعت: المحاولات الزيادة بتترجع كاملة
     const tree = both[1];

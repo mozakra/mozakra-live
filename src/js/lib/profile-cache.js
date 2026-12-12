@@ -10,9 +10,29 @@ import { listUpcoming } from '../data/sessions.js';
 let me = null;
 let at = 0;
 
+// نسخة محفوظة في المتصفح: الفتحة الباردة (أول ما التطبيق يفتح) كانت بتستنى نداء
+// البروفايل قبل أي رسم. دلوقتي بنرسم بالنسخة المحفوظة فورًا وبنحدّثها في الخلفية.
+const LS = 'sesh:me:v1';
+function readLs() {
+  try {
+    const raw = localStorage.getItem(LS);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    return (o && o.id) ? o : null;
+  } catch (e) { return null; }
+}
+function writeLs(v) {
+  try { if (v && v.id) localStorage.setItem(LS, JSON.stringify(v)); } catch (e) { /* مساحة ممتلئة */ }
+}
+
 /** الملف الشخصي: من الكاش 60 ثانية، وتحديث صامت في الخلفية بعد 30 ثانية */
 export async function getMeFast(loader) {
   const now = Date.now();
+  if (!me) {
+    const c = readLs();
+    // بنعتبره عدّى 31 ثانية عشان يتحدّث في الخلفية على طول
+    if (c) { me = c; at = now - 31000; }
+  }
   if (me && now - at < 60000) {
     if (now - at > 30000) {
       getMe().then(function (fresh) { if (fresh) { me = fresh; at = Date.now(); } }).catch(function () {});
@@ -20,15 +40,15 @@ export async function getMeFast(loader) {
     return me;
   }
   const fresh = await (loader || getMe)();
-  if (fresh) { me = fresh; at = Date.now(); }
+  if (fresh) { me = fresh; at = Date.now(); writeLs(fresh); }
   return fresh;
 }
 
 /** تحديث الكاش بعد تغيير بيانات المستخدم (زي الصورة أو القسم) */
-export function setMe(value) { me = value; at = Date.now(); }
+export function setMe(value) { me = value; at = Date.now(); writeLs(value); }
 
 /** تصفير الكاش مع تغيّر الجلسة */
-export function resetMe() { me = null; at = 0; }
+export function resetMe() { me = null; at = 0; try { localStorage.removeItem(LS); } catch (e) {} }
 
 /** تجهيز بيانات الرئيسية والمكتبة في وقت الفراغ */
 export function prefetchScreens() {
