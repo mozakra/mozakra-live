@@ -309,6 +309,16 @@ async function renderOnce() {
   const routeStarted = Date.now();
   if (painted) busy(true); else showLoading();
   try {
+    // البروفايل والشجرة مش محتاجين نتيجة «فيه جلسة؟» — بنبدأهم مع بعض في نفس الموجة
+    // بدل رحلة ورا رحلة (كانت بتضيف RTT كاملة على فتح أي صفحة).
+    const meP = withTimeout(getMeFast(loadMe), budget(NET_FIRST_MS, routeStarted), t('net.timeout'));
+    // لو المسار ده اتلغى قبل ما meP تخلص، الرفض مايتحسبش «promise من غير معالج»
+    meP.catch(function () {});
+    // شجرة الأقسام مش مستخدمة في الغرفة ولا السجل — مش بنجيبها هناك
+    const needTree = r.name !== 'session' && r.name !== 'history';
+    const treeP = needTree
+      ? withTimeout(getTree(), budget(NET_FIRST_MS, routeStarted), t('net.timeout'))
+      : Promise.resolve(treeCache || null);
     const session = await withTimeout(currentSession(), budget(SESSION_MS, routeStarted), t('net.timeout'));
     lastUid = session && session.user ? session.user.id : null;
     // جلسة فاضية ومعندناش نت؟ دي مش "مش مسجل"، دي شبكة: نرميها لمسار إعادة المحاولة
@@ -320,10 +330,7 @@ async function renderOnce() {
     // بيانات الرئيسية مستقلة عن الملف الشخصي والشجرة: بنبدأها هنا بدل ما تستنى الموجة الأولى
     if (r.name === 'home') warmHome();
     // الملف الشخصي والشجرة مستقلين: بنجيبهم مع بعض بدل رحلة ورا رحلة
-    const both = await Promise.all([
-      withTimeout(getMeFast(loadMe), budget(NET_FIRST_MS, routeStarted), t('net.timeout')),
-      withTimeout(getTree(), budget(NET_FIRST_MS, routeStarted), t('net.timeout'))
-    ]);
+    const both = await Promise.all([meP, treeP]);
     const me = both[0];
     if (!me) { await signOut(); showAuth('signin'); return; }
     firstTriesLeft = FIRST_TRIES;   // الشبكة رجعت: المحاولات الزيادة بتترجع كاملة

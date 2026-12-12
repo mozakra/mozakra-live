@@ -64,7 +64,6 @@ export function mountChat(root, ctx, sessionId, opts) {
   window.addEventListener('resize', syncComposer);
   if (window.requestAnimationFrame) requestAnimationFrame(syncComposer);
   const pending = [];        // الرسايل اللي لسه بتتأكد عند السيرفر
-  let sendQueue = Promise.resolve();   // طابور الإرسال: رسالة ورا رسالة بالترتيب
   // أسماء الأعضاء جاهزة عندنا، فبنستخدمها لأي رسالة جديدة بدل ما نعمل كويري لكل رسالة
   let lastUid = null;        // آخر مرسل، عشان نجمّع رسايل نفس الشخص
   const names = {};
@@ -311,9 +310,9 @@ export function mountChat(root, ctx, sessionId, opts) {
       input.value = '';          // بتتفضى بعد ما الرسالة ظهرت
       fitInput();
       input.focus();
-      // طابور إرسال: الرسايل بتتكتب في الداتابيز بنفس ترتيب ما الطالب بعتها.
-      // قبل كده كانوا بيتبعتوا مع بعض، فترتيبهم في السجل كان بيطلع مقلوب.
-      sendQueue = sendQueue.then(function () { return push(text, el); }).catch(function () {});
+      // مفيش طابور: كل رسالة بتتبعت فورًا في طلب مستقل. الترتيب مضمون من seq
+      // في الداتابيز، والطابور كان بيصفّي الإرسال ويأخّر وصول كل رسالة.
+      push(text, el);
     });
     input.focus();
   }
