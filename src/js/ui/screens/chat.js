@@ -289,7 +289,7 @@ export function mountChat(root, ctx, sessionId, opts) {
    * الاستدراك: بنجيب أي رسالة اتكتبت بعد آخر رسالة عندنا.
    * القناة اللحظية بتفصل لما التاب ينام أو الشبكة تقطع (وبترجع لوحدها بعدين)،
    * وأي رسالة بتتكتب وهي ميتة كانت بتضيع من الشات لحد ما الشاشة تترسم من جديد.
-   * ده بيلف كل 12 ثانية طول ما الشاشة ظاهرة، وفورًا أول ما ترجع أو النت يرجع.
+   * ده بيلف كل 5 ثواني طول ما الشاشة ظاهرة، وفورًا أول ما ترجع أو النت يرجع.
    */
   let catching = false;
   async function catchUp() {
@@ -302,7 +302,9 @@ export function mountChat(root, ctx, sessionId, opts) {
     } catch (e) { /* الشبكة لسه مقطوعة: المحاولة الجاية */ }
     catching = false;
   }
-  const sweep = ctx.closed ? null : setInterval(catchUp, 12000);
+  // 5 ثواني (طلب صغير جدًا) عشان أقصى تأخير للرسالة يبقى نص اللي كان،
+  // وبيتوقف تمامًا لما التاب يبقى مخفي — جوه الغرفة بس، مش على كل الشاشات.
+  const sweep = ctx.closed ? null : setInterval(catchUp, 5000);
   const onVisible = function () { if (document.visibilityState === 'visible') catchUp(); };
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('online', catchUp);
