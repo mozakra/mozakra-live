@@ -169,10 +169,9 @@ export function mountChat(root, ctx, sessionId, opts) {
       const ksq = Number(k.dataset.seq || 0);
       const kts = k.dataset.ts || '';
       if (!ksq && !kts) continue;
-      let before;
-      if (sq && ksq) before = ksq > sq;
-      else if (!sq && ksq) before = false;      // بتاعتنا لسه من غير seq: الآخر
-      else before = (Date.parse(kts) || 0) > t; // مفيش seq لأي منهم: بالوقت
+      const kt = Date.parse(kts) || 0;
+      // وقت الإرسال الأول، وseq بيفصل لما الوقتين يتساووا
+      const before = kt > t || (kt === t && sq && ksq && ksq > sq);
       if (before) { box.insertBefore(el, k); return; }
     }
     box.appendChild(el);
@@ -221,9 +220,12 @@ export function mountChat(root, ctx, sessionId, opts) {
 
   // آخر seq شفناه — عليه بنحسب اللي فاتنا (الترتيب الرسمي للرسايل)
   let lastSeq = 0;
+  let lastTsMs = 0;
   function noteSeq(m) {
     const v = Number((m && m.seq) || 0);
     if (v > lastSeq) lastSeq = v;
+    const t = Date.parse((m && m.created_at) || '') || 0;
+    if (t > lastTsMs) lastTsMs = t;
   }
 
   // مفاتيح الرسايل اللي اتعرضت فعلًا: seq هو المفتاح الرسمي، والـid احتياطي.
@@ -265,7 +267,7 @@ export function mountChat(root, ctx, sessionId, opts) {
   }
 
   /** إرسال مع إعادة محاولة */
-  async function push(text, el) {
+  async function push(text, el, tsIso) {
     el.classList.remove('msg-fail');
     el.classList.add('msg-pending');
     const old = el.querySelector('.msg-retry');
@@ -273,7 +275,7 @@ export function mountChat(root, ctx, sessionId, opts) {
     const rec = { body: text, el: el, done: false };
     pending.push(rec);
     try {
-      const row = await sendMessage(sessionId, text);
+      const row = await sendMessage(sessionId, text, tsIso);
       rec.done = true;
       el.classList.remove('msg-pending');
       if (row && row.id) el.dataset.id = row.id;
@@ -286,7 +288,7 @@ export function mountChat(root, ctx, sessionId, opts) {
       again.type = 'button';
       again.className = 'msg-retry';
       again.textContent = t('d.resend');
-      again.addEventListener('click', function () { push(text, el); });
+      again.addEventListener('click', function () { push(text, el, tsIso); });
       el.appendChild(again);
       toast(safeMsg(err));
     }
@@ -300,8 +302,13 @@ export function mountChat(root, ctx, sessionId, opts) {
       if (!text) return;
       const ph = box.querySelector('.state-note');
       if (ph) ph.remove();
-      // وقت السيرفر مش وقت الجهاز (serverNow مضبوط على ساعة السيرفر)
-      const el = msgEl({ body: text, user_id: myId, created_at: new Date(serverNow()).toISOString() }, true);
+      // وقت الإرسال بيتحسب هنا لحظة الضغط، وبيتبعت مع الصف — عشان ترتيب الرسايل
+      // يبقى ترتيب اللي المستخدم كتبه حتى لو الطلبات وصلت السيرفر متزامنة.
+      let sendTs = Date.now();
+      if (lastTsMs && sendTs <= lastTsMs) sendTs = lastTsMs + 1;
+      lastTsMs = sendTs;
+      const sendIso = new Date(sendTs).toISOString();
+      const el = msgEl({ body: text, user_id: myId, created_at: sendIso }, true);
       el.classList.add('msg-pending');
       insertSorted(el);
       markLast();
@@ -312,7 +319,7 @@ export function mountChat(root, ctx, sessionId, opts) {
       input.focus();
       // مفيش طابور: كل رسالة بتتبعت فورًا في طلب مستقل. الترتيب مضمون من seq
       // في الداتابيز، والطابور كان بيصفّي الإرسال ويأخّر وصول كل رسالة.
-      push(text, el);
+      push(text, el, sendIso);
     });
     input.focus();
   }

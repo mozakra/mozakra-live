@@ -15,6 +15,8 @@ export async function listMessages(sessionId) {
     .eq('session_id', sessionId)
     // الترتيب لازم يكون حاسم: created_at وبعده id (لو اتنين ليهم نفس اللحظة)
     // الترتيب الرسمي بقى seq (bigint identity، اتعبّى للصفوف القديمة بالـbackfill)
+    // وقت الإرسال الأول (بيجي من العميل)، وseq بيفصل في التعادل
+    .order('created_at', { ascending: false })
     .order('seq', { ascending: false })
     .limit(CONFIG.CHAT_MAX_ROWS);
   if (error) throw new Error(humanError(error));
@@ -31,6 +33,7 @@ export async function listMessagesSince(sessionId, sinceSeq) {
   const { data, error } = await sb.from('chat_messages').select(ROW)
     .eq('session_id', sessionId)
     .gt('seq', sinceSeq)
+    .order('created_at', { ascending: true })
     .order('seq', { ascending: true })
     .limit(100);
   if (error) throw new Error(humanError(error));
@@ -38,15 +41,17 @@ export async function listMessagesSince(sessionId, sinceSeq) {
 }
 
 /** إرسال رسالة (بعد التحقق من الطول ومنع الفاضي) — بترجع الصف اللي اتسجل */
-export async function sendMessage(sessionId, body) {
+export async function sendMessage(sessionId, body, tsIso) {
   const text = String(body || '').trim();
   if (!text) throw new Error('الرسالة فاضية');
   if (text.length > CONFIG.CHAT_MAX_LEN) throw new Error('الرسالة طويلة أوي');
   const sb = requireDb();
   const { data: auth } = await getAuthUser();
-  const { data, error } = await sb.from('chat_messages').insert({
-    session_id: sessionId, user_id: auth.user.id, body: text
-  }).select(ROW).single();
+  const row = { session_id: sessionId, user_id: auth.user.id, body: text };
+  // وقت الإرسال من عندنا: الطلبات المتزامنة بتوصل للسيرفر بترتيب عشوائي،
+  // فوقت الإرسال هو اللي بيحفظ ترتيب اللي المستخدم كتبه فعلًا.
+  if (tsIso) row.created_at = tsIso;
+  const { data, error } = await sb.from('chat_messages').insert(row).select(ROW).single();
   if (error) throw new Error(humanError(error));
   return data;
 }
