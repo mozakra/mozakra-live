@@ -140,6 +140,7 @@ export function mountChat(root, ctx, sessionId, opts) {
       '<div class="msg-b">' + esc(m.body) +
         '<span class="msg-t">' + esc(clockTxt(m.created_at)) + '</span></div>';
     if (m.id) div.dataset.id = m.id;
+    if (m.seq !== undefined && m.seq !== null) div.dataset.seq = String(m.seq);
     div.dataset.ts = m.created_at || '';
     return div;
   }
@@ -163,13 +164,15 @@ export function mountChat(root, ctx, sessionId, opts) {
     // مقارنة برقم الوقت مش نص: الصيغ بتختلف (Z و+00:00 وعدد الكسور) فمقارنة النص
     // كانت بتخلط الترتيب. والتعادل بيتحسم بالـid.
     const t = Date.parse(ts) || 0;
+    const sq = Number(el.dataset.seq || 0);
     const kids = box.querySelectorAll('.msg');
     for (let i = 0; i < kids.length; i++) {
       const k = kids[i];
       const kts = k.dataset.ts || '';
       if (!kts) continue;
       const kt = Date.parse(kts) || 0;
-      if (kt > t || (kt === t && id && k.dataset.id && k.dataset.id > id)) {
+      const ksq = Number(k.dataset.seq || 0);
+      if (kt > t || (kt === t && ksq > sq) || (kt === t && ksq === sq && id && k.dataset.id && k.dataset.id > id)) {
         box.insertBefore(el, k);
         return;
       }
@@ -233,6 +236,7 @@ export function mountChat(root, ctx, sessionId, opts) {
         hit.done = true;
         hit.el.classList.remove('msg-pending');
         if (row.id) hit.el.dataset.id = row.id;
+        if (row.seq !== undefined && row.seq !== null) hit.el.dataset.seq = String(row.seq);
         if (row.created_at) { hit.el.dataset.ts = row.created_at; insertSorted(hit.el); markLast(); }
         return;
       }
@@ -254,6 +258,7 @@ export function mountChat(root, ctx, sessionId, opts) {
       rec.done = true;
       el.classList.remove('msg-pending');
       if (row && row.id) el.dataset.id = row.id;
+      if (row && row.seq !== undefined && row.seq !== null) el.dataset.seq = String(row.seq);
       if (row && row.created_at) { el.dataset.ts = row.created_at; insertSorted(el); markLast(); }
     } catch (err) {
       el.classList.remove('msg-pending');

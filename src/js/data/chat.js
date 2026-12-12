@@ -6,7 +6,7 @@
 import { requireDb, humanError, getAuthUser } from '../lib/supabase.js';
 import { CONFIG } from '../lib/config.js';
 
-const ROW = 'id, body, created_at, user_id, profiles!chat_messages_user_id_fkey(full_name, avatar_path)';
+const ROW = 'id, seq, body, created_at, user_id, profiles!chat_messages_user_id_fkey(full_name, avatar_path)';
 
 /** آخر رسايل الجلسة بالترتيب الزمني */
 export async function listMessages(sessionId) {
@@ -14,8 +14,10 @@ export async function listMessages(sessionId) {
   const { data, error } = await sb.from('chat_messages').select(ROW)
     .eq('session_id', sessionId)
     // الترتيب لازم يكون حاسم: created_at وبعده id (لو اتنين ليهم نفس اللحظة)
+    // created_at الأول (الصفوف القديمة seq بتاعها عشوائي لحد ما الـbackfill ينزل)
+    // وبعده seq كـtiebreak حاسم. لما الـbackfill يخلص هيبقى seq لوحده.
     .order('created_at', { ascending: false })
-    .order('id', { ascending: false })
+    .order('seq', { ascending: false })
     .limit(CONFIG.CHAT_MAX_ROWS);
   if (error) throw new Error(humanError(error));
   return (data || []).reverse();
@@ -32,7 +34,7 @@ export async function listMessagesSince(sessionId, sinceIso) {
     .eq('session_id', sessionId)
     .gt('created_at', sinceIso)
     .order('created_at', { ascending: true })
-    .order('id', { ascending: true })
+    .order('seq', { ascending: true })
     .limit(100);
   if (error) throw new Error(humanError(error));
   return data || [];
