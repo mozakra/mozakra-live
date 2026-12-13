@@ -12,7 +12,7 @@ import { head, bigNum, row, chips, field } from '../design.js';
 import { store } from '../../lib/store.js';
 import { updateProfile, uploadAvatar, requestDeleteAccount } from '../../data/profiles.js';
 import { setMe } from '../../lib/profile-cache.js';
-import { signOut, updatePassword } from '../../data/auth.js';
+import { signOut, updatePassword, clearStoredSession } from '../../data/auth.js';
 import { requireDb, humanError } from '../../lib/supabase.js';
 
 /** حذف الحساب: الشاشة مبنية، والتشغيل مستني دالة delete_my_account على السيرفر */
@@ -303,8 +303,11 @@ function mount(root, ctx) {
     busy(b, true);
     try {
       await requestDeleteAccount();
-      await signOut();
+      // الحذف بيلغي كل جلسات الحساب على السيرفر، فنداء الخروج بالشبكة بعد كده بيفضل معلّق.
+      // بنمسح الجلسة من الجهاز ونعيد التحميل، فالمستخدم يلاقي شاشة الدخول على طول.
+      clearStoredSession();
       location.hash = '#/auth';
+      location.reload();
     } catch (err) { toast(safeMsg(err)); busy(b, false); }
   });
   // تسجيل الخروج: مفيش خروج على طول، لازم تأكيد (والإلغاء هو الافتراضي)
