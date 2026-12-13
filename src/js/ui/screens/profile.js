@@ -6,7 +6,7 @@ import { esc, qs, busy, safeMsg } from '../dom.js';
 import { t } from '../i18n.js';
 import { mode, setMode } from '../../lib/theme.js';
 import { saveTheme } from '../../data/profiles.js';
-import { streakText, duration, daysRowLabel } from '../../lib/format.js';
+import { streakText, duration } from '../../lib/format.js';
 import { toast } from '../components.js';
 import { head, bigNum, row, chips, field } from '../design.js';
 import { store } from '../../lib/store.js';
@@ -83,8 +83,6 @@ function editForm(ctx) {
 export function view(ctx) {
   const me = ctx.me;
   const st = ctx.stats || { files: 0, sessions: 0, streak: 0, minutes: 0, weekMinutes: 0, goalHours: 20 };
-  // كيكر السلسلة: «3 أيام ورا بعض» — من غير رقم كان بيبان سطر تايه فوق العنوان
-  const streakLine = Number(st.streak) > 0 ? num(st.streak) + ' ' + daysRowLabel(st.streak) : '';
   const subs = mySubjects(ctx);
   const year = (ctx.tree || []).filter(function (y) { return y.id === me.year_id; })[0];
   const deptId = me.department_id || (year ? year.department_id : '');
@@ -98,10 +96,11 @@ export function view(ctx) {
   }
   // الأقسام لسه ما وصلتش؟ منكتبش «—» (الطالب يفتكر إن الحفظ ضاع) — بنسيبها فاضية لحد ما توصل
   const deptsReady = Array.isArray(ctx.departments) && ctx.departments.length > 0;
-  const deptTxt = dept || (deptsReady ? t('d.noDeptYet') : '');
+  const deptTxt = dept || (deptsReady ? '—' : '');
 
   const html = '<div class="page">' +
-    // سطر السلسلة المنفصل اتشال: كان بيطلع فوق العنوان كأنه تايه، والكارت التالت بيقولها
+    // صندوق «هدف الأسبوع 20 ساعة» اتشال بقرار شامل، والسلسلة بقت عنصر مستقل
+    '<div class="streakrow">' + esc(t('d.streak', { n: streakText(st.streak) })) + '</div>' +
     // العنوان فوق والرقم تحته: على 1280 كانوا على سطر واحد والمسافة بينهم بتقرب لصفر
     head('', t('profile.title')) +
     '<div class="prof-total">' + bigNum(duration(st.minutes || 0), t('d.totalHours'), 'txt') + '</div>' +
@@ -111,7 +110,7 @@ export function view(ctx) {
       '<div class="stat"><div class="stat-n">' + esc(String(st.sessions)) + '</div>' +
         '<div class="stat-l">' + esc(t('d.sessionsDone')) + '</div></div>' +
       '<div class="stat"><div class="stat-n">' + esc(String(st.streak)) + '</div>' +
-        '<div class="stat-l">' + esc(daysRowLabel(st.streak)) + '</div></div>' +
+        '<div class="stat-l">' + esc(t('d.days')) + '</div></div>' +
     '</div>' +
     (subs.length ? '<div class="section">' + esc(t('d.subjects')) + '</div>' +
       chips('sub', subs.slice(0, 6).map(function (s) { return { id: s.id, label: s.label }; })) : '') +

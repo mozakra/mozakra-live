@@ -17,7 +17,7 @@ import { buildCtx, warmHome } from './ui/context.js';
 import { statusView } from './ui/screens/pending.js';
 import { missingView } from './ui/screens/gone.js';
 import * as cache from './data/cache.js';
-import { getMeFast, resetMe, prefetchScreens, revalidate, isVerified } from './lib/profile-cache.js';
+import { getMeFast, resetMe, prefetchScreens } from './lib/profile-cache.js';
 import { hardRefresh } from './lib/reset.js';
 import { authHtml, loading, netError, setup } from './lib/boot-screens.js';
 import { tabbar, railNav } from './ui/tabbar.js';
@@ -353,13 +353,6 @@ async function renderOnce() {
       me = await getMeFast(loadMe);
     }
     if (!me) { await signOut(); showAuth('signin'); return; }
-    // الصلاحيات مبنية على نسخة محفوظة في المتصفح لحد ما تتأكد من السيرفر:
-    // أدمن اتشال منه الدور كان بيفضل شايف اللوحة. أي دخول للوحة بيأكد الأول.
-    if (r.name === 'admin' && !isVerified()) {
-      // بمهلة: لو نداء الملف الشخصي اتعلّق، الشاشة متفضلش واقفة على «بيحدّث»
-      const rv = await withTimeout(revalidate(), 2500, 'timeout').catch(function () { return null; });
-      if (rv && rv.me) me = rv.me;
-    }
     firstTriesLeft = FIRST_TRIES;   // الشبكة رجعت: المحاولات الزيادة بتترجع كاملة
     const tree = both[1];
     // حساب مطلوب حذفه: أول دخول بيرجّعه (30 يوم سماح). من غير النداء ده الحساب بيفضل مقفول للأبد

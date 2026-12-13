@@ -64,9 +64,16 @@ export async function buildCtx(r, me, tree) {
   if (r.name === 'sessions') {
     // تابين جوه نفس الصفحة: «شغالة» (closed_at is null) و«خلصت» (من session_closures)
     const done = r.query.get('tab') === 'done';
-    const ctx = done
-      ? baseCtx(me, { sessions: [], closures: await listClosures(), tab: 'done' })
-      : baseCtx(me, { sessions: await listUpcoming(), closures: [], tab: '' });
+    let ctx;
+    if (done) {
+      ctx = baseCtx(me, { sessions: [], closures: await listClosures(), tab: 'done' });
+    } else {
+      const live = await listUpcoming();
+      // مفيش جلسة شغالة؟ بنجيب السجل كمان، عشان الشاشة الفاضية تقول
+      // «عندك جلسات خلصت» بدل ما الحساب يبان فاضي وهو عنده تاريخ.
+      const past = live.length ? [] : await listClosures().catch(function () { return []; });
+      ctx = baseCtx(me, { sessions: live, closures: past, tab: '' });
+    }
     ctx.view = sessions.listView(ctx);
     return ctx;
   }
