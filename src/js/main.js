@@ -454,13 +454,6 @@ async function boot() {
   healPath();        // مسار فيه جذر المشروع مرتين (من نسخة قديمة) بيتصلح قبل أول رسم
   shimOldHash();     // لينك قديم #/room/x بيتحوّل لمساره النضيف قبل أول رسم
   installLinks();    // أي لينك جوه الصفحة لسه href="#/..."
-  // رجوع للتاب بعد غياب: نتأكد إن الدور/الحالة لسه زي ما هي، ولو اتغيّرت نرسم تاني
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible' || !hasStoredSession()) return;
-    revalidate().then(function (rv) {
-      if (rv && rv.changed) { resetMe(); painted = false; render(); }
-    }).catch(function () {});
-  });
   window.addEventListener('hashchange', render);
   window.addEventListener('mozakra:render', render);
   // أي تغيير في المنهج: بنفضى كاش الشجرة والملفات والجلسات وبعدين نرسم
