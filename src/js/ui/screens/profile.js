@@ -12,7 +12,7 @@ import { head, bigNum, row, chips, field } from '../design.js';
 import { store } from '../../lib/store.js';
 import { updateProfile, uploadAvatar, requestDeleteAccount } from '../../data/profiles.js';
 import { setMe } from '../../lib/profile-cache.js';
-import { signOut, updatePassword, clearStoredSession } from '../../data/auth.js';
+import { signOut, updatePassword, clearStoredSession, normalizePhone, phoneValid } from '../../data/auth.js';
 import { requireDb, humanError } from '../../lib/supabase.js';
 import { go } from '../../lib/nav.js';
 
@@ -97,6 +97,10 @@ export function view(ctx) {
   // الأقسام لسه ما وصلتش؟ منكتبش «—» (الطالب يفتكر إن الحفظ ضاع) — بنسيبها فاضية لحد ما توصل
   const deptsReady = Array.isArray(ctx.departments) && ctx.departments.length > 0;
   const deptTxt = dept || (deptsReady ? t('d.noDeptYet') : '');
+  // الرقم للقراءة: +20 10 9876 5433 — والتخزين بيفضل +201098765433
+  const phoneShown = me.whatsapp
+    ? String(me.whatsapp).replace(/^(\+\d{2})(\d{2})(\d{4})(\d+)$/, '$1 $2 $3 $4')
+    : t('d.addPhone');
 
   const html = '<div class="page">' +
     // سطر السلسلة المنفصل اتشال: كان بيطلع فوق العنوان كأنه تايه، والكارت التالت بيقولها
@@ -114,6 +118,16 @@ export function view(ctx) {
     (subs.length ? '<div class="section">' + esc(t('d.subjects')) + '</div>' +
       chips('sub', subs.slice(0, 6).map(function (s) { return { id: s.id, label: s.label }; })) : '') +
     row({ title: t('d.department'), action: '<span class="muted small" data-dept-val="1">' + esc(deptTxt) + '</span>' }) +
+    // رقم الواتس: بيتعرض للقراءة، والتعديل في نفس المكان
+    row({ title: t('d.whatsapp'), action:
+      '<button type="button" class="link-v" data-phone="1">' +
+      esc(phoneShown) + '</button>' }) +
+    '<div class="phone-edit" data-phone-edit hidden>' +
+      '<input class="inp" id="pf-phone" type="tel" dir="ltr" inputmode="tel" ' +
+        'placeholder="+201012345678" value="' + esc(me.whatsapp || '') + '">' +
+      '<button type="button" class="btn-line btn-sm" data-phone-save="1">' + esc(t('d.save')) + '</button>' +
+      '<div class="form-err" id="pf-phone-msg"></div>' +
+    '</div>' +
     row({ title: t('d.nameAndPhoto'), action: '<button type="button" class="link-v" data-edit="1">' +
       esc(t('d.edit')) + '</button>' }) +
     // المظهر: فاتح/داكن — بيتحفظ على الحساب لو العمود موجود، وفي المتصفح على طول
@@ -242,6 +256,39 @@ function mount(root, ctx) {
       setTimeout(function () { form.scrollIntoView({ block: 'center' }); }, 60);
     }
   } catch (e) {}
+  // رقم الواتس: زرار يفتح الحقل، والحفظ بيخزّن الصيغة الدولية زي التسجيل بالحرف
+  const phoneBtn = qs('[data-phone]', root);
+  const phoneBox = qs('[data-phone-edit]', root);
+  const phoneSave = qs('[data-phone-save]', root);
+  if (phoneBtn && phoneBox && phoneSave) {
+    phoneBtn.addEventListener('click', function () {
+      phoneBox.hidden = !phoneBox.hidden;
+      if (!phoneBox.hidden) {
+        const i = qs('#pf-phone', root);
+        if (i) i.focus();
+      }
+    });
+    phoneSave.addEventListener('click', function () {
+      const inp = qs('#pf-phone', root);
+      const msg = qs('#pf-phone-msg', root);
+      if (msg) msg.textContent = '';
+      const val = normalizePhone(inp ? inp.value : '');
+      // نفس شرط السيرفر: لو الصيغة غلط بنقولها هنا بدل ما نبعت طلب هيرفض
+      if (!phoneValid(val)) {
+        if (msg) msg.textContent = t('auth.phoneBad');
+        return;
+      }
+      phoneSave.disabled = true;
+      updateProfile({ whatsapp: val }).then(function (row) {
+        if (row) setMe(row);
+        toast(t('profile.saved'));
+        go('#/profile');
+      }, function (e) {
+        phoneSave.disabled = false;
+        if (msg) msg.textContent = safeMsg(e);
+      });
+    });
+  }
   // تبديل المظهر: بيتطبّق فورًا، وبيتحفظ على الحساب لو العمود موجود
   const themeBtn = qs('[data-theme]', root);
   if (themeBtn) themeBtn.addEventListener('click', function () {
