@@ -124,6 +124,8 @@ export const AR = {
     // الشريط العلوي: الجلسة الشغالة أو الجاية، ومش بيقول «مفيش» وفيه حاجة متجدولة
     'home.bandLive': 'شغالة دلوقتي · فاضل {t}',
     'home.bandNext': 'الجلسة الجاية {time} · {until}',
+    'home.bandPaused': 'موقوفة مؤقتًا',
+    'home.bandWaiting': 'في الانتظار · تبدأ {time}',
     'home.bandNextNoTime': 'الجلسة الجاية · {until}',
     'home.bandPerPeriod': 'دقيقة لكل فترة',
     'home.today': 'النهاردة',

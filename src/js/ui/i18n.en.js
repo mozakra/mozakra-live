@@ -119,6 +119,8 @@ export const EN = {
     'home.bandNone': 'no session live now',
     'home.bandLive': 'live now · {t} left',
     'home.bandNext': 'next session {time} · {until}',
+    'home.bandPaused': 'paused',
+    'home.bandWaiting': 'waiting · starts {time}',
     'home.bandNextNoTime': 'next session · {until}',
     'home.bandPerPeriod': 'min per period',
     'home.today': 'TODAY',

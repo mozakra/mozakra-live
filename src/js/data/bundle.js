@@ -18,6 +18,7 @@ function shape(s) {
     break_minutes: s.break_minutes,
     visibility: s.visibility,
     closed_at: s.closed_at,
+    paused_at: s.paused_at || null,
     owner_id: s.owner_id,
     file_id: s.file_id,
     subject_id: s.subject_id,

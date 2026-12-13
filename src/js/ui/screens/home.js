@@ -80,10 +80,12 @@ export function sessionRowOf(s, i, short) {
     // الهدف مبيتكررش لو هو نفسه عنوان الجلسة
     goal: (s.goal && s.goal.trim() !== String(s.title || '').trim()) ? s.goal : '',
     inlineStatus: Boolean(short),
+    // تلات حالات مختلفة: موقوفة مؤقتًا / لسه ما بدأتش (في الانتظار) / شغالة دلوقتي
     status: live ? 'live' : (closed ? 'off' : 'soon'),
-    statusText: live ? t('d.statusLive')
-      : s.paused_at ? t('d.waitingPaused')
-      : (closed ? t('d.closedNow') : untilLabel(s.starts_at))
+    statusText: closed ? t('d.closedNow')
+      : s.paused_at ? t('d.statusPaused')
+      : live ? t('d.statusLive')
+      : t('d.statusWaiting')
   });
 }
 
@@ -106,9 +108,12 @@ function mySubjects(ctx) {
 /** كارت الجلسة الشغالة أو الجاية — واحد بس */
 function nowOrNext(list) {
   const order = mineFirst(list, ctx);
-  const live = order.own.filter(isLive)[0] || order.others.filter(isLive)[0];
-  const next = order.own.filter(function (s) { return !isLive(s); })[0] ||
-    order.others.filter(function (s) { return !isLive(s); })[0];
+  // جلستي أنا الأول دايمًا: الموقوفة، وبعدين الشغالة، وبعدين الجاية — وبعد كده بتاعة غيري
+  const ownPick = order.own.filter(function (s) { return s.paused_at; })[0] ||
+    order.own.filter(isLive)[0] || order.own[0];
+  const otherPick = order.others.filter(isLive)[0] || order.others[0];
+  const live = ownPick || otherPick;
+  const next = null;
   const s = live || next;
   if (!s) {
     return '<div class="state-b nowslot-empty" style="text-align:right">' + esc(t('d.noSessions')) + '</div>';
@@ -184,14 +189,18 @@ export function view(ctx) {
   // قبل كده كان بيقول «مفيش جلسة شغالة» وانت عندك جلسة بعد نص ساعة، وده كان بيقرأ كأنه فاضي.
   const order = mineFirst(list, ctx);
   const liveOne = order.own.filter(isLive)[0] || order.others.filter(isLive)[0];
-  const nextOne = (order.own.filter(function (s) { return !isLive(s); })[0] ||
-    order.others.filter(function (s) { return !isLive(s); })[0]);
+  const pausedOne = order.own.filter(function (s) { return s.paused_at; })[0] ||
+    order.others.filter(function (s) { return s.paused_at; })[0];
+  const nextOne = (order.own.filter(function (s) { return !isLive(s) && !s.paused_at; })[0] ||
+    order.others.filter(function (s) { return !isLive(s) && !s.paused_at; })[0]);
   const bandText = liveOne
     ? (liveOne.title ? liveOne.title + ' · ' : '') +
       t('home.bandLive', { t: duration(Math.max(1, Math.round((endsAt(liveOne) - Date.now()) / 60000))) })
-    : nextOne
-      ? t('home.bandNext', { time: clock(nextOne.starts_at), until: untilLabel(nextOne.starts_at) })
-      : t('home.bandNone');
+    : pausedOne
+      ? (pausedOne.title ? pausedOne.title + ' · ' : '') + t('home.bandPaused')
+      : nextOne
+        ? (nextOne.title ? nextOne.title + ' · ' : '') + t('home.bandWaiting', { time: clock(nextOne.starts_at) })
+        : t('home.bandNone');
 
   // قسم/سنة ناقصين؟ كارت واضح فوق كل حاجة، ويختفي أول ما يتعبّوا
   const needsSetup = Boolean(ctx.me) && (!ctx.me.department_id || !ctx.me.year_id);
