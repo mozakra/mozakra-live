@@ -13,7 +13,10 @@ import { store } from '../../lib/store.js';
 import { updateProfile, uploadAvatar } from '../../data/profiles.js';
 import { setMe } from '../../lib/profile-cache.js';
 import { signOut, updatePassword } from '../../data/auth.js';
-import { requireDb } from '../../lib/supabase.js';
+import { requireDb, humanError } from '../../lib/supabase.js';
+
+/** حذف الحساب: الشاشة مبنية، والتشغيل مستني دالة delete_my_account على السيرفر */
+const DELETE_ACCOUNT_READY = false;
 
 /** رقم 01/02 */
 /** مواد السنة الدراسية بتاعتي */
@@ -124,6 +127,11 @@ export function view(ctx) {
     // بياناتي: تنزيل نسخة JSON من كل اللي التطبيق عارفه عن الحساب
     row({ title: t('d.myData'), action: '<button type="button" class="link-v" data-export="1">' +
       esc(t('d.download')) + '</button>' }) +
+    // حذف الحساب: الصف مستخبي لحد ما دالة الحذف تنزل، عشان مفيش زرار بيعمل حاجة وهمية
+    '<div id="del-row" hidden>' +
+      row({ title: t('d.deleteAccount'), action: '<button type="button" class="link-v link-danger" data-del="1">' +
+        esc(t('d.delete')) + '</button>' }) +
+    '</div>' +
     // سطر واحد للخروج: كان فيه عنوان «اطلع من الحساب» وزرار «خروج» تحت بعض بنفس المعنى
     row({ title: '', action: '<button type="button" class="link-v" data-out="1">' + esc(t('d.signOut')) + ' &#8592;</button>' }) +
     editForm(ctx) +
@@ -132,6 +140,14 @@ export function view(ctx) {
       field(t('d.passwordAgain'), '<input name="p2" type="password" autocomplete="new-password" maxlength="72">') +
       '<button class="btn-lemon mt" type="submit">' + esc(t('profile.save')) + '</button>' +
     '</form>' +
+    '<div class="confirm" id="del-confirm" hidden><div class="confirm-card">' +
+      '<div class="confirm-t">' + esc(t('d.deleteTitle')) + '</div>' +
+      '<div class="confirm-b">' + esc(t('d.deleteBody')) + '</div>' +
+      '<div class="confirm-b">' + esc(t('d.deleteBody2')) + '</div>' +
+      '<div class="confirm-btns">' +
+        '<button type="button" class="btn-line" data-del-no>' + esc(t('d.cancel')) + '</button>' +
+        '<button type="button" class="btn-danger" data-del-yes>' + esc(t('d.deleteYes')) + '</button>' +
+      '</div></div></div>' +
     '<div class="confirm" id="out-confirm" hidden><div class="confirm-card">' +
       '<div class="confirm-t">' + esc(t('d.outConfirm')) + '</div>' +
       '<div class="confirm-btns">' +
@@ -271,6 +287,27 @@ function mount(root, ctx) {
     try { await exportData(ctx); toast(t('d.exported')); }
     catch (err) { toast(safeMsg(err)); }
     busy(expBtn, false);
+  });
+  // حذف الحساب: الصف بيظهر بس لما الدالة تبقى موجودة على السيرفر
+  const delRow = qs('#del-row', root);
+  if (delRow && DELETE_ACCOUNT_READY) delRow.hidden = false;
+  const delDialog = qs('#del-confirm', root);
+  const delBtn = qs('[data-del]', root);
+  if (delBtn) delBtn.addEventListener('click', function () {
+    delDialog.hidden = false;
+    qs('[data-del-no]', delDialog).focus();
+  });
+  qs('[data-del-no]', delDialog).addEventListener('click', function () { delDialog.hidden = true; });
+  qs('[data-del-yes]', delDialog).addEventListener('click', async function () {
+    const b = qs('[data-del-yes]', delDialog);
+    busy(b, true);
+    try {
+      const sb = requireDb();
+      const { error } = await sb.rpc('delete_my_account');
+      if (error) throw new Error(humanError(error));
+      await signOut();
+      location.hash = '#/auth';
+    } catch (err) { toast(safeMsg(err)); busy(b, false); }
   });
   // تسجيل الخروج: مفيش خروج على طول، لازم تأكيد (والإلغاء هو الافتراضي)
   const dialog = qs('#out-confirm', root);

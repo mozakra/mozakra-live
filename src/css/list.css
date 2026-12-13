@@ -34,6 +34,8 @@
 .confirm[hidden] { display: none; }
 .confirm-card { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--hair); padding: 16px; }
 .confirm-t { font-size: 15px; font-weight: 800; line-height: 1.5; margin-bottom: 16px; text-align: center; }
+.confirm-b { font-size: 13px; line-height: 1.75; color: var(--muted2); margin-bottom: 10px; text-align: center; }
+.link-danger { color: var(--err); }
 .confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .btn-danger { background: transparent; border: 1px solid var(--err); color: var(--err);
   font-size: 15px; font-weight: 800; padding: 12px 10px; }
