@@ -39,9 +39,16 @@ export function endsAt(s) {
  * قبل كده الكارت والشريط كانوا بياخدوا أول جلسة في القايمة، والروم بتجيب جلسات
  * الكوهورت كمان — فكان ممكن تظهر جلسة حد تاني على لوحة المستخدم.
  */
+/** جلسة خلصت: مقفولة، أو وقتها عدّى — مش بتظهر في الشريط ولا في الكارت */
+function isDone(s) {
+  if (!s) return true;
+  if (s.closed_at) return true;
+  return Date.now() > endsAt(s);
+}
+
 function mineFirst(list, ctx) {
   const me = (ctx.me && ctx.me.id) || '';
-  const open = list.filter(function (s) { return !s.closed_at; });
+  const open = list.filter(function (s) { return !isDone(s); });
   const own = open.filter(function (s) { return s.owner_id === me; });
   const others = open.filter(function (s) { return s.owner_id !== me; });
   return { own: own, others: others, all: own.concat(others) };
