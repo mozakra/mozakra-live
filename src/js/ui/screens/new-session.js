@@ -68,12 +68,15 @@ export function newView(ctx) {
         min: 1, max: 120, step: 1, unit: t('d.minWord'), presets: [15, 25, 40, 50] }) +
       numField({ name: 'breakMin', label: t('d.breakLen'), value: state.breakMin,
         min: 0, max: 30, step: 1, unit: t('d.minWord'), presets: [5, 10, 15, 20] }) +
-      '<div class="summary"><span class="summary-l" id="ns-sum"></span>' +
-        '<span class="summary-t" id="ns-tot"></span>' +
-        '<span class="summary-v" id="ns-end"></span></div>' +
-      '<div id="ns-msg"></div>' +
-      '<button type="button" class="btn-lemon mt" data-create>' + esc(t('d.startSession')) + '</button>' +
-      '<div class="state-note">' + esc(t('d.startSessionHint')) + '</div>' +
+      // شريط سفلي لازق: الملخص وزرار البدء في متناول الإبهام مهما كان طول الصفحة
+      '<div class="ns-foot">' +
+        '<div class="summary"><span class="summary-l" id="ns-sum"></span>' +
+          '<span class="summary-t" id="ns-tot"></span>' +
+          '<span class="summary-v" id="ns-end"></span></div>' +
+        '<div id="ns-msg"></div>' +
+        '<button type="button" class="btn-lemon" data-create>' + esc(t('d.startSession')) + '</button>' +
+        '<div class="state-note">' + esc(t('d.startSessionHint')) + '</div>' +
+      '</div>' +
       // المتقدم (المادة والقسم وطريقة البداية) تحت خالص ومطوي
       '<details class="adv"><summary>' + esc(t('d.advanced')) + '</summary>' +
         (depts.length ? fieldCol(t('d.department'), chips('dept', depts.map(function (d) {

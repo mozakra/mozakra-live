@@ -148,6 +148,15 @@ html[data-skin="dark"] .page > .topband {
   background: linear-gradient(rgba(74, 222, 128, .10), rgba(74, 222, 128, .10)), var(--bg);
 }
 
+/* ===== صفحة إنشاء الجلسة: الملخص وزرار البدء لازقين فوق التاب بار =====
+   الأساسيات (الفترات/المدة/الراحة) فوق، والزرار في متناول الإبهام على طول. */
+.ns-foot { position: sticky; bottom: calc(var(--tab-h, 62px) + 8px); z-index: 20;
+  background: linear-gradient(to top, var(--bg) 72%, rgba(250, 249, 244, 0));
+  padding: 10px 0 6px; margin-top: 14px; }
+html[data-skin="dark"] .ns-foot { background: linear-gradient(to top, var(--bg) 72%, rgba(10, 10, 10, 0)); }
+.ns-foot .summary { margin-top: 0; }
+.ns-foot .btn-lemon { width: 100%; }
+
 /* ===== كارت الجلسة الجاية (nowcard): كان من غير padding ولا خلفية =====
    فالشيب والوقت كانوا لازقين في الحدود وبيعدّوا عليها. كل كارت لازم نفس
    المساحة الداخلية على الأربع جهات. */
