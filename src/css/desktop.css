@@ -132,21 +132,30 @@ button, .chip, .numf-b, .numf-p, .tabbar a, .rail-link, .frow2, .srow2, .dd-btn,
 
 /* ===== الشاشات اللي فيها فورم في وسط الشاشة بتكبر مع المقاس =====
    المشكلة: فورم 320px قاعد جوه عمود 560 على التابلت و640 على اللاب،
-   فالشاشة بتتقري كأنها موبايل طاير في فراغ، والعنوان 20 والحقول 46 في كل مقاس.
-   القاعدة: من 768 الفورم 420 والعنوان 24، ومن 1024 الشاشة كلها عمود 500.
-   ده بيسري على شاشة حالة الحساب (قيد المراجعة/موقوف) والدخول والتسجيل. */
+   فالشاشة بتتقري كأنها موبايل طاير في فراغ.
+   المقاسات (من قياس الديزاينر): الفورم 420 على الموبايل، 480 من 768،
+   520 من 1200. نص الحقول 15 على الموبايل و16 من 768، وارتفاع الحقل 48px في كل مقاس.
+   بيسري على شاشة حالة الحساب (قيد المراجعة/موقوف) والدخول والتسجيل. */
 .statuspage .wait-hint { font-size: 13px; }
 
 @media (min-width: 768px) {
   .statuspage .state-t { font-size: 24px; }
   .statuspage .state-note,
-  .statuspage .wait-hint { max-width: 420px; }
-  .statuspage .statusform { max-width: 420px; }
-  .statuspage .btn-line { max-width: 420px; }
-  .auth-card { max-width: 440px; }
+  .statuspage .wait-hint { max-width: 480px; }
+  .statuspage .statusform { max-width: 480px; }
+  .statuspage .btn-line { max-width: 480px; }
+  .auth-card { max-width: 480px; }
   .auth-t { font-size: 24px; }
+  .inp, select.inp, textarea.inp,
+  .fld, .frow-col > input:not(.num-inp), .frow-col > textarea { font-size: 16px; }
 }
 
 @media (min-width: 1024px) {
-  .page.page--plain.statuspage { max-width: 500px; }
+  .page.page--plain.statuspage { max-width: 560px; }
+}
+
+@media (min-width: 1200px) {
+  .statuspage .state-note, .statuspage .wait-hint,
+  .statuspage .statusform, .statuspage .btn-line,
+  .auth-card { max-width: 520px; }
 }
