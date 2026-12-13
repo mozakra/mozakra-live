@@ -247,6 +247,10 @@ export function newView(ctx) {
         if (!foot || !page) return;
         const h = Math.ceil(foot.getBoundingClientRect().height);
         if (h > 0) page.style.setProperty('--ns-bar-h', h + 'px');
+        // ارتفاع شريط التنقّل الحقيقي (مش 62 الثابتة): الشريط بيقف فوقه بالظبط
+        const tab = document.querySelector('.tabbar');
+        const th = tab ? Math.ceil(tab.getBoundingClientRect().height) : 0;
+        page.style.setProperty('--ns-tab-h', th + 'px');
       }
 
       root.addEventListener('click', function (e) {

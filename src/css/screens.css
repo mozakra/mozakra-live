@@ -159,7 +159,7 @@ html[data-skin="dark"] .page > .topband {
 /* الشريط نفسه: لازق فوق شريط التنقّل، خلفية معتمة، وسطر ملخص قصير + الزرار بس */
 .ns-foot {
   position: fixed; inset-inline: 0; z-index: 70;
-  bottom: calc(var(--tab-h, 62px) + env(safe-area-inset-bottom));
+  bottom: var(--ns-tab-h, 66px);   /* ارتفاع شريط التنقّل الحقيقي — بيتقاس من الدوم */
   background: var(--bg);
   border-top: 1px solid var(--hair);
   box-shadow: 0 -8px 22px rgba(0, 0, 0, .30);
@@ -178,8 +178,10 @@ html[data-skin^="light"] .ns-foot { box-shadow: 0 -8px 22px rgba(15, 32, 20, .10
   text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--lemon); }
 /* الصفحة بتحجز مساحة تحته على قد ارتفاعه بالظبط (--ns-bar-h بتتقاس من الدوم) */
 .page.page--nsbar {
-  padding-bottom: calc(var(--tab-h, 62px) + env(safe-area-inset-bottom) + var(--ns-bar-h, 104px) + 16px);
+  padding-bottom: calc(var(--ns-tab-h, 66px) + var(--ns-bar-h, 108px) + 16px);
 }
+/* نفس الإيقاع الرأسي جوه الفورم: الملاحظة و«خيارات متقدمة» من غير هامش زيادة */
+.ns-body > .state-note, .ns-body > .adv { margin-top: 0; margin-bottom: 0; }
 /* على اللاب مفيش شريط تنقّل سفلي: الشريط يرجع في الفلو زي أي بلوك عادي */
 @media (min-width: 1024px) {
   .ns-foot { position: static; inset-inline: auto; background: transparent; border-top: 0;
