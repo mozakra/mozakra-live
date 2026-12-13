@@ -35,6 +35,8 @@ export function toPath(target) {
   let s = String(target || '').trim();
   if (!s) s = '/home';
   s = s.replace(/^#/, '');
+  // لو المسار أصلاً فيه جذر المشروع منضيفوش تاني (كان بيطلع /mozakra-live/mozakra-live/upload)
+  if (BASE && (s === BASE || s.indexOf(BASE + '/') === 0)) return s;
   if (s.charAt(0) !== '/') s = '/' + s;
   return BASE + s;
 }
