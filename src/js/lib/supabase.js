@@ -112,7 +112,20 @@ export async function getAuthUser() {
       });
     }
   }
-  return res;
+  // نداء getUser ممكن يرجع data من غير مستخدم (شبكة اتقطعت أو التوكن اتجدد في نص الطلب).
+  // كل الكود بينادي auth.user.id على طول، فلازم نرجّع مستخدم من الجلسة المحفوظة
+  // بدل null — وإلا الرفع بيفشل بخطأ غامض من غير أي طلب شبكة.
+  let picked = res && res.data && res.data.user;
+  if (!picked) {
+    try {
+      const s = await sb.auth.getSession();
+      const u = s && s.data && s.data.session && s.data.session.user;
+      if (u && u.id && (!live || u.id === live)) {
+        picked = u; userCache = u; userCacheAt = Date.now();
+      }
+    } catch (e) { /* مفيش جلسة محفوظة: بنرجع اللي عندنا */ }
+  }
+  return { data: { user: picked || null }, error: (res && res.error) || null };
   })();
   try { return await userPromise; } finally { userPromise = null; }
 }
