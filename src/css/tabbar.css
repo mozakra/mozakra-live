@@ -68,3 +68,8 @@ body.has-cta .page { padding-bottom: 150px; }
   /* من 1024 بس السايدبار بيظهر، فالزر يتزحزح بنفس عرضه (272px) عشان يفضل متوسّط */
   .ctabar { inset-inline-start: 272px; }
 }
+
+/* الكيبورد مفتوح: شريط التنقّل بيختفي والمساحة اللي كان واخدها بترجع للمحتوى،
+   فالنتايج وخانة البحث بيفضلوا ظاهرين فوق الكيبورد بدل ما الشريط يغطيهم. */
+body.kb-open .tabbar, body.kb-open .fab { display: none; }
+body.kb-open { --tab-h: 0px; }

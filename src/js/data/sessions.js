@@ -47,6 +47,46 @@ function pruneRoomCache(liveIds) {
   } catch (e) { /* التخزين مقفول: منكملش عادي */ }
 }
 
+/** حماية قيمة ILIKE: الكوت والشرطة المقلوبة بتكسر فلتر PostgREST */
+function likeSafe(q) {
+  return String(q).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+/**
+ * بحث وتصفح الجلسات على السيرفر — مش في المتصفح.
+ * الفلترة (نص/شيب) والترقيم والعدّ كلهم في الداتابيز، فالجدول الكبير مابيتنزّلش للعميل.
+ * بيرجع { rows, total }، و total من count: 'exact' عشان «N نتيجة».
+ */
+export async function searchSessions(opt) {
+  const o = opt || {};
+  const sb = requireDb();
+  const limit = Math.min(Math.max(Number(o.limit) || 24, 1), 60);
+  const from = Math.max(Number(o.offset) || 0, 0);
+  let qy = sb.from('sessions').select(ROW, { count: 'exact' }).is('closed_at', null);
+  // نص البحث: عنوان الجلسة أو هدفها، بأي حالة حروف (ilike)
+  const q = String(o.q || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  if (q) {
+    const like = '"%' + likeSafe(q) + '%"';
+    qy = qy.or('title.ilike.' + like + ',goal.ilike.' + like);
+  }
+  // الشيب: «شغالة» بتضيّق على آخر 8 ساعات (أطول جلسة 480 دقيقة) والتأكيد في المتصفح،
+  // و«النهاردة» مدى اليوم كامل — الاتنين على starts_at (عمود مفهرس)
+  const now = Date.now();
+  if (o.quick === 'live') {
+    qy = qy.lte('starts_at', new Date(now).toISOString())
+      .gte('starts_at', new Date(now - 8 * 3600 * 1000).toISOString());
+  } else if (o.quick === 'today') {
+    const d = new Date();
+    const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    qy = qy.gte('starts_at', dayStart.toISOString())
+      .lt('starts_at', new Date(dayStart.getTime() + 86400000).toISOString());
+  }
+  const { data, error, count } = await qy.order('starts_at', { ascending: false })
+    .range(from, from + limit - 1);
+  if (error) throw new Error(humanError(error));
+  return { rows: data || [], total: Number(count) || 0 };
+}
+
 /** الجلسات الجاية (بعد الوقت الحالي) — بكاش 20 ثانية عشان التنقل يبقى سريع */
 export function listUpcoming() {
   // كاش + منع تكرار: الشاشة والـprefetch بيطلبوها في نفس اللحظة

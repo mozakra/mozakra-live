@@ -440,6 +440,33 @@ async function boot() {
     if (event === 'INITIAL_SESSION' && hasStoredSession() && (rendering || painted)) return;
     treeCache = null; resetMe(); painted = false; cache.clear(); render();
   });
+  // الكيبورد على الموبايل: بنعلّم الـbody إن المستخدم بيكتب عشان شريط التنقّل
+  // يستخبى ويسيب مكانه للنتايج (شوف css/tabbar.css)
+  (function () {
+    const SKIP = { checkbox: 1, radio: 1, button: 1, submit: 1, range: 1, file: 1, color: 1 };
+    function typing(el) {
+      if (!el || !el.tagName) return false;
+      if (el.isContentEditable) return true;
+      const tag = el.tagName.toLowerCase();
+      if (tag === 'textarea') return true;
+      if (tag !== 'input') return false;
+      return !SKIP[String(el.type || 'text').toLowerCase()];
+    }
+    let last = null;
+    document.addEventListener('focusin', function (e) {
+      if (!typing(e.target)) return;
+      last = e.target;
+      document.body.classList.add('kb-open');
+    });
+    document.addEventListener('focusout', function (e) {
+      if (e.target !== last) return;
+      setTimeout(function () {
+        if (typing(document.activeElement)) return;
+        document.body.classList.remove('kb-open');
+        last = null;
+      }, 120);
+    });
+  })();
   render();
   // التنضيف التلقائي للجلسات اتوقف نهائيًا: كان بيقفل جلسات شغالة بتاعة الناس
   // لما الصفحة تعمل reload، والجلسة تختفي من عندهم. مفيش حذف أو قفل غير بقرار يدوي.
