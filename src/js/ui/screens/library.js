@@ -169,7 +169,9 @@ export function view(ctx) {
         const q2 = cleanQuery(term);
         // نفس قواعد البحث الموحّدة (js/lib/match.js): كل الكلمات لازم تكون موجودة،
         // ومش بتفرق بين حروف كبيرة/صغيرة ولا عربي/إنجليزي ولا مسافات زيادة.
-        const shown = q2 ? base.filter(function (f) { return matchText(hayOf(f), q2); }) : rows;
+        // القاعدة = الفلاتر؛ البحث بيتفلتر فوقها. قبل كده لما البحث يفضل فاضي
+        // كانت القايمة بترجع للصفوف الأصلية من غير فلاتر (نتايج غلط).
+        const shown = q2 ? base.filter(function (f) { return matchText(hayOf(f), q2); }) : base;
         box.innerHTML = shown.length ? grouped(shown)
           : emptyState(q2, optionsFor(ctx, state));
         bindDownloads(root, shown);

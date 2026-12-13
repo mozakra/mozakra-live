@@ -88,10 +88,14 @@ function openSheet(key, label, opts, value, onPick) {
   const wrap = document.createElement('div');
   wrap.className = 'sheet-wrap';
   wrap.setAttribute('role', 'dialog');
+  const list = opts || [];
+  // ترم من غير مواد: مبنخترعش اختيارات، بنقول الحقيقة
+  const none = (key === 'term' && !list.length)
+    ? '<div class="state-note">' + esc(t('d.noTermsHere')) + '</div>' : '';
   wrap.innerHTML = '<div class="sheet-bd" data-x></div><div class="sheet">' +
     '<div class="sheet-t">' + esc(label) + '</div>' +
-    row(!value, '', esc(t('d.all'))) +
-    (opts || []).map(function (o) {
+    row(!value, '', esc(t('d.all'))) + none +
+    list.map(function (o) {
       return row(o.id === value, o.id, esc(o.label) + (o.sub ? ' · ' + esc(o.sub) : ''));
     }).join('') +
     '<button type="button" class="sheet-o sheet-x" data-x>' + esc(t('d.close')) + '</button>' +
