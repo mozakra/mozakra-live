@@ -170,7 +170,7 @@ export function uploadView(ctx) {
       }
 
       qs('[data-send]', root).addEventListener('click', function (e) {
-        send(e.currentTarget, root, picked);
+        send(e.currentTarget, root, picked, state.subject);
       });
       syncSend();
     }
@@ -178,7 +178,7 @@ export function uploadView(ctx) {
 }
 
 /** تنفيذ الرفع */
-async function send(btn, root, picked) {
+async function send(btn, root, picked, subjectId) {
   const msg = qs('#up-msg', root);
   msg.innerHTML = '';
   const title = qs('#up-title', root).value.trim();
@@ -203,7 +203,7 @@ async function send(btn, root, picked) {
     await createFile({
       file: toSend,
       title: title,
-      subjectId: state.subject || null,
+      subjectId: subjectId || null,
       part: picked.part,
       kind: picked.kind
     });
