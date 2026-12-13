@@ -356,7 +356,8 @@ async function renderOnce() {
     // الصلاحيات مبنية على نسخة محفوظة في المتصفح لحد ما تتأكد من السيرفر:
     // أدمن اتشال منه الدور كان بيفضل شايف اللوحة. أي دخول للوحة بيأكد الأول.
     if (r.name === 'admin' && !isVerified()) {
-      const rv = await revalidate().catch(function () { return null; });
+      // بمهلة: لو نداء الملف الشخصي اتعلّق، الشاشة متفضلش واقفة على «بيحدّث»
+      const rv = await withTimeout(revalidate(), 2500, 'timeout').catch(function () { return null; });
       if (rv && rv.me) me = rv.me;
     }
     firstTriesLeft = FIRST_TRIES;   // الشبكة رجعت: المحاولات الزيادة بتترجع كاملة
