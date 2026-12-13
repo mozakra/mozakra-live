@@ -233,7 +233,7 @@ export function view(ctx) {
     // سطر «بيدرسوا» مالوش معنى لو مفيش جلسة مفتوحة أصلاً: الشريط فوق بيقولها
     '<div class="livebar"' + (loaded && live === 0 ? ' hidden' : '') + '>' +
       '<span class="flame">' + flame + '</span>' +
-      '<span id="live-count">' + esc(t('d.studyingNone')) + '</span>' +
+      '<span id="live-count">' + esc(loaded ? t('d.studyingNone') : t('d.liveLoading')) + '</span>' +
       '<span class="live-dot" hidden></span></div>' +
     // على الديسكتوب العمود بيتقسم نصين: الحالة والجلسة يمين، والمواد وآخر حركة شمال
     '<div class="home-col home-col--a">' +
@@ -268,6 +268,14 @@ export function view(ctx) {
         location.hash = '#/profile';
       });
       const el = root.querySelector('#live-count');
+      // فشل التحميل: منكتبش «مفيش حد بيدرس» — دي بتقرا كأن الداتا ضاعت
+      function paintError() {
+        if (el) el.textContent = t('d.liveUnknown');
+        const d0 = root.querySelector('.live-dot');
+        if (d0) d0.hidden = true;
+        const b0 = root.querySelector('.livebar');
+        if (b0) b0.hidden = false;
+      }
       function paint(v) {
         // عدّاد شخصي: السيرفر بيرجّع عدد اللي في جلساتي (بقى شخصي في 0058)،
         // ولو الرقم مش موجود بنحسبه من جلستاتي المحمّلة. قبل كده كان بيقرا
@@ -298,7 +306,7 @@ export function view(ctx) {
           liveNow().then(paint).catch(function () {});
           const bandEl = qs('.topband', root);
           if (bandEl) bandEl.innerHTML = '<span>' + esc(bandTextFor(ctx.sessions || [], ctx)) + '</span>';
-        });
+        }, function () { paintError(); });
       }
       liveNow().then(paint).catch(function () {});
       // بدل قناة realtime على كل الجلسات: نداء واحد كل دقيقة (أرخص بكتير على السيرفر)
