@@ -8,6 +8,7 @@ import { backBar, toast } from '../components.js';
 import { bytes, dayLabel } from '../../lib/format.js';
 import { downloadUrl, registerDownload, rateFile, deleteFile } from '../../data/library.js';
 import { fileIcon } from '../fileicon.js';
+import { go } from '../../lib/nav.js';
 
 /** شاشة الملف */
 export function view(ctx, fileId) {
@@ -75,7 +76,7 @@ export function view(ctx, fileId) {
           try {
             await deleteFile(fileId, f.storage_path);
             toast(t('d.deleted'));
-            location.hash = '#/library';
+            go('#/library');
           } catch (err) {
             toast(safeMsg(err));
             box.hidden = true;

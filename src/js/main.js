@@ -25,6 +25,7 @@ import { watchVersion } from './lib/version-check.js';
 import { loadLines } from './lib/lines-load.js';
 import { watchErrors, reportError } from './lib/errors.js';
 import { watchOffline } from './lib/offline.js';
+import { go, currentRouteString, shimOldHash, installLinks, cleanLinks } from './lib/nav.js';
 
 const app = document.getElementById('app');
 const NET_MS = 10000; // أقصى وقت للطلبات الصغيرة
@@ -75,7 +76,7 @@ function toggleSkin() {
 
 /** اسم التبويب النشط من المسار */
 function activeTab() {
-  const raw = (location.hash || '#/home').replace(/^#\/?/, '').split('?')[0];
+  const raw = currentRouteString().replace(/^\//, '').split('?')[0];
   const name = raw.split('/')[0] || 'home';
   if (name === 'new') return 'home';
   if (name === 'file' || name === 'upload') return 'library';
@@ -97,6 +98,7 @@ function paint(html) {
   loadingShown = false;
   clearTimeout(bootWatch);
   app.innerHTML = html;
+  cleanLinks(app);   // أي لينك #/... بيتكتب كمسار نضيف يتنسخ ويتفتح في تاب جديد
   painted = true;
   paintRail(activeTab());
   // لو الشاشة فيها شريط أكشن ثابت: الـFAB يختفي والصفحة تاخد مساحة تحت
@@ -141,7 +143,7 @@ function isUuid(v) {
 }
 
 function route() {
-  const raw = (location.hash || '#/home').replace(/^#\/?/, '');
+  const raw = currentRouteString().replace(/^\//, '');
   const clean = raw.split('?')[0];
   const parts = clean.split('/').filter(Boolean);
   const name = parts[0] || 'home';
@@ -281,7 +283,7 @@ async function renderOnce() {
   // شاشة الباسورد الجديد بس للينك استرجاع حقيقي: لازم access_token في اللينك نفسه
   // (Supabase بتحطه لما تبعت لينك الاسترجاع). أي حد يكتب #/auth?type=recovery بإيده
   // أو مستخدم عادي فاتح اللينك بعد ما استخدمه = «اللينك غلط أو منتهي».
-  const hashNow = location.hash || '';
+  const hashNow = currentRouteString();
   if (hashNow.indexOf('type=recovery') >= 0) {
     if (hashNow.indexOf('access_token=') >= 0) { showAuth('recover'); return; }
     teardown();
@@ -304,7 +306,7 @@ async function renderOnce() {
   if (!hasStoredSession()) {
     // لينك جلسة وانت مش مسجل؟ بنفتكر اللينك ونرجعله بعد الدخول
     if (r.name === 'session' && r.id) {
-      try { sessionStorage.setItem('sesh:returnTo', location.hash); } catch (e) {}
+      try { sessionStorage.setItem('sesh:returnTo', currentRouteString()); } catch (e) {}
     }
     showAuth(authMode(r));
     return;
@@ -373,7 +375,7 @@ async function renderOnce() {
         // لو كتالوج الأقسام مش متاح للمعلّق (RLS) منعرضش اختيار فاضي
         { me: me, tree: tree, departments: await listDepartments().catch(function () { return []; }) },
         {
-          onSignOut: function () { signOut().then(function () { location.hash = '#/auth'; }); },
+          onSignOut: function () { signOut().then(function () { go('#/auth'); }); },
           onSave: function (patch) {
             return updateProfile(patch).then(function (row) {
               me.department_id = row.department_id; me.year_id = row.year_id;
@@ -438,6 +440,8 @@ async function boot() {
   applyUi();
   watchVersion();   // لو في نسخة أحدث على السيرفر، بنحدّث مرة واحدة
   loadLines();      // البنك الكامل بعد أول رسم — مش blocking، ولو مجاش بنكمل بالمصغّر
+  shimOldHash();     // لينك قديم #/room/x بيتحوّل لمساره النضيف قبل أول رسم
+  installLinks();    // أي لينك جوه الصفحة لسه href="#/..."
   window.addEventListener('hashchange', render);
   window.addEventListener('mozakra:render', render);
   // أي تغيير في المنهج: بنفضى كاش الشجرة والملفات والجلسات وبعدين نرسم

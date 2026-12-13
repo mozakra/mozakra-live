@@ -10,6 +10,7 @@ import * as usersTab from './admin-users.js';
 import * as filesTab from './admin-files.js';
 import * as sessionsTab from './admin-sessions.js';
 import * as treeTab from './admin-tree.js';
+import { go } from '../../lib/nav.js';
 
 const TABS = [
   { key: 'stats', label: 'admin.stats' },
@@ -89,7 +90,7 @@ export function view(ctx) {
       const out = root.querySelector('[data-admin-out]');
       if (out) out.addEventListener('click', function () {
         out.disabled = true;
-        signOut().then(function () { location.hash = '#/auth'; })
+        signOut().then(function () { go('#/auth'); })
           .catch(function () { out.disabled = false; });
       });
       if (tab === 'users' || tab === 'requests') usersTab.mount(root, ctx);

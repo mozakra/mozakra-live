@@ -10,6 +10,7 @@ import { createSession } from '../../data/sessions.js';
 import { startState, startBlock, mountStart, readStart } from './start-picker.js';
 import { dd, mountDropdowns, ddValue } from '../dropdown.js';
 import { numField, mountNumFields } from '../numfield.js';
+import { go } from '../../lib/nav.js';
 
 /** سنوات القسم المختار */
 function yearsOf(tree, deptId) {
@@ -350,7 +351,7 @@ async function create(btn, root, state, start) {
       breakMinutes: state.breakMin,
       visibility: 'cohort'
     });
-    window.location.hash = '#/session/' + created.id;
+    go('#/session/' + created.id);
   } catch (err) {
     msg.innerHTML = '<div class="form-err">' + esc(safeMsg(err)) + '</div>';
     busy(btn, false);

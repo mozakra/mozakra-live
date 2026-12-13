@@ -5,6 +5,7 @@
 import { esc, qs, busy } from '../dom.js';
 import { t } from '../i18n.js';
 import { signIn, signUp, resetPassword, updatePassword, normalizePhone, phoneValid, whatsappTaken } from '../../data/auth.js';
+import { go } from '../../lib/nav.js';
 
 /** الشاشة: mode = signin | signup | reset | recover */
 export function view(mode) {
@@ -41,7 +42,7 @@ function titleFor(mode) {
 function goAfterAuth() {
   let back = '';
   try { back = sessionStorage.getItem('sesh:returnTo') || ''; sessionStorage.removeItem('sesh:returnTo'); } catch (e) {}
-  window.location.hash = back || '#/home';
+  go(back || '#/home');
 }
 
 /** حقول الفورم حسب الوضع */

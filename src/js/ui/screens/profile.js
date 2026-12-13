@@ -14,6 +14,7 @@ import { updateProfile, uploadAvatar, requestDeleteAccount } from '../../data/pr
 import { setMe } from '../../lib/profile-cache.js';
 import { signOut, updatePassword, clearStoredSession } from '../../data/auth.js';
 import { requireDb, humanError } from '../../lib/supabase.js';
+import { go } from '../../lib/nav.js';
 
 /** حذف الحساب: الشاشة مبنية، والتشغيل مستني دالة delete_my_account على السيرفر */
 const DELETE_ACCOUNT_READY = true;
@@ -297,7 +298,7 @@ function mount(root, ctx) {
       // الحذف بيلغي كل جلسات الحساب على السيرفر، فنداء الخروج بالشبكة بعد كده بيفضل معلّق.
       // بنمسح الجلسة من الجهاز ونعيد التحميل، فالمستخدم يلاقي شاشة الدخول على طول.
       clearStoredSession();
-      location.hash = '#/auth';
+      go('#/auth');
       location.reload();
     } catch (err) { toast(safeMsg(err)); busy(b, false); }
   });
@@ -309,7 +310,7 @@ function mount(root, ctx) {
   });
   qs('[data-out-no]', dialog).addEventListener('click', function () { dialog.hidden = true; });
   qs('[data-out-yes]', dialog).addEventListener('click', async function () {
-    try { await signOut(); location.hash = '#/auth'; } catch (err) { toast(safeMsg(err)); }
+    try { await signOut(); go('#/auth'); } catch (err) { toast(safeMsg(err)); }
   });
 
   form.addEventListener('submit', async function (e) {

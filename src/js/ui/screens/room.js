@@ -19,6 +19,7 @@ import { chatBlock, mountChat } from './chat.js';
 import { mountShare, shareIcon } from '../share.js';
 import { avatarUrl } from '../../data/profiles.js';
 import { serverNow, syncClock } from '../../lib/clock.js';
+import { go, currentRouteString } from '../../lib/nav.js';
 
 /** جلسات اتجرب الانضمام بيها باللينك */
 const joinedOnce = new Set();
@@ -617,7 +618,7 @@ function patchRequests(root, ctx, sessionId, reqs, closed, force) {
     openPeriod.addEventListener('click', function () {
       // نفس هدف الجلسة اللي خلصت بيتعبّى في الفورم الجديد
       try { sessionStorage.setItem('sesh:newgoal', openPeriod.dataset.goal || ''); } catch (e) {}
-      window.location.hash = '#/new';
+      go('#/new');
     });
   }
   bindRequests(root, ctx, sessionId, closed);
@@ -801,7 +802,7 @@ function mount(root, ctx, sessionId, member, closed) {
       // 0 = كان خارج أصلًا: مش خطأ، بنكمّل خروج عادي
       await leaveSession(sessionId);
       try { localStorage.removeItem('sesh:room:' + sessionId); } catch (e) {}
-      location.hash = '#/sessions';
+      go('#/sessions');
     } catch (e) { toast(safeMsg(e)); busy(leaveBtn, false); }
   });
 
@@ -1028,7 +1029,7 @@ function mount(root, ctx, sessionId, member, closed) {
       // وبعد لحظة نطلع لصفحة الجلسات على تاب «خلصت» عشان يشوف جلسته اتسجلت
       setTimeout(function () {
         // الـroute بيتكتب #/session/... (room اسم داخلي بس)، فبنقبل الشكلين
-        if (/^#\/(session|room)\//.test(location.hash)) location.hash = '#/sessions?tab=done';
+        if (/^\/(session|room)\//.test(currentRouteString())) go('#/sessions?tab=done');
       }, 1400);
     } catch (e) {
       // الإقفال فشل (غالبًا النت قطع): بنحفظه ونعيد المحاولة — مش بنسيبه يضيع في صمت
@@ -1044,7 +1045,7 @@ function mount(root, ctx, sessionId, member, closed) {
 
   // مخرج الحالة المقفولة: رجوع للجلسات على طول، مفيش تأكيد (الجلسة مقفولة أصلًا)
   const exitBtn = qs('[data-exit]', root);
-  if (exitBtn) exitBtn.addEventListener('click', function () { location.hash = '#/sessions'; });
+  if (exitBtn) exitBtn.addEventListener('click', function () { go('#/sessions'); });
 
   Array.prototype.forEach.call(root.querySelectorAll('[data-enter]'), function (btn) {
     btn.addEventListener('click', async function () {

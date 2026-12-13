@@ -21,6 +21,7 @@ import * as profile from './screens/profile.js';
 import { goneView, unavailableView, missingView } from './screens/gone.js';
 import { listDepartments } from '../data/catalog.js';
 import { t } from './i18n.js';
+import { go } from '../lib/nav.js';
 
 // أحدث أعضاء/طلبات/طلبي من الداتابيز لكل جلسة — في الذاكرة بس (مش في الكاش).
 // لازم يكون على مستوى الموديول: لو اتعمل جوه buildCtx بيرجع فاضي كل رندر ويحصل لوب.
@@ -92,7 +93,7 @@ export async function buildCtx(r, me, tree) {
       const parts = [];
       if (text) parts.push('q=' + encodeURIComponent(text));
       if (subj) parts.push('subject=' + subj);
-      location.hash = '#/library' + (parts.length ? '?' + parts.join('&') : '');
+      go('#/library' + (parts.length ? '?' + parts.join('&') : ''));
     };
     ctx.view = library.view(ctx);
     return ctx;

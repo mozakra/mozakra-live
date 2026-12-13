@@ -10,6 +10,7 @@ import { band, head, bigNum, sessionRow, num, actionBar, ctaBar } from '../desig
 import { clock, untilLabel, duration, streakText, relDay, countOf } from '../../lib/format.js';
 import { liveNow } from '../../data/live.js';
 import { fileIcon, downloadIcon } from '../fileicon.js';
+import { go } from '../../lib/nav.js';
 
 /** تحية حسب الوقت + اسم الطالب (صباح الخير قبل الضهر، مساء الخير بعده) */
 function greeting(ctx) {
@@ -265,7 +266,7 @@ export function view(ctx) {
       const setupBtn = root.querySelector('[data-setup]');
       if (setupBtn) setupBtn.addEventListener('click', function () {
         try { sessionStorage.setItem('sesh.openEdit', '1'); } catch (e) {}
-        location.hash = '#/profile';
+        go('#/profile');
       });
       const el = root.querySelector('#live-count');
       // فشل التحميل: منكتبش «مفيش حد بيدرس» — دي بتقرا كأن الداتا ضاعت

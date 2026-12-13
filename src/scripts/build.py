@@ -103,6 +103,39 @@ def main():
     html = html.replace('__BUILD__', ver)
     with open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(html)
+    # 404.html: نسخة من نفس الصفحة، لأن GitHub Pages سيرفر ملفات ستاتيك ومفيش
+    # سيرفر بيرد على /room/<id>. أي مسار مش موجود بياخد الصفحة دي، والراوتر بيقرا
+    # المسار من العنوان ويكمّل. الصفحة بتتقدّم من مسار أعمق، فالمسارات النسبية
+    # بتتحسب غلط: بنحط <base> بيتحدد من العنوان نفسه قبل أي ملف يتحمّل.
+    base_script = """  <script>
+    /* 404.html بيتقدّم لأي مسار مش موجود (زي /mozakra-live/room/<id>)، والمسارات
+       النسبية جواه بتتحسب من المسار الغلط. بنحدد جذر المشروع من العنوان نفسه. */
+    (function () {
+      try {
+        var known = { home: 1, library: 1, sessions: 1, me: 1, profile: 1, room: 1, session: 1,
+          new: 1, admin: 1, auth: 1, signup: 1, reset: 1, file: 1, upload: 1, filter: 1,
+          stats: 1, history: 1 };
+        var segs = location.pathname.split('/').filter(Boolean);
+        var cut = -1;
+        for (var i = 0; i < segs.length; i++) { if (known[segs[i]]) { cut = i; break; } }
+        var root;
+        if (cut === 0) root = '/';
+        else if (cut > 0) root = '/' + segs.slice(0, cut).join('/') + '/';
+        else root = segs.length > 1 ? '/' + segs[0] + '/' : '/';
+        var b = document.createElement('base');
+        b.href = root;
+        document.head.appendChild(b);
+      } catch (e) {}
+    })();
+  </script>
+"""
+    m = re.search(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n', html)
+    if m:
+        html404 = html[:m.end()] + base_script + html[m.end():]
+    else:
+        html404 = html.replace('<head>', '<head>\n' + base_script, 1)
+    with open(os.path.join(DIST, '404.html'), 'w', encoding='utf-8') as f:
+        f.write(html404)
     # البنك الكامل كملف منفصل — آخر خطوة بعد ما app.js اتكتب.
     # بيتكتب في جذر النشر جنب index.html، والتطبيق بيجيبه بعد أول رسم.
     import json as _json

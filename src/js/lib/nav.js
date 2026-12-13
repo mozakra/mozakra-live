@@ -12,7 +12,8 @@
 /** أسماء المسارات المعروفة — بنستخدمها عشان نعرف فين يبدأ التطبيق جوه المسار */
 const KNOWN = {
   home: 1, library: 1, sessions: 1, me: 1, profile: 1, room: 1, session: 1,
-  new: 1, admin: 1, auth: 1, signup: 1, reset: 1, file: 1, upload: 1, filter: 1, stats: 1
+  new: 1, admin: 1, auth: 1, signup: 1, reset: 1, file: 1, upload: 1, filter: 1, stats: 1,
+  history: 1
 };
 
 /** المسار اللي التطبيق متسضّف عليه: /mozakra-live أو '' لو على الجذر */
@@ -90,14 +91,40 @@ export function shimOldHash() {
  * أي لينك جوه التطبيق لسه مكتوب href="#/...": بنمسكه ونوديه للمسار النضيف.
  * كده الروابط القديمة اللي في الصفحة نفسها أو في رسايل قديمة بتفضل شغالة.
  */
+export function cleanLinks(root) {
+  const scope = root || document;
+  const list = scope.querySelectorAll ? scope.querySelectorAll('a[href^="#/"]') : [];
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
+    const h = a.getAttribute('href') || '';
+    if (h.indexOf('#/') !== 0) continue;
+    a.setAttribute('href', toPath(h.slice(1)));
+  }
+}
+
+/** المسار الداخلي اللي اللينك بيشاور عليه، أو null لو لينك بره التطبيق */
+function internalTarget(a) {
+  const h = a.getAttribute('href') || '';
+  if (!h || h.indexOf('//') === 0) return null;
+  if (a.target && a.target !== '_self') return null;
+  if (a.hasAttribute && a.hasAttribute('download')) return null;
+  if (h.indexOf('#/') === 0) return h;
+  if (h.charAt(0) !== '/') return null;
+  if (BASE && h !== BASE && h.indexOf(BASE + '/') !== 0) return null;
+  const first = h.slice(BASE.length).split('?')[0].split('/').filter(Boolean)[0] || '';
+  if (!KNOWN[first]) return null;
+  return h;
+}
+
 export function installLinks() {
   document.addEventListener('click', function (ev) {
-    const a = ev.target && ev.target.closest ? ev.target.closest('a[href^="#/"]') : null;
+    const a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
     if (!a) return;
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button === 1) return; // تبويب جديد: سيبها للمتصفح
-    const href = a.getAttribute('href') || '';
+    const target = internalTarget(a);
+    if (!target) return;
     ev.preventDefault();
-    go(href);
+    go(target);
   });
   window.addEventListener('popstate', function () {
     window.dispatchEvent(new Event('mozakra:render'));

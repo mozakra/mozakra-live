@@ -5,6 +5,7 @@
 import { esc, qs } from '../dom.js';
 import { t } from '../i18n.js';
 import { band, head, bigNum, row, chips } from '../design.js';
+import { go } from '../../lib/nav.js';
 
 /** رقم 01/02 */
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -89,7 +90,7 @@ export function view(ctx) {
         if (next.year) parts.push('year=' + next.year);
         if (next.subject) parts.push('subject=' + next.subject);
         if (next.sort && next.sort !== 'new') parts.push('sort=' + next.sort);
-        location.hash = '#/filter' + (parts.length ? '?' + parts.join('&') : '');
+        go('#/filter' + (parts.length ? '?' + parts.join('&') : ''));
       }
       Array.prototype.forEach.call(root.querySelectorAll('[data-chip]'), function (b) {
         b.addEventListener('click', function () {
@@ -101,10 +102,10 @@ export function view(ctx) {
         });
       });
       qs('[data-apply]', root).addEventListener('click', function () {
-        location.hash = '#/library';
+        go('#/library');
       });
       qs('[data-clear]', root).addEventListener('click', function () {
-        location.hash = '#/filter';
+        go('#/filter');
       });
     }
   };

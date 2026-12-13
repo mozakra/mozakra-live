@@ -5,6 +5,7 @@
 import { requireDb, humanError, getAuthUser } from '../lib/supabase.js';
 import * as cache from './cache.js';
 import { getBundle } from './bundle.js';
+import { currentRouteString } from '../lib/nav.js';
 
 const ROW = 'id, title, goal, starts_at, periods, period_minutes, break_minutes, visibility, closed_at, paused_at, ' +
   'owner_id, file_id, subject_id, profiles!sessions_owner_id_fkey(full_name, avatar_path), ' +
@@ -34,8 +35,8 @@ function pruneRoomCache(liveIds) {
       keep['sesh:room:' + x.id] = 1;
       keep['sesh:last-session:' + x.id] = 1;
     });
-    const hash = (typeof location !== 'undefined' && location.hash) || '';
-    const m = String(hash).match(/#\/room\/([0-9a-f-]{8,})/i);
+    const hash = (typeof location !== 'undefined') ? currentRouteString() : '';
+    const m = String(hash).match(/\/(?:room|session)\/([0-9a-f-]{8,})/i);
     if (m) { keep['sesh:room:' + m[1]] = 1; keep['sesh:last-session:' + m[1]] = 1; }
     const drop = [];
     for (let i = 0; i < localStorage.length; i++) {

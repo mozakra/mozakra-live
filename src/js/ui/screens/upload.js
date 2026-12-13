@@ -11,6 +11,7 @@ import { CONFIG } from '../../lib/config.js';
 import { createFile } from '../../data/library.js';
 import { compressImage, isImage, isPdf } from '../image.js';
 import { filtersHtml, optionsFor, mountFilters } from './lib-filters.js';
+import { go } from '../../lib/nav.js';
 
 /** اسم الترم لكل مادة، عشان يبان جنب المادة لما الفلاتر لسه فاضية */
 function termNames(tree) {
@@ -206,7 +207,7 @@ async function send(btn, root, picked) {
       kind: picked.kind
     });
     toast(t('profile.saved'));
-    window.location.hash = '#/library';
+    go('#/library');
   } catch (err) {
     msg.innerHTML = '<div class="form-err">' + esc(safeMsg(err)) + '</div>';
     busy(btn, false);
