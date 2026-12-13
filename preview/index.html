@@ -203,25 +203,6 @@
       }, 4000);
     })();
   </script>
-  <script>
-  // تسجيل الـservice worker: عشان أي بيلد جديد يوصل فورًا ومفيش نسخة قديمة تتخزن.
-  // المسار بيتحسب من المسار الحالي (الموقع مش على الجذر: /mozakra-live/).
-  (function () {
-    if (!('serviceWorker' in navigator)) return;
-    try {
-      var KNOWN = { home: 1, library: 1, sessions: 1, me: 1, profile: 1, room: 1, session: 1,
-        new: 1, admin: 1, auth: 1, signup: 1, reset: 1, file: 1, upload: 1, filter: 1,
-        stats: 1, history: 1 };
-      var segs = String(location.pathname || '/').split('/').filter(Boolean);
-      var cut = -1;
-      for (var i = 0; i < segs.length; i++) { if (KNOWN[segs[i]]) { cut = i; break; } }
-      var base = cut > 0 ? '/' + segs.slice(0, cut).join('/') : '';
-      var url = base + '/sw.js';
-      navigator.serviceWorker.register(url, { scope: base + '/', updateViaCache: 'none' })
-        .then(function (reg) { try { reg.update(); } catch (e) {} })
-        .catch(function () { /* المتصفح رفض التسجيل: التطبيق شغال عادي */ });
-    } catch (e) { /* مفيش SW: مفيش مشكلة */ }
-  })();
-  </script>
+  <!-- المعاينة مش بتسجّل service worker: عشان ما تلمسش سكوب اللينك الأساسي -->
 </body>
 </html>
