@@ -45,10 +45,18 @@ export function statusView(kind, data, handlers) {
   const pend = kind !== 'suspended';
   const title = pend ? t('d.pendTitle') : t('d.suspTitle');
   const note = pend ? t('d.pendNote') : t('d.suspNote');
+  // شكل «غرفة انتظار»: أيقونة ساعة رملية، عنوان، سطر طمأنة، وبعدين باقي البيانات
+  const icon = pend ? '<div class="wait-ico" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M7 3h10M7 21h10"/><path d="M8 3v3.5c0 1.7 4 4 4 4s4-2.3 4-4V3"/>' +
+    '<path d="M8 21v-3.5c0-1.7 4-4 4-4s4 2.3 4 4V21"/></svg></div>' : '';
   const view = {
     html: '<div class="page page--plain statuspage">' +
+      icon +
       '<div class="state-t">' + esc(title) + '</div>' +
       '<div class="state-note">' + esc(note) + '</div>' +
+      (pend ? '<div class="state-note wait-hint">' + esc(t('d.pendHint')) + '</div>' : '') +
       (pend && data && (data.departments || []).length ? picker(data) : '') +
       '<button type="button" class="btn-line mt" data-out-now>' + esc(t('d.signOut')) + '</button>' +
       '</div>'

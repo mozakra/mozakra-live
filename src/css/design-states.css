@@ -39,6 +39,8 @@
 /* شاشة حالة الحساب (قيد المراجعة / موقوف): في نص الشاشة مش لازقة في الحد */
 .statuspage { min-height: calc(100dvh - 72px); display: flex; flex-direction: column;
   align-items: center; justify-content: center; padding: 24px 18px 96px; }
+.statuspage .wait-ico { color: var(--lemon); margin-bottom: 14px; display: flex; justify-content: center; opacity: .9; }
+.statuspage .wait-hint { max-width: 300px; font-size: 12px; opacity: .8; margin-top: 10px; }
 .statuspage .state-t { font-size: 20px; }
 .statuspage .state-note { max-width: 300px; line-height: 1.95; margin-top: 16px; }
 .statuspage .btn-line { margin-top: 8px; width: 100%; max-width: 260px; }

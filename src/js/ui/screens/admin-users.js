@@ -6,6 +6,7 @@ import { esc, safeMsg } from '../dom.js';
 import { t } from '../i18n.js';
 import { toast } from '../components.js';
 import { adminUsersPage, setUserStatus } from '../../data/admin.js';
+import { relDay } from '../../lib/format.js';
 
 const PAGE = 20;
 
@@ -18,7 +19,12 @@ export function html(ctx, forcedStatus) {
     return '<button type="button" class="chip' + (c[0] === status ? ' on' : '') +
       '" data-st="' + c[0] + '">' + esc(t(c[1])) + '</button>';
   }).join('');
-  return '<div class="card mt">' +
+  return '<div class="card mt" id="au-counts"><div class="row" style="gap:8px;flex-wrap:wrap">' +
+    '<span class="pill" id="au-c-pending">' + esc(t('admin.cPending')) + ' …</span>' +
+    '<span class="pill" id="au-c-active">' + esc(t('admin.cActive')) + ' …</span>' +
+    '<span class="pill" id="au-c-suspended">' + esc(t('admin.cSuspended')) + ' …</span>' +
+    '</div></div>' +
+    '<div class="card mt">' +
     '<div class="row" style="gap:8px;flex-wrap:wrap">' + chips + '</div>' +
     '<input class="inp mt" id="au-q" type="search" placeholder="' + esc(t('admin.searchPh')) + '">' +
     '</div>' +
@@ -30,15 +36,25 @@ export function html(ctx, forcedStatus) {
 /** صفوف الأعضاء */
 function listHtml(rows, status) {
   if (!rows.length) return '<div class="muted small">' + esc(t('common.empty')) + '</div>';
-  return rows.map(function (u) {
+  // المستنيين الأول وبعدين الباقي، والجديد قبل القديم جوه كل مجموعة
+  const order = { pending: 0, active: 1, suspended: 2, rejected: 3 };
+  const sorted = rows.slice().sort(function (a, b) {
+    const oa = order[a.status] == null ? 4 : order[a.status];
+    const ob = order[b.status] == null ? 4 : order[b.status];
+    if (oa !== ob) return oa - ob;
+    return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+  });
+  return sorted.map(function (u) {
     const digits = String(u.whatsapp || '').replace(/[^0-9]/g, '');
     const wa = digits ? '<a class="btn-ghost btn-sm" href="https://wa.me/' + esc(digits) +
       '" target="_blank" rel="noopener">' + esc(t('admin.whatsapp')) + '</a>' : '';
     return '<div class="kv" data-row="' + esc(u.id) + '">' +
       '<span>' + (u.is_test ? '<span class="pill" style="margin-inline-end:6px">' +
         esc(t('admin.test')) + '</span>' : '') + esc(u.full_name || u.email) +
-      '<br><span class="muted small">' + esc(u.email) + ' · ' +
-      esc(t('admin.userCounts', { s: u.sessions_count || 0, f: u.files_count || 0 })) + '</span></span>' +
+      '<br><span class="muted small">' + esc(u.email) + '</span>' +
+      '<br><span class="muted small">' +
+        (u.created_at ? esc(t('admin.signedUp', { d: relDay(u.created_at) })) + ' · ' : '') +
+        esc(t('admin.userCounts', { s: u.sessions_count || 0, f: u.files_count || 0 })) + '</span></span>' +
       '<span class="row" style="gap:6px;flex-wrap:wrap">' +
       '<span class="pill">' + esc(t('admin.st_' + (u.status || 'pending'))) + '</span>' + wa +
       actions(u, status) + '</span></div>';
@@ -69,10 +85,32 @@ export function mount(root, ctx) {
   let term = '';
   let timer = null;
 
+  counts();
+
   const paint = function () {
     list.innerHTML = listHtml(rows, status);
     const moreRow = root.querySelector('#au-more-row');
     if (moreRow) moreRow.style.display = off < total ? 'flex' : 'none';
+  };
+
+  /** عدّادات الحالات فوق القايمة: مستني / مفعّل / موقوف */
+  const counts = async function () {
+    const set = function (id, n) {
+      const el = root.querySelector(id);
+      if (el) el.textContent = el.textContent.replace(/\s*…\s*$/, '') + ' ' + n;
+    };
+    try {
+      const got = await Promise.all([
+        adminUsersPage({ lim: 1, off: 0, status: 'pending' }),
+        adminUsersPage({ lim: 1, off: 0, status: 'active' }),
+        adminUsersPage({ lim: 1, off: 0, status: 'suspended' })
+      ]);
+      set('#au-c-pending', got[0].total);
+      set('#au-c-active', got[1].total);
+      set('#au-c-suspended', got[2].total);
+    } catch (e) {
+      // العدّاد مش حرج: القايمة نفسها هي اللي بتعرض الحالات
+    }
   };
 
   /** أول صفحة بالبحث والفلتر الحاليين (البحث على السيرفر) */
