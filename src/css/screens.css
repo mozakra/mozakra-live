@@ -144,13 +144,20 @@
   margin-inline: calc(var(--pad, 16px) * -1);
   padding-inline: var(--pad, 16px);
 }
+/* نص الشريط العلوي بيلف بدل ما يتقطع عند حد الشاشة */
+.topband span { white-space: normal; overflow-wrap: anywhere; }
 html[data-skin="dark"] .page > .topband {
   background: linear-gradient(rgba(74, 222, 128, .10), rgba(74, 222, 128, .10)), var(--bg);
 }
 
 /* ===== صفحة إنشاء الجلسة: الملخص وزرار البدء لازقين فوق التاب بار =====
    الأساسيات (الفترات/المدة/الراحة) فوق، والزرار في متناول الإبهام على طول. */
-.ns-foot { padding: 6px 0 2px; margin-top: 6px; }
+/* إيقاع رأسي واحد للصفحة كلها: كل بلوك بينه وبين اللي بعده نفس المسافة،
+   والملخص واقف لوحده — مفيش حاجة لازقة في حدوده. */
+.ns-body { display: flex; flex-direction: column; gap: 24px; margin-top: 16px; }
+.ns-body > * { margin-top: 0; margin-bottom: 0; }
+.ns-foot { display: flex; flex-direction: column; gap: 16px; }
+.ns-foot .summary, .ns-foot .btn-lemon, .ns-foot .state-note { margin: 0; }
 .ns-foot .summary { margin-top: 0; }
 .ns-foot .btn-lemon { width: 100%; }
 

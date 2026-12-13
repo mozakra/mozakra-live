@@ -57,7 +57,7 @@ export function newView(ctx) {
     // العنوان الكبير مكرر مع الشريط اللي فوق (بيقول نفس الكلام) — بنختصره عشان
     // الأساسيات وزرار البدء يبانوا من غير سكرول على موبايل 390.
     head('', t('d.newSession'), { small: true }) +
-    '<div style="margin-top:12px">' +
+    '<div class="ns-body">' +
       // أول استخدام: هدف + مدة + زرار. الباقي في «خيارات متقدمة» مطوية
       // العنوان مكرر: الـplaceholder بيقول نفس الكلام
       '<div class="frow-col"><input id="ns-goal" class="fld" maxlength="90" placeholder="' +
