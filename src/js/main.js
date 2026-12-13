@@ -144,6 +144,10 @@ function route() {
   const clean = raw.split('?')[0];
   const parts = clean.split('/').filter(Boolean);
   const name = parts[0] || 'home';
+  // #/stats كان بيوصل لصفحة الرئيسية في صمت: بنحوّله لتاب الأرقام في الحساب
+  if (name === 'stats') {
+    return { name: 'profile', id: null, query: new URLSearchParams('tab=stats') };
+  }
   return {
     name: name === 'room' ? 'session' : name,
     id: parts[1] || null,

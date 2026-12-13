@@ -567,3 +567,12 @@ body.msheet-open { overflow: hidden; }
   content: '⏸'; display: block; font-size: 14px; line-height: 1; margin-top: 6px;
   color: var(--muted2); letter-spacing: 0;
 }
+
+/* زرار قفل الجلسة: زرار نصي واضح في رأس الغرفة (كان أيقونة × صغيرة) */
+.rhead-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--lemon); background: transparent; color: var(--lemon);
+  font-family: inherit; font-size: 14px; font-weight: 800; white-space: nowrap;
+}
+.rhead-close:active { background: rgba(74, 222, 128, .12); }

@@ -15,7 +15,9 @@ import { fileIcon, downloadIcon } from '../fileicon.js';
 function greeting(ctx) {
   const h = new Date().getHours();
   // أول اسم بس: الاسم الكامل بيتقطع في نصه بالـellipsis وبيبان مكسور
-  const nm = String((ctx.me && ctx.me.full_name) || '').trim().split(/\s+/)[0] || '';
+  // لو الاسم مخزّن كإيميل (حصل في حسابات قديمة) بناخد الجزء اللي قبل @ بس
+  const rawName = String((ctx.me && ctx.me.full_name) || '').trim();
+  const nm = (rawName.indexOf('@') > -1 ? rawName.split('@')[0] : rawName).split(/\s+/)[0] || '';
   // قبل 12 صباح، 12-17 نهار، بعد 17 مساء
   const key = h >= 5 && h < 12 ? 'd.goodMorning' : (h < 17 ? 'd.goodAfternoon' : 'd.goodEvening');
   const base = t(key);

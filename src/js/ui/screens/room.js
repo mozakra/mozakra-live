@@ -120,16 +120,24 @@ function refreshButton(closed) {
     icon + '</button>';
 }
 
-/** زر الـ× في رأس الغرفة: قفل للجلسة الشغالة (لصاحبها)، ومخرج من المقفولة لأي حد */
+/** دقايق الجلسة لحد دلوقتي — نفس حساب العدّاد، وبيقف عند لحظة الإيقاف */
+function liveMinutes(s) {
+  const nowMs = s.paused_at ? new Date(s.paused_at).getTime() : serverNow();
+  return Math.max(0, Math.floor((nowMs - new Date(s.starts_at).getTime()) / 60000));
+}
+
+/**
+ * زرار القفل في رأس الغرفة: نص واضح بالأرقام، مش أيقونة × صغيرة.
+ * ده الإجراء اللي بيسجّل الساعات، فلازم يبان إنه أهم زرار في الشاشة.
+ */
 function xButton(ctx, closed) {
-  const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  const label = esc(t('session.close'));
-  // الحالة المقفولة مفيهاش × خالص: مفيش قفل تاني ولا خروج من هنا،
-  // والخروج بيحصل تلقائي لصفحة الجلسات على تاب «خلصت»
+  // الحالة المقفولة مفيهاش قفل تاني: الخروج بيحصل تلقائي لصفحة الجلسات
   if (closed) return '';
   if (ctx.session.owner_id !== ctx.me.id) return '';
-  return '<button type="button" class="rhead-x" data-close="1" aria-label="' + label + '">' + icon + '</button>';
+  const mins = liveMinutes(ctx.session);
+  const label = mins > 0 ? t('d.closeAndSave', { n: mins }) : t('session.close');
+  return '<button type="button" class="rhead-close" data-close="1" data-mins="' + mins + '">' +
+    esc(label) + '</button>';
 }
 
 /**
@@ -991,6 +999,16 @@ function mount(root, ctx, sessionId, member, closed) {
 
   // قفل الجلسة: بتتمسح من الداتابيز، وساعات المشاركين بتتسجل في حساباتهم قبل الحذف
   const closeBtn = qs('[data-close]', root);
+  // الرقم في الزرار بيتحدّث مع الوقت من غير ما الشاشة كلها تترسم
+  if (closeBtn) {
+    const tickClose = setInterval(function () {
+      const b = qs('[data-close]', root);
+      if (!b || !ctx.session || ctx.session.closed_at) return;
+      const m = liveMinutes(ctx.session);
+      if (m > 0) b.textContent = t('d.closeAndSave', { n: m });
+    }, 30000);
+    ctx.onLeave(function () { clearInterval(tickClose); });
+  }
   if (closeBtn) closeBtn.addEventListener('click', async function () {
     const ok = await confirmDialog(t('session.closeConfirm'), 'd.closeYes');
     if (!ok) return;
