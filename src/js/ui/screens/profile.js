@@ -160,13 +160,19 @@ async function exportData(ctx) {
     const u = await sb.auth.getUser();
     email = (u && u.data && u.data.user && u.data.user.email) || '';
   } catch (e) { /* الإيميل مش حرج */ }
+  // التلاتة مع بعض مش ورا بعض: كل نداء لوحده بياخد ~3.5 ثانية على شبكة بطيئة
+  const rows = await Promise.all([
+    grab('sessions', 'owner_id'),
+    grab('session_closures', 'owner_id'),
+    grab('files', 'uploader_id')
+  ]);
   const out = {
     exported_at: new Date().toISOString(),
     account: { id: me.id, full_name: me.full_name, email: email },
     stats: ctx.stats || null,
-    sessions: await grab('sessions', 'owner_id'),
-    history: await grab('session_closures', 'owner_id'),
-    files: await grab('files', 'uploader_id')
+    sessions: rows[0],
+    history: rows[1],
+    files: rows[2]
   };
   const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -261,7 +267,7 @@ function mount(root, ctx) {
   // بياناتي: تنزيل الملف
   const expBtn = qs('[data-export]', root);
   if (expBtn) expBtn.addEventListener('click', async function () {
-    busy(expBtn, true);
+    busy(expBtn, true, t('d.exporting'));
     try { await exportData(ctx); toast(t('d.exported')); }
     catch (err) { toast(safeMsg(err)); }
     busy(expBtn, false);
