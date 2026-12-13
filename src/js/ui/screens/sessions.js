@@ -138,8 +138,15 @@ function rowsHtml(ctx, rows, all) {
         '<button type="button" class="btn-line" data-clear-quick>' + esc(t('d.searchAll')) + '</button>';
     }
     if (q) return '<div class="state-b">' + esc(t('d.searchEmpty', { q: q })) + '</div>';
-    // فلتر شغال: «مفيش حاجة بالفلتر ده». مفيش فلتر: «لسه مفيش جلسات»
-    return '<div class="state-b">' + esc(state.quick ? t('d.noResults') : t('d.noSessions')) + '</div>';
+    // فلتر شغال: «مفيش حاجة بالفلتر ده».
+    if (state.quick) return '<div class="state-b">' + esc(t('d.noResults')) + '</div>';
+    // مفيش جلسة شغالة بس عنده تاريخ: بنقولها بالفلتر الصح ونوديه للسجل
+    const past = (ctx && ctx.closures) ? ctx.closures.length : 0;
+    if (past) {
+      return '<div class="state-b">' + esc(t('d.noLiveWithDone', { n: past })) + '</div>' +
+        '<a class="btn-line" href="#/sessions?tab=done">' + esc(t('d.seeDone')) + '</a>';
+    }
+    return '<div class="state-b">' + esc(t('d.noSessions')) + '</div>';
   }
   return rows.map(function (s) {
     const mine = s.owner_id === ctx.me.id;
