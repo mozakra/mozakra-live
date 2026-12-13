@@ -151,6 +151,10 @@ function route() {
   if (name === 'stats') {
     return { name: 'profile', id: null, query: new URLSearchParams('tab=stats') };
   }
+  // /me مسار نضيف لحسابي: الشاشة اسمها profile جوه التطبيق
+  if (name === 'me') {
+    return { name: 'profile', id: null, query: new URLSearchParams(raw.split('?')[1] || '') };
+  }
   return {
     name: name === 'room' ? 'session' : name,
     id: parts[1] || null,

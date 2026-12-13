@@ -68,7 +68,9 @@ function actions(u, status) {
       esc(u.id) + '">' + esc(t(key)) + '</button>';
   };
   if (u.role === 'admin') return '';
+  // زرار واحد لكل صف قد ما نقدر: أكتر من كده بيخلّي الغلطة سهلة
   if (u.status === 'pending') return b('approve', 'admin.approve') + b('reject', 'admin.reject');
+  if (u.status === 'rejected') return b('approve', 'admin.approve');
   if (u.status === 'suspended') return b('reactivate', 'admin.reactivate');
   return b('suspend', 'admin.suspend');
 }

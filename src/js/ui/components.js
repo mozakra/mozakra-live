@@ -27,7 +27,8 @@ export function avatar(profile, size) {
     return '<img class="' + cls + '" src="' + esc(thumbUrl(profile.avatar_url, px)) + '" alt="' +
       esc(name) + '" width="' + px + '" height="' + px + '" loading="lazy" decoding="async">';
   }
-  return '<span class="' + cls + '">' + esc(name.trim().charAt(0)) + '</span>';
+  // مفيش صورة مرفوعة: مفيش دايرة ومفيش حرف. الاسم لوحده كفاية.
+  return '';
 }
 
 /** هيدر الصفحة: تحية واسم وصورة */
@@ -37,7 +38,10 @@ export function header(profile, subtitle) {
       '<div class="greet">' + esc(t('home.hi', { name: (profile && profile.full_name) || '' })) + '</div>' +
       '<div class="sub">' + esc(subtitle || '') + '</div>' +
     '</div>' +
-    '<a href="#/profile" aria-label="' + esc(t('nav.profile')) + '">' + avatar(profile, 'lg') + '</a>' +
+    // الدايرة بتظهر بس لو في صورة مرفوعة فعلًا؛ غير كده الهيدر اسم بس
+    ((profile && profile.avatar_url)
+      ? '<a href="#/profile" aria-label="' + esc(t('nav.profile')) + '">' + avatar(profile, 'lg') + '</a>'
+      : '') +
   '</header>';
 }
 
