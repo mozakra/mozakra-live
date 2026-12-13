@@ -517,6 +517,22 @@ function requestsBlock(ctx) {
 }
 
 /** بلوك الدخول لغير الأعضاء (والأدمن: صامت أو عادي) */
+/**
+ * كارت حالة الطلب للي سأل: شيب فوق وسطر تحته.
+ * «مرفوض» مش بتظهر في الواجهة خالص — الشيب بيقول «مش المرة دي».
+ */
+function requestCard(kind, own) {
+  const chip = kind === 'pending' ? t(own ? 'd.reqPendingOwnerChip' : 'd.reqPendingChip')
+    : kind === 'accepted' ? t('d.reqAcceptedChip')
+    : t('d.reqRejectedChip');
+  const line = kind === 'pending' ? t('d.reqPendingLine')
+    : kind === 'accepted' ? t('d.reqAcceptedLine')
+    : t('d.reqRejectedLine');
+  return '<div class="req-card" data-req-state="' + esc(kind) + '">' +
+    '<span class="chip on req-chip">' + esc(chip) + '</span>' +
+    '<div class="state-note req-line">' + esc(line) + '</div></div>';
+}
+
 function entryBlock(ctx, closed) {
   if (closed) return '';
   if (ctx.me.role === 'admin') {
@@ -524,9 +540,9 @@ function entryBlock(ctx, closed) {
       '<button type="button" class="btn-line mt" data-enter="silent">' + esc(t('admin.silentEnter')) + '</button>' +
       '<button type="button" class="btn-line mt8" data-enter="normal">' + esc(t('admin.normalEnter')) + '</button>';
   }
-  if (ctx.myRequest === 'pending') return '<div class="state-note" data-join-pending="1">' + esc(t('session.pending')) + '</div>';
-  // اترفض قبل كده؟ الرسالة واضحة بدل ما يفضل مستني أو يشوف فورم كأن مفيش حاجة حصلت
-  if (ctx.rejectedRequest) return '<div class="state-note">' + esc(t('session.rejected')) + '</div>';
+  // حالة الطلب للي سأل: مستني / اترفض — بنفس النص المتفق عليه
+  if (ctx.myRequest === 'pending') return requestCard('pending', false);
+  if (ctx.rejectedRequest) return requestCard('rejected', false);
   return '<form id="join-form" class="mt">' +
     '<div class="frow"><span class="frow-l">' + esc(t('session.joinNote')) + '</span>' +
     '<span class="frow-v"><input name="note" maxlength="140" placeholder="' +

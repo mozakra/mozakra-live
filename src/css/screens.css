@@ -594,3 +594,8 @@ body.msheet-open { overflow: hidden; }
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   backdrop-filter: blur(6px);
 }
+
+/* كارت حالة الطلب: شيب فوق وسطر تحته، بنفس مقاسات الواجهة */
+.req-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 16px 0; }
+.req-card .req-chip { font-size: 12px; }
+.req-card .req-line { margin: 0; }
