@@ -50,7 +50,15 @@ export async function sendMessage(sessionId, body, tsIso) {
   const row = { session_id: sessionId, user_id: auth.user.id, body: text };
   // وقت الإرسال من عندنا: الطلبات المتزامنة بتوصل للسيرفر بترتيب عشوائي،
   // فوقت الإرسال هو اللي بيحفظ ترتيب اللي المستخدم كتبه فعلًا.
-  if (tsIso) row.created_at = tsIso;
+  // بس الترتيب والـtrim في الداتابيز بيعتمدوا على العمود ده، فساعة جهاز غلط
+  // أو رسالة من طابور قديم بتحط الرسالة في مكان غلط أو تزقّ غيرها بره آخر 200.
+  // بنقبل الوقت لو قريب من دلوقتي بس، وغير كده السيرفر هو اللي يحطه.
+  if (tsIso) {
+    const t = Date.parse(String(tsIso));
+    if (Number.isFinite(t) && Math.abs(Date.now() - t) <= 5 * 60 * 1000) {
+      row.created_at = new Date(t).toISOString();
+    }
+  }
   const { data, error } = await sb.from('chat_messages').insert(row).select(ROW).single();
   if (error) throw new Error(humanError(error));
   return data;

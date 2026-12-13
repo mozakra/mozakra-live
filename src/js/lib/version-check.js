@@ -75,15 +75,21 @@ function noteReload() {
   try { sessionStorage.setItem('sesh-ver-reloads', String(reloadsDone() + 1)); } catch (e) {}
 }
 
-/** يفتح نفس الصفحة بلينك جديد بيكسر الكاش، مع الحفاظ على الهاش */
+/** نفس المسار بنفس الاستعلام (تاب الجلسات، بحث المكتبة) + v بيكسر الكاش */
+function withCacheBust() {
+  const params = new URLSearchParams(location.search || '');
+  params.delete('v');
+  params.set('v', String(Date.now()));
+  return location.pathname + '?' + params.toString() + (location.hash || '');
+}
+
+/** يفتح نفس الصفحة بلينك جديد بيكسر الكاش، مع الحفاظ على الاستعلام والهاش */
 function hardReload() {
   // ممنوع أي reload وانت جوّه الروم: الجلسة بتتقفل/العدّاد بيتمسح.
   // بنحجزه لحد ما يخرج من الروم أو يعمل تنقل عادي.
   if (inRoom()) { pendingRoom = true; return; }
-  const hash = location.hash || '';
-  const url = location.pathname + '?v=' + Date.now() + hash;
   noteReload();
-  location.replace(url);
+  location.replace(withCacheBust());
 }
 
 /** مقارنة واحدة */

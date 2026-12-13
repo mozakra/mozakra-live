@@ -23,12 +23,20 @@ export function set(key, value, ttlMs) {
  * (زي شاشة الرئيسية والـprefetch)، بنرجّع نفس الـPromise بدل طلبين شبكة.
  */
 const pending = new Map();
+
+/**
+ * رقم جيل: بيزيد مع كل clear. طلب بدأ قبل الكتابة وخلص بعدها كان بيكتب
+ * نتيجته القديمة فوق الكاش، فالطالب يشوف قايمة قديمة 20 ثانية بعد ما يرفع ملف.
+ */
+let generation = 0;
+
 export function once(key, ttlMs, fn) {
   const hit = get(key);
   if (hit !== undefined) return Promise.resolve(hit);
   if (pending.has(key)) return pending.get(key);
+  const gen = generation;
   const p = Promise.resolve().then(fn).then(function (value) {
-    set(key, value, ttlMs);
+    if (gen === generation) set(key, value, ttlMs);
     pending.delete(key);
     return value;
   }, function (err) {
@@ -41,8 +49,12 @@ export function once(key, ttlMs, fn) {
 
 /** حذف مفتاح أو كل المفاتيح اللي بتبدأ بـ prefix */
 export function clear(prefix) {
+  generation += 1;
   if (!prefix) { store.clear(); pending.clear(); return; }
   Array.from(store.keys()).forEach(function (k) {
     if (k.indexOf(prefix) === 0) store.delete(k);
+  });
+  Array.from(pending.keys()).forEach(function (k) {
+    if (k.indexOf(prefix) === 0) pending.delete(k);
   });
 }

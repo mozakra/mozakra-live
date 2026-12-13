@@ -17,9 +17,11 @@ function backUrl() {
 export function normalizePhone(raw) {
   let s = String(raw || '').replace(/[^0-9+]/g, '');
   if (s.indexOf('00') === 0) s = '+' + s.slice(2);
-  if (s.charAt(0) === '0') s = '+20' + s.slice(1);
-  else if (s.charAt(0) !== '+') s = (s.indexOf('20') === 0 ? '+' : '+20') + s;
-  return s;
+  if (s.charAt(0) === '+') return s;
+  if (s.charAt(0) === '0') return '+20' + s.slice(1);          // 01012345678
+  if (/^1[0125][0-9]{8}$/.test(s)) return '+20' + s;           // 1012345678
+  // رقم دولي من غير +: 966501234567 مش مصري، وكان بيتحوّل لـ+20966501234567
+  return s ? '+' + s : '';
 }
 
 /** الرقم بصيغة سليمة؟ (نفس شرط الداتابيز) */

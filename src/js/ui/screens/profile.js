@@ -179,9 +179,10 @@ export function view(ctx) {
 async function exportData(ctx) {
   const sb = requireDb();
   const me = ctx.me;
+  // أي جزء فشل = الملف مش كامل: بنرمي بدل ما ننزّل JSON شكله سليم وفيه قوايم فاضية
   const grab = async function (table, col) {
     const { data, error } = await sb.from(table).select('*').eq(col, me.id).limit(5000);
-    if (error) return [];
+    if (error) throw new Error(humanError(error));
     return data || [];
   };
   let email = '';
@@ -190,11 +191,17 @@ async function exportData(ctx) {
     email = (u && u.data && u.data.user && u.data.user.email) || '';
   } catch (e) { /* الإيميل مش حرج */ }
   // التلاتة مع بعض مش ورا بعض: كل نداء لوحده بياخد ~3.5 ثانية على شبكة بطيئة
-  const rows = await Promise.all([
-    grab('sessions', 'owner_id'),
-    grab('session_closures', 'owner_id'),
-    grab('files', 'uploader_id')
-  ]);
+  let rows;
+  try {
+    rows = await Promise.all([
+      grab('sessions', 'owner_id'),
+      grab('session_closures', 'owner_id'),
+      grab('files', 'uploader_id')
+    ]);
+  } catch (e) {
+    toast(safeMsg(e));
+    return;
+  }
   const out = {
     exported_at: new Date().toISOString(),
     account: { id: me.id, full_name: me.full_name, email: email },

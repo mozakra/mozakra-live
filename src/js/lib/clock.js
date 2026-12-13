@@ -2,12 +2,10 @@
  * ساعة السيرفر: تايمر الجلسة لازم يمشي على وقت السيرفر مش على ساعة الموبايل،
  * لأن ساعة الجهاز ممكن تكون غلط أو اتغيّرت في النص.
  *
- * الطريقة: بنقيس وقت السيرفر من هيدر Date بتاع Supabase بـ3 طلبات،
+ * الطريقة: بنقيس وقت السيرفر من هيدر Date بتاع ملف من نفس الدومين بـ3 طلبات،
  * بناخد أدقهم (أقل RTT)، وبعدها الوقت بيتحسب من ساعة الـmonotonic (performance.now)
  * مش من Date.now — فتغيير ساعة الجهاز بعد المزامنة مش بيأثر خالص.
  */
-import { CONFIG } from './config.js';
-
 const BOOT_WALL = Date.now();   // احتياطي لو performance.now مش موجود
 
 let monoAnchor = 0;      // performance.now() لحظة القياس
@@ -28,28 +26,51 @@ export function serverNow() {
 export function clockSynced() { return synced; }
 export function clockOffset() { return serverNow() - Date.now(); }
 
-/** قياس واحد: بيرجع RTT ولحظة منتصف الطلب ووقت السيرفر عندها */
+/**
+ * قياس واحد: طلب HEAD على ملف من نفس الدومين، وبنقرا هيدر Date بتاعه.
+ * لازم نفس الدومين: هيدر Date على دومين تاني (Supabase) مش مقروء من المتصفح
+ * بسبب CORS، وده اللي كان بيخلي المزامنة تفشل من غير ما حد ياخد باله.
+ */
 async function probe() {
   const t0 = mono();
-  const res = await fetch(CONFIG.SUPABASE_URL + '/rest/v1/', { method: 'HEAD', cache: 'no-store' });
+  const res = await fetch('version.txt?t=' + Math.round(t0), {
+    method: 'HEAD',
+    cache: 'no-store'
+  });
   const t1 = mono();
+  if (!res || !res.ok) return null;
   const h = res.headers.get('date');
   if (!h) return null;
   const s = new Date(h).getTime();
   if (!Number.isFinite(s)) return null;
   // هيدر Date دقته ثانية كاملة (بيتقرّب لتحت)، فبناخد منتصف الثانية
-  return { rtt: t1 - t0, mid: (t0 + t1) / 2, t1: t1, serverMid: s + 500 };
+  return { rtt: t1 - t0, mid: (t0 + t1) / 2, serverMid: s + 500 };
 }
 
 /**
- * مزامنة الساعة: 3 قياسات، وأدقهم (أقل RTT) هو اللي بيتحسب عليه.
+ * مزامنة الساعة: 3 قياسات بالتوازي، وأدقهم (أقل RTT) هو اللي بيتحسب عليه.
  * بيتنادى أول ما الغرفة تفتح وكل دقيقة طول ما احنا جوّهها.
+ * من غير المزامنة دي التايمر بيمشي على ساعة الموبايل، وده بيفرق دقايق
+ * لو ساعة الجهاز غلط: العدّاد بيقول حاجة والداتابيز بتقفل بحساب تاني.
  */
 export async function syncClock() {
-  // الطلبات اللي كانت هنا (HEAD على /rest/v1/) كانت بترجع 401 على كل فتحة غرفة،
-  // وهيدر Date مش متاح للقراءة من دومين تاني (CORS) فالقياس مكانش بينجح أصلًا.
-  // فبنشيلها: التايمر بيمشي على ساعة الجهاز، وده اللي كان بيحصل فعليًا.
-  return clockOffset();
+  try {
+    // أول مرة: 3 قياسات (نختار أدقهم). بعد كده قياس واحد كل دقيقة كفاية للانحراف.
+    const runs = synced ? 1 : 3;
+    const probes = [];
+    for (let i = 0; i < runs; i++) probes.push(probe());
+    const all = await Promise.all(probes);
+    const good = all.filter(function (p) { return p && Number.isFinite(p.rtt); });
+    if (!good.length) return clockOffset();
+    good.sort(function (a, b) { return a.rtt - b.rtt; });
+    const best = good[0];
+    serverAnchor = best.serverMid;
+    monoAnchor = best.mid;
+    synced = true;
+    return clockOffset();
+  } catch (e) {
+    return clockOffset();
+  }
 }
 
 /* eslint-disable no-unused-vars */

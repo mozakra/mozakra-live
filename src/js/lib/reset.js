@@ -4,6 +4,8 @@
  */
 export function hardRefresh() {
   try { localStorage.removeItem('mozakra.ui.v1'); } catch (e) {}
-  const url = location.origin + location.pathname + '?v=' + Date.now() + (location.hash || '');
-  location.replace(url);
+  const params = new URLSearchParams(location.search || '');
+  params.delete('v');
+  params.set('v', String(Date.now()));
+  location.replace(location.origin + location.pathname + '?' + params.toString() + (location.hash || ''));
 }
