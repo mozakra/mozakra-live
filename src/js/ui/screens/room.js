@@ -525,12 +525,13 @@ function requestCard(kind, own) {
   const chip = kind === 'pending' ? t(own ? 'd.reqPendingOwnerChip' : 'd.reqPendingChip')
     : kind === 'accepted' ? t('d.reqAcceptedChip')
     : t('d.reqRejectedChip');
+  // «بقيت معاهم» شيب لوحده: الوضع الطبيعي مش محتاج سطر شرح
   const line = kind === 'pending' ? t('d.reqPendingLine')
-    : kind === 'accepted' ? t('d.reqAcceptedLine')
+    : kind === 'accepted' ? ''
     : t('d.reqRejectedLine');
   return '<div class="req-card" data-req-state="' + esc(kind) + '">' +
     '<span class="chip on req-chip">' + esc(chip) + '</span>' +
-    '<div class="state-note req-line">' + esc(line) + '</div></div>';
+    (line ? '<div class="state-note req-line">' + esc(line) + '</div>' : '') + '</div>';
 }
 
 function entryBlock(ctx, closed) {
