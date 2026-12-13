@@ -244,6 +244,31 @@ export async function createSession(input) {
 }
 
 /**
+ * قفل معلّق: لو الإقفال فشل (النت قطع) بنحفظه هنا ونعيد المحاولة لما النت يرجع.
+ * من غير كده الإقفال كان بيضيع بصمت والجلسة تفضل مفتوحة والساعات مش بتتسجل.
+ */
+const PENDING_CLOSE = 'sesh:pendingClose';
+
+export function queueClose(id, mins) {
+  try {
+    localStorage.setItem(PENDING_CLOSE, JSON.stringify({ id: id, mins: Number(mins) || 0, at: Date.now() }));
+  } catch (e) { /* التخزين مقفول */ }
+}
+
+export function pendingClose() {
+  try {
+    const raw = localStorage.getItem(PENDING_CLOSE);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    return o && o.id ? o : null;
+  } catch (e) { return null; }
+}
+
+export function clearPendingClose() {
+  try { localStorage.removeItem(PENDING_CLOSE); } catch (e) { /* التخزين مقفول */ }
+}
+
+/**
  * إغلاق الجلسة = حذفها من الداتابيز.
  * الدالة في الداتابيز بتسجل دقايق كل مشارك في حسابه (total_minutes + streak_days)
  * وبعدين بتمسح الجلسة ومعاها الأعضاء والطلبات والشات. بترجع عدد الدقايق المتسجلة.

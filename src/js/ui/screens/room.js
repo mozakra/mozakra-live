@@ -11,7 +11,7 @@ import { countOf, t12 } from '../../lib/format.js';
 import { lineHtml, lineById, startQuoteRotation } from '../../lib/lines.js';
 import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
-import { acceptRequest, rejectRequest, requestJoin, closeSession, adminJoin, startNow, joinByLink, skipBreak,
+import { acceptRequest, rejectRequest, requestJoin, closeSession, queueClose, adminJoin, startNow, joinByLink, skipBreak,
   listMembers, listRequests, pauseSession, resumeSession, addPeriod, skipPeriod, restartPeriod,
   memberCount, leaveSession, myRequest, myMembership, nameMapOf } from '../../data/sessions.js';
 import { isLive, endsAt } from './home.js';
@@ -1031,7 +1031,9 @@ function mount(root, ctx, sessionId, member, closed) {
         if (/^#\/(session|room)\//.test(location.hash)) location.hash = '#/sessions?tab=done';
       }, 1400);
     } catch (e) {
-      toast(safeMsg(e));
+      // الإقفال فشل (غالبًا النت قطع): بنحفظه ونعيد المحاولة — مش بنسيبه يضيع في صمت
+      queueClose(sessionId, liveMinutes(ctx.session));
+      toast(t('d.closeQueued'));
       busy(closeBtn, false);
     }
   });

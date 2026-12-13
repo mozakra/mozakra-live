@@ -11,6 +11,7 @@ import { errorBox } from './ui/components.js';
 import { withTimeout } from './lib/async.js';
 import { currentSession, onAuthChange, signOut, hasStoredSession, clearStoredSession } from './data/auth.js';
 import { getMe, updateProfile } from './data/profiles.js';
+import { closeSession, pendingClose, clearPendingClose } from './data/sessions.js';
 import { listTree, listDepartments } from './data/catalog.js';
 import { buildCtx, warmHome } from './ui/context.js';
 import { statusView } from './ui/screens/pending.js';
@@ -249,7 +250,11 @@ async function loadMe() {
   }
   // المظهر المحفوظ على الحساب بيكسب على المحفوظ في المتصفح (يفضل على أي جهاز).
   // لو العمود لسه مش موجود، بنكمل بالمحفوظ محليًا من غير أي كسر.
-  if (me && me.theme) setTheme(me.theme);
+  // اختيار المستخدم على الجهاز بيكسب: قبل كده البروفايل كان بيقلب الشكل لداكن
+  // كل مرة الشاشة تعيد تحميل الحساب (كان بيبان كأن الروم بتفرض الداكن).
+  let hasLocal = false;
+  try { hasLocal = Boolean(localStorage.getItem('sesh:theme')); } catch (e) { hasLocal = false; }
+  if (!hasLocal && me && me.theme) setTheme(me.theme);
   return me;
 }
 
@@ -471,6 +476,37 @@ async function boot() {
       }, 120);
     });
   })();
+  // ===== قفل الجلسة وانت مش على النت =====
+  // القفل كان بيضيع بصمت: الطلب بيفشل، مفيش رسالة، والجلسة تفضل مفتوحة للأبد.
+  // بقى بيتخزن في localStorage، وبيتعاد أول ما النت يرجع أو أول ما التطبيق يفتح،
+  // وشريط ثابت بيقول إن الجلسة لسه مفتوحة لحد ما يتقفل فعلًا.
+  function pendBar(show, mins) {
+    let el = document.getElementById('pend-close');
+    if (!show) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'pend-close';
+      el.className = 'sysbar pend-close';
+      document.body.appendChild(el);
+    }
+    el.textContent = t('d.closeRetrying', { n: mins || 0 });
+  }
+  async function flushClose() {
+    const p = pendingClose();
+    if (!p) { pendBar(false); return true; }
+    pendBar(true, p.mins);
+    try {
+      await closeSession(p.id);
+      clearPendingClose();
+      pendBar(false);
+      toast(t('d.closeSaved', { n: p.mins || 0 }));
+      return true;
+    } catch (e) { pendBar(true, p.mins); return false; }
+  }
+  window.addEventListener('online', function () { flushClose(); });
+  setTimeout(flushClose, 1200);
+  setInterval(function () { if (pendingClose() && navigator.onLine) flushClose(); }, 20000);
+
   render();
   // التنضيف التلقائي للجلسات اتوقف نهائيًا: كان بيقفل جلسات شغالة بتاعة الناس
   // لما الصفحة تعمل reload، والجلسة تختفي من عندهم. مفيش حذف أو قفل غير بقرار يدوي.

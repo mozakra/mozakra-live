@@ -576,3 +576,12 @@ body.msheet-open { overflow: hidden; }
   font-family: inherit; font-size: 14px; font-weight: 800; white-space: nowrap;
 }
 .rhead-close:active { background: rgba(74, 222, 128, .12); }
+
+/* شريط القفل المعلّق: ثابت تحت، بيقول إن الجلسة لسه مفتوحة */
+.pend-close {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 95;
+  background: rgba(216, 255, 62, .16); border-top: 1px solid var(--lemon);
+  color: var(--ink); font-size: 13px; font-weight: 700; text-align: center;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(6px);
+}
