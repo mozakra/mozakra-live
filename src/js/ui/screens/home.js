@@ -272,8 +272,9 @@ export function view(ctx) {
         // عدّاد شخصي: السيرفر بيرجّع عدد اللي في جلساتي (بقى شخصي في 0058)،
         // ولو الرقم مش موجود بنحسبه من جلستاتي المحمّلة. قبل كده كان بيقرا
         // ctx.sessions قبل ما تحمّل، فكان بيفضل صفر وجلسة شغالة على الشاشة.
-        const own = (ctx.sessions || []).filter(isLive).length;
-        const n = (v && typeof v.students === 'number') ? Math.max(v.students, own) : own;
+        // العدّاد من نفس القايمة اللي الكارت والشريط بيقروا منها، فمستحيل يختلفوا.
+        // عدّاد السيرفر بيعدّ الجلسة «شغالة» طول ما closed_at فاضي حتى لو وقتها خلص.
+        const n = (ctx.sessions || []).filter(isLive).length;
         // الجلسات المفتوحة حاجة، واللي جوه الجلسات حاجة تانية: صفر لازم يتقال بالكلام
         if (el) el.textContent = n === 0 ? t('d.studyingNone')
           : (n === 1 ? t('d.studyingOne') : t('d.studyingNow', { n: n }));
@@ -293,6 +294,8 @@ export function view(ctx) {
           // الكارت الحقيقي بدل المحجوز
           const slot = qs('[data-nowslot]', root);
           if (slot && ctx.sessions) slot.innerHTML = nowOrNext(ctx.sessions, ctx);
+          // بعد التحميل: نعيد رسم العدّاد كمان عشان يقرا القايمة اللي وصلت
+          liveNow().then(paint).catch(function () {});
           const bandEl = qs('.topband', root);
           if (bandEl) bandEl.innerHTML = '<span>' + esc(bandTextFor(ctx.sessions || [], ctx)) + '</span>';
         });
