@@ -29,6 +29,7 @@ export const DESIGN_AR = {
   // الرقم جاي من my_summary.sessions_count = جلسات اتقفلت فعلًا، مش جلسات مفتوحة
   'd.sessionsDone': 'جلسات مكتملة',
   'd.days': 'أيام ورا بعض',
+  'd.noDeptYet': 'لسه من غير قسم',
   'd.totalHours': 'الإجمالي',
   'd.themeClassic': 'كلاسيك',
   'd.on': 'مفعّل',
