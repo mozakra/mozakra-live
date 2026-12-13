@@ -257,12 +257,14 @@ export async function buildCtx(r, me, tree) {
     const ctx = baseCtx(me, { tree: tree, tab: tab, add: add });
     if (me.role === 'admin') {
       const jobs = [data.adminStats()];
+      if (tab === 'stats') jobs.push(data.adminOverview());
       if (tab === 'users' || tab === 'requests') jobs.push(data.adminUsersPage({ status: tab === 'requests' ? 'pending' : null }).then(function (p) { return p.rows; }));
       if (tab === 'files') jobs.push(data.adminFiles());
       if (tab === 'sessions') jobs.push(data.adminSessions());
       if (tab === 'tree') jobs.push(listDepartments());
       const out = await Promise.all(jobs);
       ctx.stats = out[0];
+      if (tab === 'stats') ctx.overview = out[1];
       if (tab === 'users' || tab === 'requests') ctx.users = out[1];
       if (tab === 'files') ctx.allFiles = out[1];
       if (tab === 'sessions') ctx.allSessions = out[1];

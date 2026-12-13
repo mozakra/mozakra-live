@@ -88,3 +88,27 @@
 /* إجمالي الساعات في «حسابي»: سطر مستقل تحت العنوان، مش مزنوق جنبه */
 /* الرقم الضخم له هالة 34px: 6px مسافة كانوا بيخلّوا الهالة تلمس العنوان فوقه */
 .prof-total { margin: 16px 0 18px; }
+
+/* صفحة إحصائيات الأدمن: كروت متساوية، وقيمة ولابل على نفس المحور في كل كارت */
+.ov-sec { margin-top: 24px; }
+.ov-h { font-size: 13px; font-weight: 700; color: var(--muted2); letter-spacing: .4px; margin-bottom: 10px; }
+.ov-sub { font-size: 12px; color: var(--muted2); margin-bottom: 8px; }
+.ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ov-card { background: var(--card); border-radius: 12px; padding: 12px 14px; min-height: 76px;
+  display: flex; flex-direction: column; justify-content: space-between; }
+.ov-v { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 26px; line-height: 1.1; color: var(--lemon); }
+.ov-v.ov-unk { font-size: 14px; color: var(--muted2); font-weight: 600; }
+.ov-k { font-size: 12px; color: var(--muted2); line-height: 1.4; margin-top: 8px; }
+.ov-warn { margin-top: 16px; background: var(--card); border-radius: 12px; padding: 10px 14px;
+  font-size: 13px; color: var(--muted2); border-inline-start: 3px solid var(--lemon); }
+.ov-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ov-list { background: var(--card); border-radius: 12px; padding: 4px 14px; }
+.ov-row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.ov-row:last-child { border-bottom: 0; }
+.ov-rn { font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-rv { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--lemon); flex: 0 0 auto; }
+@media (max-width: 420px) {
+  .ov-two { grid-template-columns: 1fr; }
+  .ov-grid { grid-template-columns: 1fr 1fr; }
+}
