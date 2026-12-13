@@ -83,8 +83,6 @@ function editForm(ctx) {
 export function view(ctx) {
   const me = ctx.me;
   const st = ctx.stats || { files: 0, sessions: 0, streak: 0, minutes: 0, weekMinutes: 0, goalHours: 20 };
-  // كيكر السلسلة: «3 أيام ورا بعض» — من غير رقم كان بيبان سطر تايه فوق العنوان
-  const streakLine = Number(st.streak) > 0 ? num(st.streak) + ' ' + daysRowLabel(st.streak) : '';
   const subs = mySubjects(ctx);
   const year = (ctx.tree || []).filter(function (y) { return y.id === me.year_id; })[0];
   const deptId = me.department_id || (year ? year.department_id : '');
