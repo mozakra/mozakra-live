@@ -240,17 +240,41 @@ function goalCard(s) {
     '</span><span class="room-goal-v">' + esc(g) + '</span></div>';
 }
 
-/** هل الجلسة مجدولة ولسه ما بدأتش؟ */
+/** هل الجلسة مجدولة ولسه ما بدأتش؟ (الموقوفة قبل ميعادها بتفضل «في الانتظار») */
 function notStarted(s) {
-  return serverNow() < new Date(s.starts_at).getTime();
+  const start = new Date(s.starts_at).getTime();
+  if (serverNow() < start) return true;
+  // إيقاف بدأ قبل الميعاد: الجلسة لسه ما بدأتش حتى لو الساعة عدّت الميعاد
+  return Boolean(s.paused_at) && new Date(s.paused_at).getTime() < start;
 }
 
-/** بلوك الجلسة المجدولة: عدّاد تنازلي + زرار ستارت */
+/** زرار الإيقاف المؤقت في شاشة الانتظار: للمالك والأدمن بس */
+function waitCtl(ctx) {
+  const s = ctx.session;
+  if (!s || !('paused_at' in s)) return '';
+  const boss = ctx.me && (s.owner_id === ctx.me.id || ctx.me.role === 'admin');
+  if (!boss) return '';
+  const paused = !!s.paused_at;
+  return '<div class="room-ctl wait-ctl" data-ctl>' +
+    (paused
+      ? '<button type="button" class="ctl-btn ctl-go" data-resume>' + esc(t('d.resume')) + '</button>'
+      : '<button type="button" class="ctl-btn" data-pause>' + esc(t('d.pauseWaiting')) + '</button>') +
+    '</div>';
+}
+
+/** بلوك الجلسة المجدولة: عدّاد تنازلي + زرار ستارت (+ إيقاف مؤقت للمالك) */
 function waitingBody(ctx, sessionId) {
-  const left = new Date(ctx.session.starts_at).getTime() - serverNow();
-  return goalCard(ctx.session) +
-    '<div class="wait-kicker">' + esc(t('d.scheduled')) + '</div>' +
-    '<div class="timer" data-countdown>' + esc(clockOf(left)) + '</div>' +
+  const s = ctx.session;
+  const paused = Boolean(s.paused_at);
+  // موقوفة: العدّاد بيتجمّد عند لحظة الإيقاف — والسيرفر بيأجّل starts_at بنفس المدة لما نكمّل
+  const until = new Date(s.starts_at).getTime();
+  const left = until - (paused ? new Date(s.paused_at).getTime() : serverNow());
+  return goalCard(s) +
+    '<div class="wait-kicker">' + esc(paused ? t('d.scheduledPaused') : t('d.scheduled')) + '</div>' +
+    '<div class="timer' + (paused ? ' is-paused' : '') + '" data-countdown>' +
+      esc(clockOf(Math.max(0, left))) + '</div>' +
+    (paused ? pausedNote(ctx) : '') +
+    waitCtl(ctx) +
     '<div class="room-quote" data-quote="1"></div>' +
     membersBlock(ctx, false) +
     leaveRow(ctx, false) +
@@ -318,7 +342,7 @@ function ctlBlock(ctx, st) {
   const boss = ctx.me && (s.owner_id === ctx.me.id || ctx.me.role === 'admin');
   if (!boss) return '';
   const paused = !!s.paused_at;
-  return '<div class="room-ctl" id="room-ctl">' +
+  return '<div class="room-ctl" id="room-ctl" data-ctl>' +
     (paused
       ? '<button type="button" class="ctl-btn ctl-go" data-resume>' + esc(t('d.resume')) + '</button>'
       : '<button type="button" class="ctl-btn" data-pause>' + esc(t('d.pause')) + '</button>') +
@@ -741,7 +765,9 @@ function mount(root, ctx, sessionId, member, closed) {
     function (row) { if (chatApi) chatApi.onInsert(row); }, 250));
   // جلسة مجدولة: عدّاد تنازلي لحد البداية + زرار ستارت لصاحب الجلسة
   const count = qs('[data-countdown]', root);
-  if (count) {
+  if (count && ctx.session.paused_at) {
+    // موقوفة مؤقتًا: العدّاد واقف مكانه، مفيش تيك ولا إعادة تحميل
+  } else if (count) {
     const left = new Date(ctx.session.starts_at).getTime() - Date.now();
     const label = qs('[data-startsin]', root);
     const id = setInterval(function () {
@@ -856,8 +882,8 @@ function mount(root, ctx, sessionId, member, closed) {
   });
 
   // أوامر الجلسة (وقف/كمّل/فترة كمان/عدّي/من الأول): مستمع واحد على الحاوية
-  const ctl = qs('#room-ctl', root);
-  if (ctl) ctl.addEventListener('click', async function (ev) {
+  Array.prototype.forEach.call(root.querySelectorAll('[data-ctl]'), function (ctl) {
+  ctl.addEventListener('click', async function (ev) {
     const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
     if (!b || b.disabled) return;
     const act = b.hasAttribute('data-pause') ? 'pause'
@@ -875,6 +901,7 @@ function mount(root, ctx, sessionId, member, closed) {
       else await restartPeriod(sessionId);
       ctx.reload();
     } catch (e) { toast(safeMsg(e)); busy(b, false); }
+  });
   });
 
   const joinBar = qs('[data-joinbar]', root);

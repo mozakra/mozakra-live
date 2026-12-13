@@ -556,3 +556,14 @@ body.msheet-open { overflow: hidden; }
 /* أول بلوك في الرئيسية كان لازق في حد الشاشة من فوق (y=0) على 390 —
    مسافة 16px زي مسافة الجنب بالظبط */
 .page.home > :first-child { margin-top: 16px; }
+
+/* ===== شاشة الانتظار قبل البداية: زرار إيقاف مؤقت + عدّاد متجمّد =====
+   الإيقاف قبل البداية بيأجّل ميعاد البداية بنفس المدة (السيرفر بيحرّك starts_at)،
+   فالعدّاد بيقف مكانه ويلوّن نفسه عشان يبان إنه مش شغال. */
+.wait-ctl { margin: 12px 0 0; justify-content: center; }
+.wait-ctl .ctl-btn { min-width: 160px; }
+.timer.is-paused { color: var(--muted2); }
+.timer.is-paused::after {
+  content: '⏸'; display: block; font-size: 14px; line-height: 1; margin-top: 6px;
+  color: var(--muted2); letter-spacing: 0;
+}

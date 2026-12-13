@@ -33,6 +33,8 @@ export function endsAt(s) {
 
 /** هل الجلسة شغالة دلوقتي؟ */
 export function isLive(s) {
+  // الموقوفة مؤقتًا مش شاغلة دلوقتي: بتظهر للناس «في الانتظار» لحد ما تكمّل
+  if (s.paused_at) return false;
   return Date.now() >= new Date(s.starts_at).getTime() && Date.now() <= endsAt(s);
 }
 
@@ -66,7 +68,9 @@ export function sessionRowOf(s, i, short) {
     goal: (s.goal && s.goal.trim() !== String(s.title || '').trim()) ? s.goal : '',
     inlineStatus: Boolean(short),
     status: live ? 'live' : (closed ? 'off' : 'soon'),
-    statusText: live ? t('d.statusLive') : (closed ? t('d.closedNow') : untilLabel(s.starts_at))
+    statusText: live ? t('d.statusLive')
+      : s.paused_at ? t('d.waitingPaused')
+      : (closed ? t('d.closedNow') : untilLabel(s.starts_at))
   });
 }
 
