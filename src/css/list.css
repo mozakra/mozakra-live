@@ -173,3 +173,12 @@
 .fdrop-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fdrop-c { flex: 0 0 auto; opacity: .75; }
 .state-b .btn-line { margin-top: 16px; }
+
+/* × على الفلتر النشط: بيشيل الفلتر ده لوحده من غير ما يفتح الشيت */
+.fdrop-x {
+  display: inline-grid; place-items: center; width: 18px; height: 18px;
+  margin-inline-start: 2px; border-radius: 50%;
+  font-size: 16px; line-height: 1; font-weight: 700; opacity: .85;
+}
+.fdrop.on .fdrop-x { color: var(--on-lemon); }
+html[data-skin="dark"] .fdrop.on .fdrop-x { color: var(--on-lemon); }

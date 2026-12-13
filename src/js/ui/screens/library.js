@@ -10,6 +10,7 @@ import { downloadUrl, registerDownload } from '../../data/library.js';
 import { filtersHtml, optionsFor, mountFilters } from './lib-filters.js';
 import { bytes, relDay, countOf } from '../../lib/format.js';
 import { fileIcon, downloadIcon } from '../fileicon.js';
+import { matchText, cleanQuery } from '../../lib/match.js';
 
 const KINDS = ['sheet', 'slide', 'exam', 'summary'];
 const state = { dept: '', year: '', term: '', subject: '' };
@@ -45,14 +46,25 @@ function fileRow(f) {
       esc(t('d.download')) + '" aria-label="' + esc(t('d.download')) + '">' + downloadIcon() + '</span></a>';
 }
 
-/** الحالة الفاضية: لو فيه فلتر/بحث شغال، تقول السبب وتقترح مسح الفلاتر */
-function emptyState(q) {
-  const filtering = Boolean(q || state.dept || state.year || state.term || state.subject);
-  if (!filtering) {
-    return '<div class="state-b">' + esc(t('library.empty')) + '</div>';
+/** زرار مسح الفلاتر */
+function clearBtn() {
+  return '<button type="button" class="btn-line mt" data-clear-f>' + esc(t('d.clearFilters')) + '</button>';
+}
+
+/**
+ * الحالة الفاضية بتقول السبب الحقيقي:
+ * ترم مفيهوش مواد ← نقولها صريحة، بحث مالقاش حاجة ← نقول نص البحث،
+ * فلتر شغال ← نقول إن الفلتر هو السبب. مفيش قايمة فاضية بتبان كأنها عطل.
+ */
+function emptyState(q, opts) {
+  const qq = cleanQuery(q);
+  if (state.term && opts && opts.subject && !opts.subject.length) {
+    return '<div class="state-b">' + esc(t('d.termNoSubjects')) + clearBtn() + '</div>';
   }
-  return '<div class="state-b">' + esc(t('d.noFilterResults')) +
-    '<button type="button" class="btn-line mt" data-clear-f>' + esc(t('d.clearFilters')) + '</button></div>';
+  if (qq) return '<div class="state-b">' + esc(t('d.searchEmpty', { q: qq })) + clearBtn() + '</div>';
+  const filtering = Boolean(state.dept || state.year || state.term || state.subject);
+  if (!filtering) return '<div class="state-b">' + esc(t('library.empty')) + '</div>';
+  return '<div class="state-b">' + esc(t('d.noFilterResults')) + clearBtn() + '</div>';
 }
 
 /** القايمة متقسّمة بالمادة */
@@ -67,6 +79,12 @@ function grouped(rows) {
   return order.map(function (name) {
     return '<div class="section">' + esc(name) + '</div>' + map[name].map(fileRow).join('');
   }).join('');
+}
+
+/** كل النص اللي البحث بيدوّر فيه لملف واحد */
+function hayOf(f) {
+  return [f.title, f.description, f.subjects ? f.subjects.name : '', f.part || '',
+    (f.profiles && f.profiles.full_name) || ''].join(' ');
 }
 
 /** الصفوف بعد الفلاتر الأربعة — على القايمة المحمّلة، من غير أي طلب شبكة */
@@ -84,13 +102,11 @@ function filterByChips(rows, st) {
 export function view(ctx) {
   const all = ctx.files || [];
   const me = ctx.me || {};
-  const q = (ctx.q || '').trim();
+  const q = cleanQuery(ctx.q);
   // مفيش فلتر متحدد تلقائي: المكتبة بتفتح على كل الأقسام لحد ما المستخدم يختار
   const opts = optionsFor(ctx, state);
   const rows = filterByChips(all, state).filter(function (f) {
-    if (!q) return true;
-    const hay = [f.title, f.subjects ? f.subjects.name : '', f.part || ''].join(' ');
-    return hay.indexOf(q) > -1;
+    return matchText(hayOf(f), q);
   });
   const subjects = [];
   all.forEach(function (f) {
@@ -109,7 +125,7 @@ export function view(ctx) {
 
     '<div id="lib-results" style="margin-top:18px">' +
       (rows.length ? grouped(rows) :
-        emptyState(q)) +
+        emptyState(q, opts)) +
     '</div></div>';
 
   return {
@@ -150,15 +166,12 @@ export function view(ctx) {
       function paintResults(term) {
         const box = root.querySelector('#lib-results');
         if (!box) return;
-        const q2 = String(term || '').toLowerCase().trim();
-        // البحث لكلمات: الفاصلة والمسافة فاصلين، وكل كلمة لازم تكون موجودة.
-        // قبل كده كان بيقارن الجملة كلها زي ما هي، فـ«RT, comma» مكنتش بتلاقي حاجة.
-        const words = q2.split(/[,\s]+/).filter(Boolean);
-        const shown = words.length ? base.filter(function (f) {
-          const hay = [f.title, f.subjects ? f.subjects.name : '', f.part || ''].join(' ').toLowerCase();
-          return words.every(function (w) { return hay.indexOf(w) > -1; });
-        }) : rows;
-        box.innerHTML = shown.length ? grouped(shown) : emptyState(q2);
+        const q2 = cleanQuery(term);
+        // نفس قواعد البحث الموحّدة (js/lib/match.js): كل الكلمات لازم تكون موجودة،
+        // ومش بتفرق بين حروف كبيرة/صغيرة ولا عربي/إنجليزي ولا مسافات زيادة.
+        const shown = q2 ? base.filter(function (f) { return matchText(hayOf(f), q2); }) : rows;
+        box.innerHTML = shown.length ? grouped(shown)
+          : emptyState(q2, optionsFor(ctx, state));
         bindDownloads(root, shown);
       }
       inp.addEventListener('input', function () {

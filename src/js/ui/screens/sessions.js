@@ -190,7 +190,7 @@ export function listView(ctx) {
       /** نفس البحث من غير فلتر: لو رجّع حاجة، الفلتر هو سبب الفراغ */
       function checkOther() {
         state.other = 0;
-        if (!state.q.trim() || !state.quick || state.rows.length) return Promise.resolve();
+        if (!state.q.trim() || !state.quick || visible().length) return Promise.resolve();
         return searchSessions({ q: state.q, quick: '', limit: 1, offset: 0 }).then(function (r) {
           state.other = r.total;
         }, function () { state.other = 0; });

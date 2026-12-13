@@ -16,6 +16,7 @@ export function optionsFor(ctx, state) {
   const years = [];
   const terms = [];
   const subs = [];
+  const seenTerm = {};
   // السنين 4 × قسمين في الداتابيز. لو الطالب له قسم بنفلتر عليه (بالـid الصح)،
   // ولو لسه مالوش قسم بنجمّع بالاسم عشان مايشوفش 8 اختيارات لنفس السنة.
   const myDept = (ctx.me && ctx.me.department_id) || '';
@@ -29,16 +30,22 @@ export function optionsFor(ctx, state) {
       seenYear[yName] = true;
     }
     years.push({ id: scopeDept ? y.id : yName, label: String(years.length + 1), sub: yName });
+    const inYear = !state.year || (scopeDept ? y.id === state.year : yName === state.year);
     (y.terms || []).forEach(function (tm) {
-      const inYear = !state.year || (scopeDept ? y.id === state.year : yName === state.year);
-      (tm.subjects || []).forEach(function (s) {
-        if (state.term && String(tm.position || 1) !== state.term) return;
-        if (state.year && (scopeDept ? y.id !== state.year : yName !== state.year)) return;
-        subs.push({ id: s.id, label: s.name });
-      });
+      const list = tm.subjects || [];
+      const tid = String(tm.position || 1);
+      // الترم بيتعرض لو عنده مواد فعلًا — مفيش ترم فاضي ولا أسماء ثابتة في الكود
+      if (inYear && list.length && !seenTerm[tid]) {
+        seenTerm[tid] = true;
+        terms.push({ id: tid, label: tm.name || (t('d.term') + ' ' + tid) });
+      }
+      if (state.term && tid !== state.term) return;
+      if (!inYear) return;
+      list.forEach(function (s) { subs.push({ id: s.id, label: s.name }); });
     });
   });
   terms.sort(function (a, b) { return Number(a.id) - Number(b.id); });
+  subs.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'ar'); });
   return { dept: depts, year: years, term: terms, subject: subs };
 }
 
@@ -58,9 +65,12 @@ export function filtersHtml(opts, state, cls) {
   const labels = { dept: t('d.department'), year: t('d.year'), term: t('d.term'), subject: t('d.subject') };
   return '<div class="fdroprow' + (cls ? ' ' + cls : '') + '">' + KEYS.map(function (k) {
     const on = Boolean(state[k]);
+    // كل فلتر بيتشال لوحده: علامة × على الزرار نفسه، من غير ما تفتح الشيت
     return '<span class="fdrop-h"><button type="button" class="fdrop' + (on ? ' on' : '') +
       '" data-drop="' + k + '" aria-haspopup="dialog">' +
-      '<span class="fdrop-t">' + esc(btnText(k, labels[k], opts[k], state[k])) + '</span>' + CHEV +
+      '<span class="fdrop-t">' + esc(btnText(k, labels[k], opts[k], state[k])) + '</span>' +
+      (on ? '<span class="fdrop-x" data-clear-one="' + k + '" role="button" tabindex="0" aria-label="' +
+        esc(t('d.clearOne')) + '">&#215;</span>' : CHEV) +
       '</button></span>';
   }).join('') + '</div>';
 }
@@ -102,7 +112,10 @@ function openSheet(key, label, opts, value, onPick) {
 export function mountFilters(root, opts, state, onPick) {
   const labels = { dept: t('d.department'), year: t('d.year'), term: t('d.term'), subject: t('d.subject') };
   Array.prototype.forEach.call(root.querySelectorAll('[data-drop]'), function (b) {
-    b.addEventListener('click', function () {
+    b.addEventListener('click', function (ev) {
+      // × بتمسح الفلتر ده لوحده، والشيت مابيفتحش
+      const x = ev.target && ev.target.closest ? ev.target.closest('[data-clear-one]') : null;
+      if (x) { ev.preventDefault(); ev.stopPropagation(); onPick(x.getAttribute('data-clear-one'), ''); return; }
       const k = b.getAttribute('data-drop');
       openSheet(k, labels[k], opts[k], state[k], onPick);
     });
