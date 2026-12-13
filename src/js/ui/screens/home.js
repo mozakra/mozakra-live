@@ -105,6 +105,25 @@ function mySubjects(ctx) {
   return out;
 }
 
+/**
+ * نص الشريط العلوي: تلات حالات مختلفة — شغالة دلوقتي / موقوفة مؤقتًا / مستنيك.
+ * الكارت والشريط والعداد كلهم بيقروا نفس القايمة ونفس الحالات.
+ */
+function bandTextFor(list, ctx) {
+  const order = mineFirst(list, ctx);
+  const liveOne = order.own.filter(isLive)[0] || order.others.filter(isLive)[0];
+  const pausedOne = order.own.filter(function (s) { return s.paused_at; })[0] ||
+    order.others.filter(function (s) { return s.paused_at; })[0];
+  const nextOne = order.own.filter(function (s) { return !isLive(s) && !s.paused_at; })[0] ||
+    order.others.filter(function (s) { return !isLive(s) && !s.paused_at; })[0];
+  const head = function (s) { return s.title ? s.title + ' · ' : ''; };
+  if (liveOne) return head(liveOne) + t('home.bandLive',
+    { t: duration(Math.max(1, Math.round((endsAt(liveOne) - Date.now()) / 60000))) });
+  if (pausedOne) return head(pausedOne) + t('home.bandPaused');
+  if (nextOne) return head(nextOne) + t('home.bandWaiting', { time: clock(nextOne.starts_at) });
+  return t('home.bandNone');
+}
+
 /** كارت الجلسة الشغالة أو الجاية — واحد بس */
 function nowOrNext(list, ctx) {
   const order = mineFirst(list, ctx);
@@ -187,20 +206,8 @@ export function view(ctx) {
 
   // الشريط العلوي بيفرّق بين تلات حالات: جلسة شغالة، جلسة جاية، ومفيش حاجة خالص.
   // قبل كده كان بيقول «مفيش جلسة شغالة» وانت عندك جلسة بعد نص ساعة، وده كان بيقرأ كأنه فاضي.
-  const order = mineFirst(list, ctx);
-  const liveOne = order.own.filter(isLive)[0] || order.others.filter(isLive)[0];
-  const pausedOne = order.own.filter(function (s) { return s.paused_at; })[0] ||
-    order.others.filter(function (s) { return s.paused_at; })[0];
-  const nextOne = (order.own.filter(function (s) { return !isLive(s) && !s.paused_at; })[0] ||
-    order.others.filter(function (s) { return !isLive(s) && !s.paused_at; })[0]);
-  const bandText = liveOne
-    ? (liveOne.title ? liveOne.title + ' · ' : '') +
-      t('home.bandLive', { t: duration(Math.max(1, Math.round((endsAt(liveOne) - Date.now()) / 60000))) })
-    : pausedOne
-      ? (pausedOne.title ? pausedOne.title + ' · ' : '') + t('home.bandPaused')
-      : nextOne
-        ? (nextOne.title ? nextOne.title + ' · ' : '') + t('home.bandWaiting', { time: clock(nextOne.starts_at) })
-        : t('home.bandNone');
+  const bandText = bandTextFor(list, ctx);
+
 
   // قسم/سنة ناقصين؟ كارت واضح فوق كل حاجة، ويختفي أول ما يتعبّوا
   const needsSetup = Boolean(ctx.me) && (!ctx.me.department_id || !ctx.me.year_id);
@@ -275,9 +282,7 @@ export function view(ctx) {
           const slot = qs('[data-nowslot]', root);
           if (slot && ctx.sessions) slot.innerHTML = nowOrNext(ctx.sessions, ctx);
           const bandEl = qs('.topband', root);
-          const liveN = (ctx.sessions || []).filter(isLive).length;
-          if (bandEl) bandEl.innerHTML = '<span>' + esc(liveN
-            ? countOf(liveN, 'session') + ' ' + t('d.liveAdj') : t('home.bandNone')) + '</span>';
+          if (bandEl) bandEl.innerHTML = '<span>' + esc(bandTextFor(ctx.sessions || [], ctx)) + '</span>';
         });
       }
       liveNow().then(paint).catch(function () {});
