@@ -167,6 +167,8 @@ export const DESIGN_AR = {
   'd.startSession': 'ابدأ الجلسة',
   'd.startSessionHint': 'هيتعمل شات وملف للجلسة على طول',
   'd.whatsapp': 'رقم الواتس',
+  'd.joinRequests': 'طلبات الانضمام',
+  'd.noRequests': 'مفيش طلبات دلوقتي',
   'd.addPhone': 'ضيف رقمك',
   'd.save': 'حفظ',
   'd.nameAndPhoto': 'الاسم',

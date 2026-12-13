@@ -13,7 +13,7 @@ import { showSessionEnd } from '../celebration.js';
 import { myStats } from '../../data/stats.js';
 import { acceptRequest, rejectRequest, requestJoin, closeSession, queueClose, adminJoin, startNow, joinByLink, skipBreak,
   listMembers, listRequests, pauseSession, resumeSession, addPeriod, skipPeriod, restartPeriod,
-  memberCount, leaveSession, myRequest, myMembership, nameMapOf } from '../../data/sessions.js';
+  memberCount, leaveSession, myRequest, myMembership, nameMapOf, pendingRequestCount } from '../../data/sessions.js';
 import { isLive, endsAt } from './home.js';
 import { chatBlock, mountChat } from './chat.js';
 import { mountShare, shareIcon } from '../share.js';
@@ -101,8 +101,37 @@ function roomHead(ctx, closed) {
       '<div class="rhead-m">' + metaLine + '</div>' +
     '</div>' +
     '<div class="rhead-mini" data-hdr-timer></div>' +
-    '<div class="rhead-side">' + backButton() + refreshButton(closed) + xButton(ctx, closed) + '</div>' +
+    '<div class="rhead-side">' + backButton() + reqBell(ctx) + refreshButton(closed) + xButton(ctx, closed) + '</div>' +
   '</div><div class="rhead-line"></div>';
+}
+
+/**
+ * جرس طلبات الانضمام: للمالك بس. الشارة بتيجي من عدّ على السيرفر،
+ * وبتختفي خالص لما يبقى صفر (مفيش «0» معلّق على الشاشة).
+ */
+function reqBell(ctx) {
+  if (!ctx.me || !ctx.session || ctx.session.owner_id !== ctx.me.id) return '';
+  return '<button type="button" class="rhead-x rhead-bell" data-reqs-open="1" ' +
+    'aria-label="' + esc(t('d.joinRequests')) + '" title="' + esc(t('d.joinRequests')) + '">' +
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>' +
+    '<span class="bell-badge" data-reqs-badge hidden></span></button>';
+}
+
+/** لوحة الطلبات: نفس صفوف الطلب، بس جوه لوحة مقيّدة الارتفاع — مش على الغرفة */
+function requestsSheet(ctx) {
+  const reqs = ctx.requests || [];
+  return '<div class="msheet" id="reqs-sheet" hidden>' +
+    '<div class="msheet-bd" data-reqs-close="1"></div>' +
+    '<div class="msheet-card" role="dialog" aria-modal="true">' +
+      '<div class="msheet-h"><span>' + esc(t('d.joinRequests')) + '</span>' +
+        '<button type="button" class="msheet-x" data-reqs-close="1" aria-label="' + esc(t('d.close')) + '">&#215;</button>' +
+      '</div>' +
+      '<div class="msheet-list">' +
+        (reqs.length ? requestsBlock(ctx) : '<div class="state-b">' + esc(t('d.noRequests')) + '</div>') +
+      '</div>' +
+    '</div></div>';
 }
 
 /**
@@ -541,7 +570,8 @@ export function view(ctx, sessionId) {
   // شريط الطلبات (قبول/رفض) للمالك أو الأدمن بس — غير كده اللي بعت الطلب
   // هيشوف زراير على طلبه هو (الـRLS بتسمحله يقرا صفه)
   const canSeeReqs = mine || ctx.me.role === 'admin';
-  const reqBar = canSeeReqs ? requestsBlock(ctx) : '';
+  // الطلبات مش بتاخد مكان في الغرفة: لوحة بتتفتح من الجرس
+  const reqBar = '';
   const body = '<div class="page page--plain' + (bar ? ' has-actionbar' : '') +
     (reqBar ? ' has-sysbar' : '') + (closed ? ' has-cta' : '') + '">' + reqBar + roomHead(ctx, closed) +
     (closed ? lockedBody(ctx) : waiting ? waitingBody(ctx, sessionId) : liveBody(ctx, sessionId)) +
@@ -550,7 +580,7 @@ export function view(ctx, sessionId) {
     // غير المالك كان بيشوفها وهي مش بتعمل حاجة، والمالك ماكانش بيشوفها في السجل.
     (closed && mine ? '<div class="ctabar"><button type="button" class="cta-btn" data-open-period data-goal="' +
       esc(s.goal || '') + '">' + esc(t('d.openPeriod')) + '</button></div>' : '') +
-    '</div>' + bar;
+    '</div>' + (canSeeReqs ? requestsSheet(ctx) : '') + bar;
 
   return {
     html: body,
@@ -894,6 +924,38 @@ function mount(root, ctx, sessionId, member, closed) {
     sheet.hidden = !on;
     document.body.classList.toggle('msheet-open', on);
   };
+  // جرس الطلبات: بيفتح اللوحة، والشارة بتيجي من عدّ على السيرفر
+  const reqsSheet = qs('#reqs-sheet', root);
+  const reqsBtn = qs('[data-reqs-open]', root);
+  const reqsBadge = qs('[data-reqs-badge]', root);
+  const setReqsOpen = function (on) {
+    if (!reqsSheet) return;
+    reqsSheet.hidden = !on;
+    document.body.classList.toggle('msheet-open', on);
+  };
+  if (reqsBtn) {
+    reqsBtn.addEventListener('click', function () {
+      setReqsOpen(Boolean(reqsSheet && reqsSheet.hidden));
+    });
+    // الشارة: رقم من السيرفر، ومفيش شارة خالص لو الصفر أو لو القراءة فشلت
+    pendingRequestCount(sessionId).then(function (n) {
+      if (!reqsBadge) return;
+      if (typeof n === 'number' && n > 0) {
+        reqsBadge.textContent = num(n);
+        reqsBadge.hidden = false;
+      } else {
+        reqsBadge.hidden = true;
+        reqsBadge.textContent = '';
+      }
+    }).catch(function () { if (reqsBadge) reqsBadge.hidden = true; });
+  }
+  if (reqsSheet) {
+    reqsSheet.addEventListener('click', function (ev) {
+      const t2 = ev.target;
+      if (t2 && t2.getAttribute && t2.getAttribute('data-reqs-close')) setReqsOpen(false);
+    });
+  }
+
   const membersBtn = qs('[data-members-open]', root);
   if (membersBtn) membersBtn.addEventListener('click', function () { openSheet(true); });
   if (sheet) sheet.addEventListener('click', function (ev) {

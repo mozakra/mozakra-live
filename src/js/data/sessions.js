@@ -348,6 +348,33 @@ export async function listMembers(sessionId) {
 }
 
 /**
+ * قايمة الأعضاء من الدالة: بترجّع نفس الشكل للمالك والأدمن والعضو الحالي،
+ * وفيها is_owner عشان زرار الشيل يظهر للمالك على كل صف ما عدا صف صاحب الجلسة.
+ */
+export async function sessionMembersList(sid) {
+  const sb = requireDb();
+  const { data, error } = await sb.rpc('session_members_list', { sid: sid });
+  if (error) throw new Error(humanError(error));
+  return (Array.isArray(data) ? data : []).map(function (m) {
+    return Object.assign({}, m, {
+      profiles: { full_name: m.full_name, avatar_path: m.avatar_path }
+    });
+  });
+}
+
+/**
+ * شيل عضو: للمالك بس (السيرفر بيرفض غيره برسالة عربية مفهومة).
+ * بيشيل كمان طلب الانضمام، فلو رجع لازم يطلب تاني — والرسايل القديمة بتفضل زي ما هي.
+ */
+export async function removeMember(sid, target) {
+  const sb = requireDb();
+  const { data, error } = await sb.rpc('remove_member', { sid: sid, target: target });
+  if (error) throw new Error(humanError(error));
+  cache.clear('sessions:');
+  return data || null;
+}
+
+/**
  * عدد الحاضرين من السيرفر: بيرجع رقم بس (مفيش أسماء ولا صفوف)، وبيشتغل لغير العضو كمان.
  * لو الدالة مش موجودة أو رجّعت خطأ، بنرجع null والواجهة بتكمل بالعدّ المحلي.
  */
@@ -408,6 +435,19 @@ export async function peekSession(sessionId) {
   if (error) return null;
   const row = Array.isArray(data) ? data[0] : data;
   return row || null;
+}
+
+/**
+ * عدّ الطلبات المعلّقة: عدّ على السيرفر من غير ما ننزّل الصفوف.
+ * بيرجع null لو القراءة فشلت، والواجهة ساعتها مش بتعرض شارة خالص (مش صفر كاذب).
+ */
+export async function pendingRequestCount(sid) {
+  const sb = requireDb();
+  const { count, error } = await sb.from('session_requests')
+    .select('id', { count: 'exact', head: true })
+    .eq('session_id', sid).eq('status', 'pending');
+  if (error) return null;
+  return typeof count === 'number' ? count : null;
 }
 
 export async function listRequests(sessionId) {
