@@ -195,7 +195,7 @@ a.drow, a.drow:hover { color: inherit; }
   /* الشيب مايطلعش بره الكارت لو النص طويل */
   max-width: 100%; min-width: 0; }
 .chipst.live { background: var(--lemon); color: var(--on-lemon); }
-.chipst.soon { border: 1px solid var(--violet2); color: var(--violet2); }
+.chipst.soon { border: 1px solid var(--line2); color: var(--muted2); }
 .chipst.off { border: 1px solid var(--line2); color: var(--muted2); }
 
 /* سطرين معلومات الجلسة تحت التايمر */
