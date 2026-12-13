@@ -111,8 +111,8 @@
     .boot-btn { background: #C8FF00; color: #0A0A0A; border: 0; padding: 10px 18px;
       border-radius: 10px; font-size: 15px; margin-top: 14px; }
   </style>
-  <link rel="preload" as="style" href="v-36318cba/css/app.css" onload="this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="v-36318cba/css/app.css"></noscript>
+  <link rel="preload" as="style" href="v-cfacc9e2/css/app.css" onload="this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="v-cfacc9e2/css/app.css"></noscript>
 </head>
 <body>
   <!-- الشل الأولي: جزء من الـHTML نفسه، مش متولد من JS — بيظهر من أول لحظة -->
@@ -159,8 +159,27 @@
   </noscript>
   <aside class="rail" id="rail" aria-hidden="true"></aside>
   <div id="toast" class="toast" hidden></div>
-  <script defer src="v-36318cba/js/vendor/supabase.js"></script>
-  <script defer src="v-36318cba/js/app.js"></script>
+  <!-- SDK مش على المسار الحرج: بيتحمّل async بعد ما التطبيق يبدأ (مش بيعطّل DOMContentLoaded)،
+       والتطبيق بيستناه قبل أول نداء بيانات. المسار بيتبني من مسار app.js نفسه
+       عشان النسخة v-<hash> تفضل صح بعد أي بيلد. -->
+  <script>
+    window.__seshSdkReady = new Promise(function (res) {
+      function go() {
+        var m = document.querySelector('script[src*="/js/app.js"], script[src*="/js/main.js"]');
+        var src = m ? m.getAttribute('src') : '';
+        var base = src.replace(/js\/(app|main)\.js.*$/, '');
+        var sc = document.createElement('script');
+        sc.src = base + 'js/vendor/supabase.js';
+        sc.async = true;
+        sc.onload = function () { res(!!window.supabase); };
+        sc.onerror = function () { res(false); };
+        document.head.appendChild(sc);
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+      else go();
+    });
+  </script>
+  <script defer src="v-cfacc9e2/js/app.js"></script>
   <script>
     // لو التطبيق ما اشتغلش لأي سبب (سكربت وقع أو الملف ما وصلش) الشل بيفضل ظاهر،
     // فبعد 8 ثواني بنحوّله لرسالة عربية وزرار «جرب تاني» بدل ما يفضل يدور للأبد.
