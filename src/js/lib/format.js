@@ -44,6 +44,17 @@ export function streakText(n) {
   return arNum(k) + ' ' + unitAr(k, 'يوم متتالي', 'يومين متتاليين', 'أيام متتالية', 'يوم متتالي');
 }
 
+/** لابل «أيام ورا بعض» صح: الرقم بيتعرض لوحده، فاللابل بيتغيّر مع العد
+ *  يوم ورا بعض / يومين ورا بعض / أيام ورا بعض */
+export function daysRowLabel(n) {
+  const k = Math.max(0, Math.round(n));
+  if (store.lang() === 'en') return k === 1 ? 'day in a row' : 'days in a row';
+  if (k === 1) return 'يوم ورا بعض';
+  if (k === 2) return 'يومين ورا بعض';
+  if (k >= 3 && k <= 10) return 'أيام ورا بعض';
+  return 'يوم ورا بعض';
+}
+
 /** ساعات بصيغة عربية صحيحة (١ ساعة / ٣ ساعات) */
 export function hoursText(n) {
   const k = Math.max(0, Math.round(n));

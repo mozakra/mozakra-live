@@ -3,6 +3,7 @@
  * ثابت تحت الشاشة على الموبايل والتابلت، وبيظهر كسايدبار على اللاب.
  */
 import { t } from './i18n.js';
+import { toPath } from '../lib/nav.js';
 
 /** الأيقونات: نفس مسارات Lucide، بحجم 22 وخط 1.8 */
 const ICONS = {
@@ -26,10 +27,10 @@ export function icon(name) {
 /** التبويبات الأربعة (الفلتر مش تبويب، بقى لوحة من هيدر الجلسات) */
 export function tabs() {
   return [
-    { id: 'home', href: '#/home', label: t('nav.home'), icon: 'home' },
-    { id: 'sessions', href: '#/sessions', label: t('nav.sessions'), icon: 'sessions' },
-    { id: 'library', href: '#/library', label: t('nav.library'), icon: 'library' },
-    { id: 'profile', href: '#/profile', label: t('nav.profile'), icon: 'profile' }
+    { id: 'home', href: toPath('/home'), label: t('nav.home'), icon: 'home' },
+    { id: 'sessions', href: toPath('/sessions'), label: t('nav.sessions'), icon: 'sessions' },
+    { id: 'library', href: toPath('/library'), label: t('nav.library'), icon: 'library' },
+    { id: 'profile', href: toPath('/profile'), label: t('nav.profile'), icon: 'profile' }
   ];
 }
 

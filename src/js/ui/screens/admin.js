@@ -43,7 +43,8 @@ function quickActs() {
 
 /** كارت رقم: القيمة null معناها «مش عارفين نقراها»، مش صفر */
 function ovCard(label, value) {
-  const unk = (value === null || value === undefined);
+  // مفيش رقم منتهي في كارت: NaN أو object أو undefined كلهم «مش عارفين»
+  const unk = !(typeof value === 'number' && Number.isFinite(value));
   return '<div class="ov-card">' +
     '<div class="ov-v' + (unk ? ' ov-unk' : '') + '">' + esc(unk ? t('admin.unknown') : String(value)) + '</div>' +
     '<div class="ov-k">' + esc(label) + '</div></div>';
@@ -55,21 +56,19 @@ function ovSection(title, cards) {
     '<div class="ov-grid">' + cards + '</div></div>';
 }
 
-/** تاب الإحصائيات: كل رقم من استعلام حقيقي، والحسابات التجريبية منفصلة */
+/** تاب الإحصائيات: كل رقم جاي محسوب من السيرفر، وقاعدة واحدة للحسابات التجريبية */
 function statsTabHtml(ctx) {
   const o = ctx.overview;
-  if (!o) {
-    // فشل تحميل النظرة الشاملة: بنقولها، مش بنعرض أصفار
+  if (!o || !o.stats) {
     return '<div class="card mt"><div class="state-b">' + esc(t('admin.loadFailed')) + '</div></div>';
   }
-
-  const isTest = function (u) { return /@mozakra\.test$/i.test(String((u && u.email) || '')); };
+  const st = o.stats;
+  const isTest = function (u) {
+    if (u && typeof u.is_test === 'boolean') return u.is_test;
+    return /@mozakra\.test$/i.test(String((u && u.email) || ''));
+  };
   const users = o.users;
   const real = users ? users.filter(function (u) { return !isTest(u); }) : null;
-  const test = users ? users.filter(isTest) : null;
-  const byStatus = function (list, st) {
-    return list ? list.filter(function (u) { return String(u.status || '') === st; }).length : null;
-  };
   const d = new Date();
   const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
   const weekStart = dayStart - 6 * 86400000;
@@ -81,17 +80,7 @@ function statsTabHtml(ctx) {
     }).length;
   };
 
-  // دقايق المذاكرة: مجموع العمود الحقيقي على الحسابات غير التجريبية
-  let minutes = null;
-  if (o.profiles && real) {
-    const ids = {};
-    real.forEach(function (u) { ids[u.id] = 1; });
-    minutes = o.profiles.reduce(function (sum, p) {
-      return ids[p.id] ? sum + Number(p.total_minutes || 0) : sum;
-    }, 0);
-  }
-
-  // التوزيع: قسم/سنة على الحسابات غير التجريبية بس
+  // التوزيع على الحسابات الحقيقية بس، والأسماء من جداول الشجرة
   const splitBy = function (field, names) {
     if (!o.profiles || !real || !names) return null;
     const ids = {};
@@ -112,38 +101,7 @@ function statsTabHtml(ctx) {
   };
   const depts = splitBy('department_id', o.departments);
   const years = splitBy('year_id', o.years);
-
   const admins = real ? real.filter(function (u) { return u.role === 'admin'; }) : null;
-
-  const anyUnknown = [o.sessionsToday, o.sessionsWeek, o.doneToday, o.doneWeek, o.studying,
-    o.files, o.messages, minutes].some(function (v) { return v === null || v === undefined; });
-
-  let html = '';
-  if (anyUnknown) {
-    html += '<div class="ov-warn">' + esc(t('admin.unknownNote')) + '</div>';
-  }
-
-  html += ovSection(t('admin.secPeople'),
-    ovCard(t('admin.total'), real ? real.length : null) +
-    ovCard(t('admin.statusPending'), byStatus(real, 'pending')) +
-    ovCard(t('admin.statusActive'), byStatus(real, 'active')) +
-    ovCard(t('admin.statusSuspended'), byStatus(real, 'suspended')) +
-    ovCard(t('admin.statusRejected'), byStatus(real, 'rejected')) +
-    ovCard(t('admin.newToday'), since(real, dayStart)) +
-    ovCard(t('admin.newWeek'), since(real, weekStart)));
-
-  html += ovSection(t('admin.secActivity'),
-    ovCard(t('admin.sessToday'), o.sessionsToday) +
-    ovCard(t('admin.sessWeek'), o.sessionsWeek) +
-    ovCard(t('admin.doneToday'), o.doneToday) +
-    ovCard(t('admin.doneWeek'), o.doneWeek) +
-    ovCard(t('admin.minutes'), minutes) +
-    ovCard(t('admin.studyingNow'), o.studying) +
-    ovCard(t('admin.msgs'), o.messages));
-
-  html += ovSection(t('admin.secContent'),
-    ovCard(t('admin.filesUp'), o.files) +
-    ovCard(t('admin.uploaders'), o.uploaders ? new Set(o.uploaders.filter(Boolean)).size : null));
 
   const listHtml = function (rows) {
     if (!rows) return '<div class="state-b">' + esc(t('admin.unknown')) + '</div>';
@@ -153,6 +111,28 @@ function statsTabHtml(ctx) {
         '<span class="ov-rv">' + esc(String(r.n)) + '</span></div>';
     }).join('') + '</div>';
   };
+
+  let html = '';
+  html += ovSection(t('admin.secPeople'),
+    ovCard(t('admin.total'), st.users) +
+    ovCard(t('admin.statusPending'), st.pending) +
+    ovCard(t('admin.statusActive'), st.active) +
+    ovCard(t('admin.statusSuspended'), st.suspended) +
+    ovCard(t('admin.statusRejected'), st.rejected) +
+    ovCard(t('admin.newToday'), since(real, dayStart)) +
+    ovCard(t('admin.newWeek'), since(real, weekStart)));
+
+  html += ovSection(t('admin.secActivity'),
+    ovCard(t('admin.sessTotal'), st.sessions) +
+    ovCard(t('admin.doneTotal'), st.closed) +
+    ovCard(t('admin.doneToday'), o.finishedToday) +
+    ovCard(t('admin.doneWeek'), o.finishedWeek) +
+    ovCard(t('admin.minutes'), st.minutes) +
+    ovCard(t('admin.msgs'), st.messages));
+
+  html += ovSection(t('admin.secContent'),
+    ovCard(t('admin.filesUp'), st.files) +
+    ovCard(t('admin.downloads'), st.downloads));
 
   html += '<div class="ov-sec"><div class="ov-h">' + esc(t('admin.secSplit')) + '</div>' +
     '<div class="ov-two">' +
@@ -171,9 +151,8 @@ function statsTabHtml(ctx) {
       : '<div class="state-b">' + esc(t('admin.unknown')) + '</div>') +
     '</div>';
 
-  if (test && test.length) {
-    html += '<div class="state-note mt">' + esc(t('admin.testNote', { n: test.length })) + '</div>';
-  }
+  // الحسابات التجريبية في سطر لوحدها، عشان محدش يستغرب فين الطلبة
+  html += '<div class="state-note mt">' + esc(t('admin.testNote', { n: st.testUsers == null ? '—' : st.testUsers })) + '</div>';
   return html;
 }
 

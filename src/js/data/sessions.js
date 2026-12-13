@@ -114,31 +114,36 @@ async function onlyMine(rows) {
 
 /** الجلسات الجاية (بعد الوقت الحالي) — بكاش 20 ثانية عشان التنقل يبقى سريع */
 export function listUpcoming() {
-  // كاش + منع تكرار: الشاشة والـprefetch بيطلبوها في نفس اللحظة
+  // المصدر الوحيد: sessions_list — كل الجلسات المفتوحة مع علاقتي بكل واحدة
+  // (owner / member / pending / none). قراءة الجدول مباشرة كانت بتعرّض صفوف
+  // حد تاني للعميل، والدالة هي اللي بتحدد إيه اللي أنا مسموح أشوفه.
   return cache.once('sessions:upcoming', 20000, async function () {
-    // الطريق الأساسي: حزمة الرئيسية (طلب واحد بدل تلاتة).
-    // لو الدالة مش موجودة على الداتابيز (نسخة قديمة) بنرجع للاستعلام المباشر.
-    try {
-      const b = await getBundle();
-      // الجلسة المقفولة بقت صف باقي في الداتابيز (closed_at) — مش بتظهر كجلسة شغالة
-      const live = (b.upcoming || []).filter(function (x) { return !x.closed_at; });
-      const mine = await onlyMine(live);
-      pruneRoomCache(mine);
-      return mine;
-    } catch (e) { /* بنكمل على الاستعلام القديم */ }
     const sb = requireDb();
-    // فلتر المالك جزء من الاستعلام نفسه: مفيش صف لحد تاني بيوصل للعميل
+    const { data, error } = await sb.rpc('sessions_list');
+    if (error) throw new Error(humanError(error));
+    const rows = (Array.isArray(data) ? data : []).map(function (r) {
+      return Object.assign({}, r, {
+        // الشكل اللي الشاشات بتقراه: نفس أسماء الحقول القديمة
+        profiles: r.owner_name ? { full_name: r.owner_name, avatar_path: r.owner_avatar } : null,
+        subjects: r.subject_name ? { name: r.subject_name } : null,
+        paused_at: r.paused_at || null
+      });
+    });
+    // paused_at مش في الدالة: بنجيبه من الجدول لصفوفي بس (RLS بتمنع غيرها)
+    const ids = rows.filter(function (r) { return r.owner_id; }).map(function (r) { return r.id; });
+    if (ids.length) {
+      try {
+        const { data: extra } = await sb.from('sessions').select('id, paused_at').in('id', ids);
+        const byId = {};
+        (extra || []).forEach(function (r) { byId[r.id] = r.paused_at; });
+        rows.forEach(function (r) { if (byId[r.id]) r.paused_at = byId[r.id]; });
+      } catch (e) { /* من غير paused_at الحالة تبان «مستنيك» */ }
+    }
+    // كاش الروم بيتنضف على جلساتي أنا بس (مش جلسات حد تاني)
     const { data: auth } = await getAuthUser();
     const uid = auth && auth.user ? auth.user.id : '';
-    if (!uid) return [];
-    const { data, error } = await sb.from('sessions').select(ROW)
-      .is('closed_at', null)
-      .eq('owner_id', uid)
-      .gte('starts_at', new Date(Date.now() - 3 * 3600 * 1000).toISOString())
-      .order('starts_at').limit(50);
-    if (error) throw new Error(humanError(error));
-    pruneRoomCache(data || []);
-    return data || [];
+    pruneRoomCache(rows.filter(function (r) { return uid && r.owner_id === uid; }));
+    return rows;
   });
 }
 
@@ -211,7 +216,15 @@ export async function adminJoin(sessionId, silent) {
 export async function getSession(id) {
   const sb = requireDb();
   const key = 'sesh:last-session:' + id;
-  const { data, error } = await sb.from('sessions').select(ROW).eq('id', id).maybeSingle();
+  const { data: res, error } = await sb.rpc('session_get', { sid: id });
+  const data = res && res.session
+    ? Object.assign({}, res.session, {
+      relation: res.relation,
+      can_read: res.can_read,
+      member_count: res.member_count,
+      my_request: res.request_status
+    })
+    : null;
   if (error) {
     try {
       const raw = localStorage.getItem(key);

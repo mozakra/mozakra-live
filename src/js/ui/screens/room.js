@@ -101,8 +101,19 @@ function roomHead(ctx, closed) {
       '<div class="rhead-m">' + metaLine + '</div>' +
     '</div>' +
     '<div class="rhead-mini" data-hdr-timer></div>' +
-    '<div class="rhead-side">' + refreshButton(closed) + xButton(ctx, closed) + '</div>' +
+    '<div class="rhead-side">' + backButton() + refreshButton(closed) + xButton(ctx, closed) + '</div>' +
   '</div><div class="rhead-line"></div>';
+}
+
+/**
+ * زرار «رجوع» في رأس الغرفة: الخروج من غير قفل الجلسة.
+ * القفل له زراه الخاص (x)، والاتنين لازم يبانوا مختلفين ومفهومين.
+ */
+function backButton() {
+  return '<a class="rhead-x rhead-back" href="#/sessions" title="' + esc(t('d.backOut')) + '" ' +
+    'aria-label="' + esc(t('d.backOut')) + '">' +
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+    'stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>';
 }
 
 /**

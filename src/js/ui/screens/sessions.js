@@ -149,10 +149,15 @@ function rowsHtml(ctx, rows, all) {
     return '<div class="state-b">' + esc(t('d.noSessions')) + '</div>';
   }
   return rows.map(function (s) {
-    const mine = s.owner_id === ctx.me.id;
+    // الحالة جاية من السيرفر (relation): owner / member / pending / none
+    const rel = s.relation || (s.owner_id === ctx.me.id ? 'owner' : 'none');
+    const ctaKey = rel === 'owner' ? 'd.openRoom'
+      : rel === 'member' ? 'd.enterRoom'
+      : rel === 'pending' ? 'd.waitingOwner'
+      : 'd.askJoin';
     return '<div class="row-share">' + sessionRowOf(s, 0, true) +
       '<div class="row-tools">' +
-        '<a class="row-cta" href="#/room/' + esc(s.id) + '">' + esc(mine ? t('d.openRoom') : t('d.joinRoom')) + '</a>' +
+        '<a class="row-cta' + (rel === 'pending' ? ' is-waiting' : '') + '" href="#/room/' + esc(s.id) + '">' + esc(t(ctaKey)) + '</a>' +
         '<button type="button" class="row-share-btn" data-share="' + esc(s.id) + '" aria-label="' + esc(t('d.share')) + '">' +
         shareIcon() + '</button>' +
       '</div></div>';
