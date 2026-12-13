@@ -486,7 +486,7 @@ async function boot() {
     if (!el) {
       el = document.createElement('div');
       el.id = 'pend-close';
-      el.className = 'sysbar pend-close';
+      el.className = 'pend-close';
       document.body.appendChild(el);
     }
     el.textContent = t('d.closeRetrying', { n: mins || 0 });
