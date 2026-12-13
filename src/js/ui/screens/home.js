@@ -32,6 +32,19 @@ export function endsAt(s) {
 }
 
 /** هل الجلسة شغالة دلوقتي؟ */
+/**
+ * ترتيب المرشحين: جلسة صاحب الحساب الأول دايمًا.
+ * قبل كده الكارت والشريط كانوا بياخدوا أول جلسة في القايمة، والروم بتجيب جلسات
+ * الكوهورت كمان — فكان ممكن تظهر جلسة حد تاني على لوحة المستخدم.
+ */
+function mineFirst(list, ctx) {
+  const me = (ctx.me && ctx.me.id) || '';
+  const open = list.filter(function (s) { return !s.closed_at; });
+  const own = open.filter(function (s) { return s.owner_id === me; });
+  const others = open.filter(function (s) { return s.owner_id !== me; });
+  return { own: own, others: others, all: own.concat(others) };
+}
+
 export function isLive(s) {
   // الموقوفة مؤقتًا مش شاغلة دلوقتي: بتظهر للناس «في الانتظار» لحد ما تكمّل
   if (s.paused_at) return false;
@@ -92,8 +105,10 @@ function mySubjects(ctx) {
 
 /** كارت الجلسة الشغالة أو الجاية — واحد بس */
 function nowOrNext(list) {
-  const live = list.filter(isLive)[0];
-  const next = list.filter(function (s) { return !isLive(s) && !s.closed_at; })[0];
+  const order = mineFirst(list, ctx);
+  const live = order.own.filter(isLive)[0] || order.others.filter(isLive)[0];
+  const next = order.own.filter(function (s) { return !isLive(s); })[0] ||
+    order.others.filter(function (s) { return !isLive(s); })[0];
   const s = live || next;
   if (!s) {
     return '<div class="state-b nowslot-empty" style="text-align:right">' + esc(t('d.noSessions')) + '</div>';
@@ -167,8 +182,10 @@ export function view(ctx) {
 
   // الشريط العلوي بيفرّق بين تلات حالات: جلسة شغالة، جلسة جاية، ومفيش حاجة خالص.
   // قبل كده كان بيقول «مفيش جلسة شغالة» وانت عندك جلسة بعد نص ساعة، وده كان بيقرأ كأنه فاضي.
-  const liveOne = list.filter(isLive)[0];
-  const nextOne = list.filter(function (s) { return !isLive(s) && !s.closed_at; })[0];
+  const order = mineFirst(list, ctx);
+  const liveOne = order.own.filter(isLive)[0] || order.others.filter(isLive)[0];
+  const nextOne = (order.own.filter(function (s) { return !isLive(s); })[0] ||
+    order.others.filter(function (s) { return !isLive(s); })[0]);
   const bandText = liveOne
     ? (liveOne.title ? liveOne.title + ' · ' : '') +
       t('home.bandLive', { t: duration(Math.max(1, Math.round((endsAt(liveOne) - Date.now()) / 60000))) })
@@ -202,7 +219,7 @@ export function view(ctx) {
     gapLine(ctx) +
     // العنوان بيظهر بس لما يبقى تحته حاجة فعلية
     ((loaded && !list.length) ? '' : '<div class="section">' + esc(t('d.nowOrNext')) + '</div>') +
-    '<div data-nowslot>' + (loaded ? nowOrNext(list) : nowSkeleton()) + '</div>' +
+    '<div data-nowslot>' + (loaded ? nowOrNext(list, ctx) : nowSkeleton()) + '</div>' +
     '</div>' +
     '<div class="home-col home-col--b">' +
     '<div class="section">' + esc(t('d.yourSubjects')) + '</div>' +
@@ -246,7 +263,7 @@ export function view(ctx) {
           if (tl) tl.innerHTML = latestFiles(ctx) + lastActivity(ctx);
           // الكارت الحقيقي بدل المحجوز
           const slot = qs('[data-nowslot]', root);
-          if (slot && ctx.sessions) slot.innerHTML = nowOrNext(ctx.sessions);
+          if (slot && ctx.sessions) slot.innerHTML = nowOrNext(ctx.sessions, ctx);
           const bandEl = qs('.topband', root);
           const liveN = (ctx.sessions || []).filter(isLive).length;
           if (bandEl) bandEl.innerHTML = '<span>' + esc(liveN
