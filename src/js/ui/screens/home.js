@@ -161,6 +161,17 @@ export function view(ctx) {
     '<path d="M12 2c3 4 6 6 6 10a6 6 0 1 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 1-6 2-9z"/></svg>';
   const streak = (ctx.stats && ctx.stats.streak) || 0;
 
+  // الشريط العلوي بيفرّق بين تلات حالات: جلسة شغالة، جلسة جاية، ومفيش حاجة خالص.
+  // قبل كده كان بيقول «مفيش جلسة شغالة» وانت عندك جلسة بعد نص ساعة، وده كان بيقرأ كأنه فاضي.
+  const liveOne = list.filter(isLive)[0];
+  const nextOne = list.filter(function (s) { return !isLive(s) && !s.closed_at; })[0];
+  const bandText = liveOne
+    ? (liveOne.title ? liveOne.title + ' · ' : '') +
+      t('home.bandLive', { t: duration(Math.max(1, Math.round((endsAt(liveOne) - Date.now()) / 60000))) })
+    : nextOne
+      ? t('home.bandNext', { time: clock(nextOne.starts_at), until: untilLabel(nextOne.starts_at) })
+      : t('home.bandNone');
+
   // قسم/سنة ناقصين؟ كارت واضح فوق كل حاجة، ويختفي أول ما يتعبّوا
   const needsSetup = Boolean(ctx.me) && (!ctx.me.department_id || !ctx.me.year_id);
   const setupCard = needsSetup
@@ -172,7 +183,7 @@ export function view(ctx) {
     : '';
   const html = '<div class="page home">' +
     setupCard +
-    band([live ? countOf(live, 'session') + ' ' + t('d.liveAdj') : t('home.bandNone')]) +
+    band([bandText]) +
     // سطر «بيدرسوا» مالوش معنى لو مفيش جلسة مفتوحة أصلاً: الشريط فوق بيقولها
     '<div class="livebar"' + (loaded && live === 0 ? ' hidden' : '') + '>' +
       '<span class="flame">' + flame + '</span>' +

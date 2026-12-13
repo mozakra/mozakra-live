@@ -121,6 +121,10 @@ export const AR = {
     'admin.edit': 'تعديل',
     'home.bandLive': 'جلسات شغالة',
     'home.bandNone': 'مفيش جلسة شغالة دلوقتي',
+    // الشريط العلوي: الجلسة الشغالة أو الجاية، ومش بيقول «مفيش» وفيه حاجة متجدولة
+    'home.bandLive': 'شغالة دلوقتي · فاضل {t}',
+    'home.bandNext': 'الجلسة الجاية {time} · {until}',
+    'home.bandNextNoTime': 'الجلسة الجاية · {until}',
     'home.bandPerPeriod': 'دقيقة لكل فترة',
     'home.today': 'النهاردة',
     'home.makeSession': 'اعمل جلسة',
