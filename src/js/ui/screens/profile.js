@@ -124,9 +124,6 @@ export function view(ctx) {
     // كلمة السر: تغيير من غير إيميل، المستخدم داخل بالفعل
     row({ title: t('d.password'), action: '<button type="button" class="link-v" data-pass="1">' +
       esc(t('d.change')) + '</button>' }) +
-    // بياناتي: تنزيل نسخة JSON من كل اللي التطبيق عارفه عن الحساب
-    row({ title: t('d.myData'), action: '<button type="button" class="link-v" data-export="1">' +
-      esc(t('d.download')) + '</button>' }) +
     // حذف الحساب: الصف مستخبي لحد ما دالة الحذف تنزل، عشان مفيش زرار بيعمل حاجة وهمية
     '<div id="del-row" hidden>' +
       row({ title: t('d.deleteAccount'), action: '<button type="button" class="link-v link-danger" data-del="1">' +
@@ -162,6 +159,8 @@ export function view(ctx) {
 /**
  * تنزيل بيانات الحساب كملف JSON: الحساب والإحصائيات والجلسات وسجلها والملفات.
  * كل النداءات بصلاحية المستخدم نفسه، فمفيش حاجة بتتقري من غير إذنه.
+ * الصف بتاعه اتشال من «حسابي» بقرار من شاميل — الدالة موجودة زي ما هي،
+ * وترجيعها سطر واحد: صف «بياناتي» في الشاشة + المستمع بتاعه في mount.
  */
 async function exportData(ctx) {
   const sb = requireDb();
@@ -279,14 +278,6 @@ function mount(root, ctx) {
       toast(t('d.passwordChanged'));
     } catch (err) { toast(safeMsg(err)); }
     busy(pbtn, false);
-  });
-  // بياناتي: تنزيل الملف
-  const expBtn = qs('[data-export]', root);
-  if (expBtn) expBtn.addEventListener('click', async function () {
-    busy(expBtn, true, t('d.exporting'));
-    try { await exportData(ctx); toast(t('d.exported')); }
-    catch (err) { toast(safeMsg(err)); }
-    busy(expBtn, false);
   });
   // حذف الحساب: الصف بيظهر بس لما الدالة تبقى موجودة على السيرفر
   const delRow = qs('#del-row', root);
