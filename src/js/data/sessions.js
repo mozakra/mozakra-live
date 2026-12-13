@@ -509,11 +509,15 @@ export async function acceptRequest(requestId) {
   if (error) throw new Error(humanError(error));
 }
 
-/** رفض طلب: بيتمسح خالص (مفيش أثر ولا إشعار) */
+/**
+ * رفض طلب: بيتسجل «مرفوض» مع وقت القرار بدل ما الصف يتمسح.
+ * المسح كان بيرجّع الطالب لفورم الطلب كأنه ما سألش، فماكانش يعرف إنه اترفض.
+ */
 export async function rejectRequest(request) {
-  const sb = requireDb();
-  const { error } = await sb.from('session_requests').delete().eq('id', request.id);
+  const id = (request && typeof request === 'object') ? request.id : request;
+  const { error } = await requireDb().rpc('reject_request', { rid: id });
   if (error) throw new Error(humanError(error));
+  cache.clear('sessions:');
 }
 
 /**
