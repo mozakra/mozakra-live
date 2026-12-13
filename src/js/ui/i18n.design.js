@@ -102,7 +102,7 @@ export const DESIGN_AR = {
   'd.scheduled': 'الجلسة اتظبطت',
   'd.scheduledPaused': 'الجلسة في الانتظار',
   'd.statusPaused': 'موقوفة مؤقتًا',
-  'd.statusWaiting': 'في الانتظار',
+  'd.statusWaiting': 'مستنيك',
   'd.waitingPaused': 'في الانتظار',
   'd.pauseWaiting': 'إيقاف مؤقت',
   'd.startsIn': 'هتبدأ بعد {t}',

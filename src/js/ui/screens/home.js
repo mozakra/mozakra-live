@@ -253,7 +253,8 @@ export function view(ctx) {
       });
       const el = root.querySelector('#live-count');
       function paint(v) {
-        const n = v.students || 0;
+        // عدّاد شخصي: جلساتي أنا اللي شغالة دلوقتي (مش عدّاد المنصة كلها)
+        const n = (ctx.sessions || []).filter(isLive).length;
         // الجلسات المفتوحة حاجة، واللي جوه الجلسات حاجة تانية: صفر لازم يتقال بالكلام
         if (el) el.textContent = n === 0 ? t('d.studyingNone')
           : (n === 1 ? t('d.studyingOne') : t('d.studyingNow', { n: n }));

@@ -87,6 +87,18 @@ export async function searchSessions(opt) {
   return { rows: data || [], total: Number(count) || 0 };
 }
 
+/**
+ * حارس على مستوى العميل: بنسيب صفوف صاحب الحساب بس.
+ * الروم بترجع جلسات الكوهورت كمان، ودي كانت بتظهر على لوحة المستخدم — الخصوصية
+ * هنا أهم من أي ميزة اجتماعية، والقاعدة (RLS) بتسمح للمالك بس في القراءة المباشرة.
+ */
+async function onlyMine(rows) {
+  const { data: auth } = await getAuthUser();
+  const uid = auth && auth.user ? auth.user.id : '';
+  if (!uid) return [];
+  return (rows || []).filter(function (r) { return r && r.owner_id === uid; });
+}
+
 /** الجلسات الجاية (بعد الوقت الحالي) — بكاش 20 ثانية عشان التنقل يبقى سريع */
 export function listUpcoming() {
   // كاش + منع تكرار: الشاشة والـprefetch بيطلبوها في نفس اللحظة
@@ -97,12 +109,18 @@ export function listUpcoming() {
       const b = await getBundle();
       // الجلسة المقفولة بقت صف باقي في الداتابيز (closed_at) — مش بتظهر كجلسة شغالة
       const live = (b.upcoming || []).filter(function (x) { return !x.closed_at; });
-      pruneRoomCache(live);
-      return live;
+      const mine = await onlyMine(live);
+      pruneRoomCache(mine);
+      return mine;
     } catch (e) { /* بنكمل على الاستعلام القديم */ }
     const sb = requireDb();
+    // فلتر المالك جزء من الاستعلام نفسه: مفيش صف لحد تاني بيوصل للعميل
+    const { data: auth } = await getAuthUser();
+    const uid = auth && auth.user ? auth.user.id : '';
+    if (!uid) return [];
     const { data, error } = await sb.from('sessions').select(ROW)
       .is('closed_at', null)
+      .eq('owner_id', uid)
       .gte('starts_at', new Date(Date.now() - 3 * 3600 * 1000).toISOString())
       .order('starts_at').limit(50);
     if (error) throw new Error(humanError(error));
