@@ -106,7 +106,7 @@ function mySubjects(ctx) {
 }
 
 /** كارت الجلسة الشغالة أو الجاية — واحد بس */
-function nowOrNext(list) {
+function nowOrNext(list, ctx) {
   const order = mineFirst(list, ctx);
   // جلستي أنا الأول دايمًا: الموقوفة، وبعدين الشغالة، وبعدين الجاية — وبعد كده بتاعة غيري
   const ownPick = order.own.filter(function (s) { return s.paused_at; })[0] ||
