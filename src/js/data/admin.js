@@ -121,8 +121,10 @@ export async function adminOverview() {
     rows('profiles', 'id, department_id, year_id, status, created_at, role, total_minutes'),
     count('sessions', function (q) { return q.gte('created_at', iso(dayStart)); }),
     count('sessions', function (q) { return q.gte('created_at', iso(weekStart)); }),
-    count('session_closures', function (q) { return q.gte('closed_at', iso(dayStart)); }),
-    count('session_closures', function (q) { return q.gte('closed_at', iso(weekStart)); }),
+    // جلسات خلصت: من الدالة (العد على السيرفر) — الجدول نفسه مش مقروء للأدمن
+    sb.rpc('admin_closure_counts').then(function (r) {
+      return (r && !r.error && r.data) ? r.data : null;
+    }, function () { return null; }),
     count('sessions', function (q) {
       return q.is('closed_at', null).is('paused_at', null).lte('starts_at', iso(now));
     }),
@@ -138,8 +140,8 @@ export async function adminOverview() {
     profiles: out[1],
     sessionsToday: out[2],
     sessionsWeek: out[3],
-    doneToday: out[4],
-    doneWeek: out[5],
+    doneToday: out[4] ? Number(out[4].finished_today) : null,
+    doneWeek: out[4] ? Number(out[4].finished_this_week) : null,
     studying: out[6],
     files: out[7],
     messages: out[8],
