@@ -2,7 +2,7 @@
  * حسابي (تصميم 06): ساعات المذاكرة، الأرقام، موادّي، وصفوف الإعدادات.
  * التعديل بيفتح فورم في نفس الصفحة، والتحديث بيروح لطبقة الداتا (profiles).
  */
-import { esc, qs, busy, safeMsg } from '../dom.js';
+import { esc, qs, busy, safeMsg, dupKind } from '../dom.js';
 import { t } from '../i18n.js';
 import { mode, setMode } from '../../lib/theme.js';
 import { saveTheme } from '../../data/profiles.js';
@@ -292,7 +292,8 @@ function mount(root, ctx) {
         go('#/profile');
       }, function (e) {
         phoneSave.disabled = false;
-        if (msg) msg.textContent = safeMsg(e);
+        // نفس قيد السيرفر على الرقم: الرسالة نفسها اللي في التسجيل
+        if (msg) msg.textContent = dupKind(e) === 'phone' ? t('auth.phoneTaken') : safeMsg(e);
       });
     });
   }

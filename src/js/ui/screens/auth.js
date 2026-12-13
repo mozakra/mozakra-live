@@ -2,9 +2,9 @@
  * شاشة الدخول والتسجيل واسترجاع الباسورد.
  * كل العمليات بتروح لـ js/data/auth.js، والشاشة بتعرض النتيجة بس.
  */
-import { esc, qs, busy } from '../dom.js';
+import { esc, qs, busy, dupKind } from '../dom.js';
 import { t } from '../i18n.js';
-import { signIn, signUp, resetPassword, updatePassword, normalizePhone, phoneValid, whatsappTaken } from '../../data/auth.js';
+import { signIn, signUp, resetPassword, updatePassword, normalizePhone, phoneValid } from '../../data/auth.js';
 import { go } from '../../lib/nav.js';
 
 /** الشاشة: mode = signin | signup | reset | recover */
@@ -113,13 +113,8 @@ async function submit(mode, root) {
   });
   try {
     if (mode === 'signup') {
-      // لو الرقم مستخدم، منعملش الحساب أصلاً ونقول للطالب بصراحة
-      const taken = await Promise.race([whatsappTaken(phone), slow]);
-      if (taken) {
-        msg.innerHTML = '<div class="form-err">' + esc(t('auth.phoneTaken')) + '</div>';
-        busy(btn, false);
-        return;
-      }
+      // الفحص المسبق للرقم اتشال: whatsapp_taken بقت مرفوضة للزوار،
+      // والقيد في الداتا هو الحارس الوحيد. بنطابق على رفض الإنشاء ونقول السبب.
       const res = await Promise.race([signUp(val('email'), val('password'), val('name'), phone), slow]);
       // لو تأكيد الإيميل مقفول، الحساب بيدخل على طول: نروح للرئيسية بدل ما الفورم يفضل زي ما هو
       if (res && res.session) { goAfterAuth(); return; }
@@ -145,7 +140,12 @@ async function submit(mode, root) {
         if (res && res.session) { goAfterAuth(); return; }
       } catch (e2) { /* الدخول فشل كمان: بنقول للطالب يحاول تاني */ }
     }
-    msg.innerHTML = '<div class="form-err">' + esc(err.message) + '</div>';
+    // تكرار رقم أو إيميل: رسالة عربية محددة، مفيش 500 ولا نص قيد خام قدام الطالب
+    const dup = dupKind(err);
+    const line = dup === 'phone' ? t('auth.phoneTaken')
+      : dup === 'email' ? t('auth.emailTaken')
+        : (mode === 'signup' ? t('auth.signupFailed') : err.message);
+    msg.innerHTML = '<div class="form-err">' + esc(line) + '</div>';
     busy(btn, false);
     return;
   }

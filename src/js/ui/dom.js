@@ -102,3 +102,21 @@ export function safeMsg(err) {
   if (/[\u0600-\u06FF]/.test(m)) return m;
   return 'حصل خطأ غير متوقع، جرب تاني';
 }
+
+/**
+ * نوع التكرار اللي السيرفر رفضه: 'phone' أو 'email' أو '' لو مش تكرار.
+ * الأشكال المقاسة من السيرفر نفسه:
+ *   رقم مكرر  → HTTP 500 مع {code:'23505', message:'...profile_private_whatsapp_key...'}
+ *   إيميل مكرر → HTTP 422 مع {error_code:'user_already_exists'}
+ * الحالة (500/422) مش إشارة لوحدها، فبنطابق على الكود واسم القيد والنص.
+ */
+export function dupKind(err) {
+  const code = String((err && (err.code || err.error_code || err.statusCode)) || '');
+  const msg = String((err && (err.message || err.error_description || err.msg)) || '');
+  const blob = code + ' ' + msg;
+  if (/23505/.test(blob) || /profile_private_whatsapp_key/i.test(blob) ||
+      (/duplicate key/i.test(msg) && /whatsapp/i.test(blob))) return 'phone';
+  if (/user_already_exists/i.test(blob) || /already registered/i.test(msg) ||
+      (/already exists/i.test(msg) && /email/i.test(blob))) return 'email';
+  return '';
+}
