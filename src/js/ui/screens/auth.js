@@ -144,7 +144,8 @@ async function submit(mode, root) {
     const dup = dupKind(err);
     const line = dup === 'phone' ? t('auth.phoneTaken')
       : dup === 'email' ? t('auth.emailTaken')
-        : (mode === 'signup' ? t('auth.signupFailed') : err.message);
+        : dup === 'phoneFormat' ? t('auth.phoneBad')
+          : (mode === 'signup' ? t('auth.signupFailed') : err.message);
     msg.innerHTML = '<div class="form-err">' + esc(line) + '</div>';
     busy(btn, false);
     return;

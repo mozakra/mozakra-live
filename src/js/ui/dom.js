@@ -104,11 +104,13 @@ export function safeMsg(err) {
 }
 
 /**
- * نوع التكرار اللي السيرفر رفضه: 'phone' أو 'email' أو '' لو مش تكرار.
+ * نوع الرفض اللي رجع من السيرفر: 'phone' (رقم مكرر)، 'email' (إيميل مكرر)،
+ * 'phoneFormat' (رقم مش مصري)، أو '' لو مش واحد منهم.
  * الأشكال المقاسة من السيرفر نفسه:
- *   رقم مكرر  → HTTP 500 مع {code:'23505', message:'...profile_private_whatsapp_key...'}
- *   إيميل مكرر → HTTP 422 مع {error_code:'user_already_exists'}
- * الحالة (500/422) مش إشارة لوحدها، فبنطابق على الكود واسم القيد والنص.
+ *   رقم مكرر   → HTTP 500 مع {code:'23505', message:'...profile_private_whatsapp_key...'}
+ *   إيميل مكرر  → HTTP 422 مع {error_code:'user_already_exists'}
+ *   رقم مش مصري → 22023 (500 في التسجيل و400 في تعديل الحساب)
+ * الحالة (500/400/422) مش إشارة لوحدها، فبنطابق على الكود واسم القيد والنص.
  */
 export function dupKind(err) {
   const code = String((err && (err.code || err.error_code || err.statusCode)) || '');
@@ -116,6 +118,7 @@ export function dupKind(err) {
   const blob = code + ' ' + msg;
   if (/23505/.test(blob) || /profile_private_whatsapp_key/i.test(blob) ||
       (/duplicate key/i.test(msg) && /whatsapp/i.test(blob))) return 'phone';
+  if (/22023/.test(blob) || /لازم يكون مصري/.test(msg)) return 'phoneFormat';
   if (/user_already_exists/i.test(blob) || /already registered/i.test(msg) ||
       (/already exists/i.test(msg) && /email/i.test(blob))) return 'email';
   return '';

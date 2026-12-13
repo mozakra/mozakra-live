@@ -3,7 +3,8 @@
  *
  * شاشة الانتظار بترتيب الديزاينر من فوق لتحت:
  *   اسم التطبيق → سطر التوجيه → القسم والسنة → الزرار الأساسي «اتأكد دلوقتي»
- *   → الحفظ كإجراء نصّي اختياري → سطر الحالة → الإيميل المسجّل → وقت المراجعة → خروج.
+ *   → الحفظ كإجراء نصّي اختياري → سطر الحالة → الإيميل المسجّل → خروج.
+ * سطر وقت المراجعة اتشال بقرار المالك: مفيش وعد بمدة.
  * وفي فحص هادي كل 30 ثانية: لو الأدمن وافق وهو قاعد، الشاشة بتتغير لوحدها.
  */
 import { esc } from '../dom.js';
@@ -82,7 +83,6 @@ export function statusView(kind, data, handlers) {
         esc(t('common.save')) + '</button>' : '') +
       '<div class="state-note" id="st-msg"></div>' +
       (email ? '<div class="status-email">' + emailLine(email) + '</div>' : '') +
-      '<div class="status-time">' + esc(t('st.reviewTime')) + '</div>' +
       '<button type="button" class="st-out" data-out-now>' + esc(t('d.signOut')) + '</button>' +
       '</div>'
   };

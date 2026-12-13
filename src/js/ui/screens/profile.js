@@ -293,7 +293,11 @@ function mount(root, ctx) {
       }, function (e) {
         phoneSave.disabled = false;
         // نفس قيد السيرفر على الرقم: الرسالة نفسها اللي في التسجيل
-        if (msg) msg.textContent = dupKind(e) === 'phone' ? t('auth.phoneTaken') : safeMsg(e);
+        if (msg) {
+          const k = dupKind(e);
+          msg.textContent = k === 'phone' ? t('auth.phoneTaken')
+            : k === 'phoneFormat' ? t('auth.phoneBad') : safeMsg(e);
+        }
       });
     });
   }
