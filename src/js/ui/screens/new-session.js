@@ -54,8 +54,10 @@ export function newView(ctx) {
   const html = '<div class="page">' +
     '<div class="topband"><span>' + esc(t('d.newSession')) + '،</span>' +
       '<span id="ns-band"></span></div>' +
-    head('', t('d.newSession')) +
-    '<div style="margin-top:22px">' +
+    // العنوان الكبير مكرر مع الشريط اللي فوق (بيقول نفس الكلام) — بنختصره عشان
+    // الأساسيات وزرار البدء يبانوا من غير سكرول على موبايل 390.
+    head('', t('d.newSession'), { small: true }) +
+    '<div style="margin-top:12px">' +
       // أول استخدام: هدف + مدة + زرار. الباقي في «خيارات متقدمة» مطوية
       // العنوان مكرر: الـplaceholder بيقول نفس الكلام
       '<div class="frow-col"><input id="ns-goal" class="fld" maxlength="90" placeholder="' +
