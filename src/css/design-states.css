@@ -49,6 +49,23 @@
 .statuspage .statusform .inp { width: 100%; }
 .statuspage .statusform .label { font-size: 13px; color: var(--muted2); }
 .statuspage .statusform .state-note { min-height: 18px; margin-top: 12px; }
+/* شاشة الانتظار (نسخة الديزاينر): اسم التطبيق، سطر واحد، زرار أساسي،
+   حفظ كإجراء نصّي، سطر الإيميل، وقت المراجعة، وخروج كرابط صغير. */
+.statuspage .status-brand { font-size: 28px; font-weight: 800; color: var(--lemon);
+  letter-spacing: -.6px; margin-bottom: 18px; }
+.statuspage .status-line { text-align: center; font-size: 15px; line-height: 1.9;
+  color: var(--ink); max-width: 420px; }
+.statuspage .status-email,
+.statuspage .status-time { text-align: center; font-size: 13px; color: var(--muted2);
+  margin-top: 12px; max-width: 420px; line-height: 1.7; }
+.statuspage .st-save-link { margin-top: 10px; background: none; border: 0; color: var(--muted2);
+  font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 10px 12px;
+  min-height: 44px; }
+.statuspage .st-save-link[hidden] { display: none; }
+.statuspage .st-out { margin-top: 24px; background: none; border: 0; color: var(--muted2);
+  font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer;
+  padding: 10px 12px; min-height: 44px; }
+.statuspage .st-out:hover, .statuspage .st-save-link:hover { color: var(--ink); }
 
 /* قايمة الأعضاء في لوحة الأدمن: الإيميل الطويل يلتف، والأزرار تتحت بعضها على الموبايل */
 #au-list .kv { gap: 8px; }

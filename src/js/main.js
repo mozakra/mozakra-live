@@ -384,9 +384,18 @@ async function renderOnce() {
         : (me.status === 'rejected' ? 'rejected' : 'pending');
       const sv = statusView(kind,
         // لو كتالوج الأقسام مش متاح للمعلّق (RLS) منعرضش اختيار فاضي
-        { me: me, tree: tree, departments: await listDepartments().catch(function () { return []; }) },
+        { me: me, tree: tree,
+          // الإيميل المسجّل بييجي من الجلسة نفسها، مش من صف البروفايل
+          email: (session && session.user && session.user.email) || '',
+          departments: await listDepartments().catch(function () { return []; }) },
         {
           onSignOut: function () { signOut().then(function () { go('#/auth'); }); },
+          // «اتأكد دلوقتي»: بنسأل السيرفر من جديد، مش بنقرا النسخة المحفوظة
+          onCheck: function () {
+            return revalidate().then(function (rv) { return (rv && rv.me) || null; });
+          },
+          // اتوافق عليه وهو قاعد: إعادة تحميل واحدة بتدخله على الرئيسية بشجرته ومواده
+          onApproved: function () { setTimeout(function () { location.reload(); }, 1400); },
           onSave: function (patch) {
             return updateProfile(patch).then(function (row) {
               me.department_id = row.department_id; me.year_id = row.year_id;
