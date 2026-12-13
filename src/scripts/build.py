@@ -118,6 +118,7 @@ def main():
         var segs = location.pathname.split('/').filter(Boolean);
         var cut = -1;
         for (var i = 0; i < segs.length; i++) { if (known[segs[i]]) { cut = i; break; } }
+        if (cut > 1 && segs[0] === segs[1]) cut = 1;
         var root;
         if (cut === 0) root = '/';
         else if (cut > 0) root = '/' + segs.slice(0, cut).join('/') + '/';

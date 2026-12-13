@@ -25,7 +25,7 @@ import { watchVersion } from './lib/version-check.js';
 import { loadLines } from './lib/lines-load.js';
 import { watchErrors, reportError } from './lib/errors.js';
 import { watchOffline } from './lib/offline.js';
-import { go, currentRouteString, shimOldHash, installLinks, cleanLinks } from './lib/nav.js';
+import { go, currentRouteString, shimOldHash, installLinks, cleanLinks, healPath } from './lib/nav.js';
 
 const app = document.getElementById('app');
 const NET_MS = 10000; // أقصى وقت للطلبات الصغيرة
@@ -444,6 +444,7 @@ async function boot() {
   applyUi();
   watchVersion();   // لو في نسخة أحدث على السيرفر، بنحدّث مرة واحدة
   loadLines();      // البنك الكامل بعد أول رسم — مش blocking، ولو مجاش بنكمل بالمصغّر
+  healPath();        // مسار فيه جذر المشروع مرتين (من نسخة قديمة) بيتصلح قبل أول رسم
   shimOldHash();     // لينك قديم #/room/x بيتحوّل لمساره النضيف قبل أول رسم
   installLinks();    // أي لينك جوه الصفحة لسه href="#/..."
   window.addEventListener('hashchange', render);

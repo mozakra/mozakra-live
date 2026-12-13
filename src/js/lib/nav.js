@@ -20,15 +20,30 @@ const KNOWN = {
 export const BASE = (function () {
   try {
     const segs = String(location.pathname || '/').split('/').filter(Boolean);
+    let cut = -1;
     for (let i = 0; i < segs.length; i++) {
-      if (KNOWN[segs[i]]) return '/' + segs.slice(0, i).join('/');
+      if (KNOWN[segs[i]]) { cut = i; break; }
     }
+    // مسار مكرر من غير قصد (mozakra-live/mozakra-live/upload): بنعتبره جذر واحد
+    if (cut > 1 && segs[0] === segs[1]) cut = 1;
+    if (cut > 0) return '/' + segs.slice(0, cut).join('/');
     // مفيش اسم مسار معروف: لو المسار ملف (index.html) بناخد مجلده
     const p = String(location.pathname || '/');
     if (/\/[^/]*\.[a-z0-9]+$/i.test(p)) return p.replace(/\/[^/]*$/, '');
     return p.replace(/\/$/, '');
   } catch (e) { return ''; }
 })();
+
+/** مسار متكرر جذر المشروع فيه مرتين: بنصلحه في العنوان بدل ما نسيب الصفحة مكسورة */
+export function healPath() {
+  try {
+    const segs = String(location.pathname || '/').split('/').filter(Boolean);
+    if (segs.length > 1 && segs[0] === segs[1]) {
+      const fixed = '/' + segs.slice(1).join('/');
+      history.replaceState({}, '', fixed + (location.search || '') + (location.hash || ''));
+    }
+  } catch (e) {}
+}
 
 /** مسار نضيف من أي شكل: '#/room/x' أو 'room/x' أو '/room/x' */
 export function toPath(target) {
