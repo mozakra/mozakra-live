@@ -266,6 +266,7 @@ body.in-room .sysbar { position: static; inset-inline: auto; z-index: auto;
 .fld, .frow-col > input:not(.num-inp), .frow-col > textarea {
   width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--line2);
   border-radius: 12px; padding: 12px 14px; font-family: inherit; font-size: 15px;
+  min-height: 48px;
   -webkit-appearance: none; appearance: none;
 }
 .fld::placeholder, .frow-col > input::placeholder, .frow-col > textarea::placeholder { color: var(--muted2); }

@@ -129,3 +129,24 @@
 
 /* أهداف اللمس: كل حاجة بتتدوس 44px على الأقل */
 button, .chip, .numf-b, .numf-p, .tabbar a, .rail-link, .frow2, .srow2, .dd-btn, .link-v, .msg-retry { min-height: 44px; }
+
+/* ===== الشاشات اللي فيها فورم في وسط الشاشة بتكبر مع المقاس =====
+   المشكلة: فورم 320px قاعد جوه عمود 560 على التابلت و640 على اللاب،
+   فالشاشة بتتقري كأنها موبايل طاير في فراغ، والعنوان 20 والحقول 46 في كل مقاس.
+   القاعدة: من 768 الفورم 420 والعنوان 24، ومن 1024 الشاشة كلها عمود 500.
+   ده بيسري على شاشة حالة الحساب (قيد المراجعة/موقوف) والدخول والتسجيل. */
+.statuspage .wait-hint { font-size: 13px; }
+
+@media (min-width: 768px) {
+  .statuspage .state-t { font-size: 24px; }
+  .statuspage .state-note,
+  .statuspage .wait-hint { max-width: 420px; }
+  .statuspage .statusform { max-width: 420px; }
+  .statuspage .btn-line { max-width: 420px; }
+  .auth-card { max-width: 440px; }
+  .auth-t { font-size: 24px; }
+}
+
+@media (min-width: 1024px) {
+  .page.page--plain.statuspage { max-width: 500px; }
+}

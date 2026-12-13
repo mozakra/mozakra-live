@@ -95,6 +95,7 @@ img { max-width: 100%; display: block; }
 .inp, select.inp, textarea.inp {
   width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
   background: var(--card); color: var(--ink); font-family: inherit; font-size: 15px;
+  min-height: 48px;
 }
 .inp:focus { outline: 2px solid var(--g500); outline-offset: 1px; }
 .field { margin-top: 12px; }
