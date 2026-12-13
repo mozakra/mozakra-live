@@ -366,7 +366,10 @@ async function renderOnce() {
     // حساب مستني موافقة أو موقوف: شاشة توضيحية بدل قوايم فاضية
     if (me.status && me.status !== 'active') {
       // شاشة الحالة: مفيش تنقّل ولا شريط جانبي، بس اختيار القسم والسنة للمعلّق
-      const sv = statusView(me.status === 'suspended' ? 'suspended' : 'pending',
+      // ثلاث حالات ليها ثلاث شاشات مختلفة: موقوف، مرفوض، ومستني موافقة
+      const kind = me.status === 'suspended' ? 'suspended'
+        : (me.status === 'rejected' ? 'rejected' : 'pending');
+      const sv = statusView(kind,
         // لو كتالوج الأقسام مش متاح للمعلّق (RLS) منعرضش اختيار فاضي
         { me: me, tree: tree, departments: await listDepartments().catch(function () { return []; }) },
         {

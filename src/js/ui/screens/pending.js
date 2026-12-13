@@ -42,9 +42,10 @@ function picker(data) {
  * handlers: { onSignOut, onSave(patch) }
  */
 export function statusView(kind, data, handlers) {
-  const pend = kind !== 'suspended';
-  const title = pend ? t('d.pendTitle') : t('d.suspTitle');
-  const note = pend ? t('d.pendNote') : t('d.suspNote');
+  const pend = kind === 'pending';
+  const rej = kind === 'rejected';
+  const title = pend ? t('d.pendTitle') : (rej ? t('d.rejTitle') : t('d.suspTitle'));
+  const note = pend ? t('d.pendNote') : (rej ? t('d.rejNote') : t('d.suspNote'));
   // شكل «غرفة انتظار»: أيقونة ساعة رملية، عنوان، سطر طمأنة، وبعدين باقي البيانات
   const icon = pend ? '<div class="wait-ico" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" ' +
