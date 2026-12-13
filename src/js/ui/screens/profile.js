@@ -6,7 +6,7 @@ import { esc, qs, busy, safeMsg } from '../dom.js';
 import { t } from '../i18n.js';
 import { mode, setMode } from '../../lib/theme.js';
 import { saveTheme } from '../../data/profiles.js';
-import { streakText, duration } from '../../lib/format.js';
+import { streakText, duration, daysRowLabel } from '../../lib/format.js';
 import { toast } from '../components.js';
 import { head, bigNum, row, chips, field } from '../design.js';
 import { store } from '../../lib/store.js';

@@ -63,7 +63,11 @@ function statsTabHtml(ctx) {
     return '<div class="card mt"><div class="state-b">' + esc(t('admin.loadFailed')) + '</div></div>';
   }
 
-  const isTest = function (u) { return /@mozakra\.test$/i.test(String((u && u.email) || '')); };
+  // is_test جاي من السيرفر (عمود حقيقي في الجدول) — الإيميل fallback بس
+  const isTest = function (u) {
+    if (u && typeof u.is_test === 'boolean') return u.is_test;
+    return /@mozakra\.test$/i.test(String((u && u.email) || ''));
+  };
   const users = o.users;
   const real = users ? users.filter(function (u) { return !isTest(u); }) : null;
   const test = users ? users.filter(isTest) : null;
