@@ -543,8 +543,9 @@ function entryBlock(ctx, closed) {
   }
   // حالة الطلب للي سأل: مستني / اترفض — بنفس النص المتفق عليه
   if (ctx.myRequest === 'pending') return requestCard('pending', false);
-  if (ctx.rejectedRequest) return requestCard('rejected', false);
-  return '<form id="join-form" class="mt">' +
+  // اترفض: الكارت فوق، والفورم تحته — يقدر يطلب تاني في نفس الجلسة
+  const rejectedCard = ctx.rejectedRequest ? requestCard('rejected', false) : '';
+  return rejectedCard + '<form id="join-form" class="mt">' +
     '<div class="frow"><span class="frow-l">' + esc(t('session.joinNote')) + '</span>' +
     '<span class="frow-v"><input name="note" maxlength="140" placeholder="' +
       esc(t('d.joinNotePh')) + '"></span></div>' +
