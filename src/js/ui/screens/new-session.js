@@ -51,7 +51,7 @@ export function newView(ctx) {
   const subsCache = {};   // termId → مواد الترم (من السيرفر)
   let loading = '';       // الترم اللي بيتحمّل دلوقتي
 
-  const html = '<div class="page">' +
+  const html = '<div class="page page--nsbar">' +
     '<div class="topband"><span>' + esc(t('d.newSession')) + '،</span>' +
       '<span id="ns-band"></span></div>' +
     // العنوان الكبير مكرر مع الشريط اللي فوق (بيقول نفس الكلام) — بنختصره عشان
@@ -70,15 +70,8 @@ export function newView(ctx) {
         min: 1, max: 120, step: 1, unit: t('d.minWord'), presets: [15, 25, 40, 50] }) +
       numField({ name: 'breakMin', label: t('d.breakLen'), value: state.breakMin,
         min: 0, max: 30, step: 1, unit: t('d.minWord'), presets: [5, 10, 15, 20] }) +
-      // شريط سفلي لازق: الملخص وزرار البدء في متناول الإبهام مهما كان طول الصفحة
-      '<div class="ns-foot">' +
-        '<div class="summary"><span class="summary-l" id="ns-sum"></span>' +
-          '<span class="summary-t" id="ns-tot"></span>' +
-          '<span class="summary-v" id="ns-end"></span></div>' +
-        '<div id="ns-msg"></div>' +
-        '<button type="button" class="btn-lemon" data-create>' + esc(t('d.startSession')) + '</button>' +
-        '<div class="state-note">' + esc(t('d.startSessionHint')) + '</div>' +
-      '</div>' +
+      // سطر تذكير واحد جوه الفورم — مكانه هنا مش في الشريط اللازق
+      '<div class="state-note">' + esc(t('d.startSessionHint')) + '</div>' +
       // المتقدم (المادة والقسم وطريقة البداية) تحت خالص ومطوي
       '<details class="adv"><summary>' + esc(t('d.advanced')) + '</summary>' +
         (depts.length ? fieldCol(t('d.department'), chips('dept', depts.map(function (d) {
@@ -88,7 +81,15 @@ export function newView(ctx) {
         '<div id="ns-subject-slot"></div>' +
         startBlock(start) +
       '</details>' +
-    '</div></div>';
+    '</div>' +
+    // شريط سفلي لازق فوق شريط التنقّل: سطر ملخص قصير + زرار البدء، الاتنين في متناول الإبهام
+    '<div class="ns-foot"><div class="ns-foot-in">' +
+      '<div class="ns-sumrow"><span class="ns-sum" id="ns-sum"></span>' +
+        '<span class="ns-end" id="ns-end"></span></div>' +
+      '<div id="ns-msg"></div>' +
+      '<button type="button" class="btn-lemon" data-create>' + esc(t('d.startSession')) + '</button>' +
+    '</div></div>' +
+  '</div>';
 
   return {
     html: html,
@@ -199,6 +200,7 @@ export function newView(ctx) {
           ? t('d.endsAt', { time: clock(endFor(pick.at.getTime(), state.periods, state.minutes,
             state.breakMin).toISOString()) })
           : (pick.why === 'range' && emptyDelay ? '' : (why[pick.why] || t('d.delayInvalid')));
+        fitBar();
       }
 
       /**
@@ -233,6 +235,18 @@ export function newView(ctx) {
         // الشريط العلوي بيعرض نفس الاختيار الحالي مش قيمة ثابتة
         const bandEl = qs('#ns-band', root);
         if (bandEl) bandEl.textContent = line;
+      }
+
+      /**
+       * ارتفاع الشريط اللازق بيتقاس من الدوم وبيسكن في --ns-bar-h،
+       * فالمساحة تحت آخر عنصر في الصفحة دايمًا أكبر من الشريط (مفيش حاجة بتتخبى تحته).
+       */
+      function fitBar() {
+        const foot = qs('.ns-foot', root);
+        const page = qs('.page', root);
+        if (!foot || !page) return;
+        const h = Math.ceil(foot.getBoundingClientRect().height);
+        if (h > 0) page.style.setProperty('--ns-bar-h', h + 'px');
       }
 
       root.addEventListener('click', function (e) {
@@ -285,6 +299,8 @@ export function newView(ctx) {
       });
       refresh();
       if (state.term) loadSubs(state.term);
+      fitBar();
+      window.addEventListener('resize', fitBar);
     }
   };
 }

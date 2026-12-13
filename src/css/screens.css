@@ -156,10 +156,36 @@ html[data-skin="dark"] .page > .topband {
    والملخص واقف لوحده — مفيش حاجة لازقة في حدوده. */
 .ns-body { display: flex; flex-direction: column; gap: 24px; margin-top: 16px; }
 .ns-body > * { margin-top: 0; margin-bottom: 0; }
-.ns-foot { display: flex; flex-direction: column; gap: 16px; }
-.ns-foot .summary, .ns-foot .btn-lemon, .ns-foot .state-note { margin: 0; }
-.ns-foot .summary { margin-top: 0; }
-.ns-foot .btn-lemon { width: 100%; }
+/* الشريط نفسه: لازق فوق شريط التنقّل، خلفية معتمة، وسطر ملخص قصير + الزرار بس */
+.ns-foot {
+  position: fixed; inset-inline: 0; z-index: 70;
+  bottom: calc(var(--tab-h, 62px) + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--hair);
+  box-shadow: 0 -8px 22px rgba(0, 0, 0, .30);
+  padding: 10px var(--pad, 16px);
+}
+html[data-skin^="light"] .ns-foot { box-shadow: 0 -8px 22px rgba(15, 32, 20, .10); }
+.ns-foot-in { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.ns-foot .btn-lemon { width: 100%; margin: 0; }
+.ns-foot #ns-msg:empty { display: none; }
+.ns-foot .form-err { margin: 0; }
+/* سطر الملخص: الجزء الأول بيلف بالنقط، ووقت النهاية بيفضل ظاهر */
+.ns-sumrow { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.ns-sumrow .ns-sum { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--muted2); }
+.ns-sumrow .ns-end { flex: 0 1 auto; min-width: 0; max-width: 58%; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--lemon); }
+/* الصفحة بتحجز مساحة تحته على قد ارتفاعه بالظبط (--ns-bar-h بتتقاس من الدوم) */
+.page.page--nsbar {
+  padding-bottom: calc(var(--tab-h, 62px) + env(safe-area-inset-bottom) + var(--ns-bar-h, 104px) + 16px);
+}
+/* على اللاب مفيش شريط تنقّل سفلي: الشريط يرجع في الفلو زي أي بلوك عادي */
+@media (min-width: 1024px) {
+  .ns-foot { position: static; inset-inline: auto; background: transparent; border-top: 0;
+    box-shadow: none; padding: 0; margin-top: 24px; }
+  .page.page--nsbar { padding-bottom: calc(var(--bar-h, 88px) + 42px); }
+}
 
 /* ===== كارت الجلسة الجاية (nowcard): كان من غير padding ولا خلفية =====
    فالشيب والوقت كانوا لازقين في الحدود وبيعدّوا عليها. كل كارت لازم نفس
