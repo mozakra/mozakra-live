@@ -10,13 +10,13 @@ import { streakText, duration } from '../../lib/format.js';
 import { toast } from '../components.js';
 import { head, bigNum, row, chips, field } from '../design.js';
 import { store } from '../../lib/store.js';
-import { updateProfile, uploadAvatar } from '../../data/profiles.js';
+import { updateProfile, uploadAvatar, requestDeleteAccount } from '../../data/profiles.js';
 import { setMe } from '../../lib/profile-cache.js';
 import { signOut, updatePassword } from '../../data/auth.js';
 import { requireDb, humanError } from '../../lib/supabase.js';
 
 /** حذف الحساب: الشاشة مبنية، والتشغيل مستني دالة delete_my_account على السيرفر */
-const DELETE_ACCOUNT_READY = false;
+const DELETE_ACCOUNT_READY = true;
 
 /** رقم 01/02 */
 /** مواد السنة الدراسية بتاعتي */
@@ -302,9 +302,7 @@ function mount(root, ctx) {
     const b = qs('[data-del-yes]', delDialog);
     busy(b, true);
     try {
-      const sb = requireDb();
-      const { error } = await sb.rpc('delete_my_account');
-      if (error) throw new Error(humanError(error));
+      await requestDeleteAccount();
       await signOut();
       location.hash = '#/auth';
     } catch (err) { toast(safeMsg(err)); busy(b, false); }

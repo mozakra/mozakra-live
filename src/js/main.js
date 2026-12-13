@@ -10,7 +10,7 @@ import { esc } from './ui/dom.js';
 import { errorBox } from './ui/components.js';
 import { withTimeout } from './lib/async.js';
 import { currentSession, onAuthChange, signOut, hasStoredSession, clearStoredSession } from './data/auth.js';
-import { getMe, updateProfile } from './data/profiles.js';
+import { getMe, updateProfile, restoreAccount } from './data/profiles.js';
 import { closeSession, pendingClose, clearPendingClose } from './data/sessions.js';
 import { listTree, listDepartments } from './data/catalog.js';
 import { buildCtx, warmHome } from './ui/context.js';
@@ -349,6 +349,20 @@ async function renderOnce() {
     if (!me) { await signOut(); showAuth('signin'); return; }
     firstTriesLeft = FIRST_TRIES;   // الشبكة رجعت: المحاولات الزيادة بتترجع كاملة
     const tree = both[1];
+    // حساب مطلوب حذفه: أول دخول بيرجّعه (30 يوم سماح). من غير النداء ده الحساب بيفضل مقفول للأبد
+    if (me.status === 'deleted_pending') {
+      let back = '';
+      try { back = await restoreAccount(); } catch (e) { back = ''; }
+      if (back === 'restored' || back === 'active') {
+        resetMe();
+        me = await getMe();
+      } else if (back === 'purge_pending') {
+        await signOut();
+        showAuth('signin');
+        toast(t('d.purgeEnded'));
+        return;
+      }
+    }
     // حساب مستني موافقة أو موقوف: شاشة توضيحية بدل قوايم فاضية
     if (me.status && me.status !== 'active') {
       // شاشة الحالة: مفيش تنقّل ولا شريط جانبي، بس اختيار القسم والسنة للمعلّق

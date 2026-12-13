@@ -27,6 +27,25 @@ async function meIdFast() {
   return auth && auth.user ? auth.user.id : null;
 }
 
+/**
+ * رجوع الحساب بعد طلب حذفه: 30 يوم سماح.
+ * 'restored' أو 'active' يعني الحساب رجع، و'purge_pending' يعني المدة خلصت.
+ */
+export async function restoreAccount() {
+  const sb = requireDb();
+  const { data, error } = await sb.rpc('restore_my_account');
+  if (error) throw new Error(humanError(error));
+  return String(data || '');
+}
+
+/** طلب حذف الحساب: بيقفل الحساب على طول، والسماح 30 يوم (مفيش arguments) */
+export async function requestDeleteAccount() {
+  const sb = requireDb();
+  const { data, error } = await sb.rpc('delete_my_account');
+  if (error) throw new Error(humanError(error));
+  return data || null;
+}
+
 /** الملف الشخصي للمستخدم الحالي */
 export async function getMe() {
   const sb = requireDb();
