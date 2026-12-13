@@ -12,7 +12,8 @@ import { head, bigNum, row, chips, field } from '../design.js';
 import { store } from '../../lib/store.js';
 import { updateProfile, uploadAvatar } from '../../data/profiles.js';
 import { setMe } from '../../lib/profile-cache.js';
-import { signOut } from '../../data/auth.js';
+import { signOut, updatePassword } from '../../data/auth.js';
+import { requireDb } from '../../lib/supabase.js';
 
 /** رقم 01/02 */
 /** مواد السنة الدراسية بتاعتي */
@@ -117,9 +118,20 @@ export function view(ctx) {
       esc(mode() === 'dark' ? t('d.themeDark') : t('d.themeLight')) + '</button>' }) +
     row({ title: t('d.notifications'), action: '<button type="button" class="link-v" data-notify="1">' +
       (store.notify() ? t('d.on') : t('d.off')) + '</button>' }) +
+    // كلمة السر: تغيير من غير إيميل، المستخدم داخل بالفعل
+    row({ title: t('d.password'), action: '<button type="button" class="link-v" data-pass="1">' +
+      esc(t('d.change')) + '</button>' }) +
+    // بياناتي: تنزيل نسخة JSON من كل اللي التطبيق عارفه عن الحساب
+    row({ title: t('d.myData'), action: '<button type="button" class="link-v" data-export="1">' +
+      esc(t('d.download')) + '</button>' }) +
     // سطر واحد للخروج: كان فيه عنوان «اطلع من الحساب» وزرار «خروج» تحت بعض بنفس المعنى
     row({ title: '', action: '<button type="button" class="link-v" data-out="1">' + esc(t('d.signOut')) + ' &#8592;</button>' }) +
     editForm(ctx) +
+    '<form id="pass-form" class="hidden" style="margin:10px 0 6px">' +
+      field(t('d.passwordNew'), '<input name="p1" type="password" autocomplete="new-password" maxlength="72">') +
+      field(t('d.passwordAgain'), '<input name="p2" type="password" autocomplete="new-password" maxlength="72">') +
+      '<button class="btn-lemon mt" type="submit">' + esc(t('profile.save')) + '</button>' +
+    '</form>' +
     '<div class="confirm" id="out-confirm" hidden><div class="confirm-card">' +
       '<div class="confirm-t">' + esc(t('d.outConfirm')) + '</div>' +
       '<div class="confirm-btns">' +
@@ -129,6 +141,42 @@ export function view(ctx) {
     '</div>';
 
   return { html: html, mount: function (root) { mount(root, ctx); } };
+}
+
+/**
+ * تنزيل بيانات الحساب كملف JSON: الحساب والإحصائيات والجلسات وسجلها والملفات.
+ * كل النداءات بصلاحية المستخدم نفسه، فمفيش حاجة بتتقري من غير إذنه.
+ */
+async function exportData(ctx) {
+  const sb = requireDb();
+  const me = ctx.me;
+  const grab = async function (table, col) {
+    const { data, error } = await sb.from(table).select('*').eq(col, me.id).limit(5000);
+    if (error) return [];
+    return data || [];
+  };
+  let email = '';
+  try {
+    const u = await sb.auth.getUser();
+    email = (u && u.data && u.data.user && u.data.user.email) || '';
+  } catch (e) { /* الإيميل مش حرج */ }
+  const out = {
+    exported_at: new Date().toISOString(),
+    account: { id: me.id, full_name: me.full_name, email: email },
+    stats: ctx.stats || null,
+    sessions: await grab('sessions', 'owner_id'),
+    history: await grab('session_closures', 'owner_id'),
+    files: await grab('files', 'uploader_id')
+  };
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sesh-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
 }
 
 /** ربط الأحداث */
@@ -184,6 +232,39 @@ function mount(root, ctx) {
   qs('[data-notify]', root).addEventListener('click', function () {
     store.setNotify(!store.notify());
     ctx.reload();
+  });
+  // كلمة السر: فورم جوه الصفحة، والتحقق هنا قبل أي نداء
+  const passForm = qs('#pass-form', root);
+  qs('[data-pass]', root).addEventListener('click', function () {
+    passForm.classList.toggle('hidden');
+    if (!passForm.classList.contains('hidden')) {
+      const f = qs('input[name="p1"]', passForm);
+      if (f) setTimeout(function () { f.focus(); }, 40);
+    }
+  });
+  passForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const p1 = qs('input[name="p1"]', passForm).value;
+    const p2 = qs('input[name="p2"]', passForm).value;
+    if (p1.length < 8) { toast(t('d.passwordShort')); return; }
+    if (p1 !== p2) { toast(t('d.passwordMismatch')); return; }
+    const pbtn = qs('button[type="submit"]', passForm);
+    busy(pbtn, true);
+    try {
+      await updatePassword(p1);
+      passForm.reset();
+      passForm.classList.add('hidden');
+      toast(t('d.passwordChanged'));
+    } catch (err) { toast(safeMsg(err)); }
+    busy(pbtn, false);
+  });
+  // بياناتي: تنزيل الملف
+  const expBtn = qs('[data-export]', root);
+  if (expBtn) expBtn.addEventListener('click', async function () {
+    busy(expBtn, true);
+    try { await exportData(ctx); toast(t('d.exported')); }
+    catch (err) { toast(safeMsg(err)); }
+    busy(expBtn, false);
   });
   // تسجيل الخروج: مفيش خروج على طول، لازم تأكيد (والإلغاء هو الافتراضي)
   const dialog = qs('#out-confirm', root);
