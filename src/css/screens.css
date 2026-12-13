@@ -328,8 +328,11 @@ body.in-room .sysbar { position: static; inset-inline: auto; z-index: auto;
   will-change: transform; }
 .rhead-main { min-width: 0; flex: 1; }
 .rhead-t { font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--ink);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
-  overflow-wrap: anywhere; word-break: break-word; }
+  max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
+  /* عنوان الجلسة كان بيتقص عند حرفين على الموبايل وعند «مر...» على اللاب:
+     بقى سطرين بحد أقصى بدل نقط بدل ما يضيع الاسم */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  white-space: normal; overflow: hidden; text-overflow: clip; }
 .rhead-m { font-size: 12px; color: var(--muted2); margin-top: 8px; white-space: normal;
   overflow: hidden; text-overflow: ellipsis; }
 /* زرارين الرأس (تحديث + إغلاق) جنب بعض في سطر واحد — كانوا متكدّسين فوق بعض،
@@ -534,12 +537,14 @@ body.in-room .room-quote .ln-t { font-size: 13px; line-height: 1.6; }
   text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 6px; }
 .rhead-count .rc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lemon); }
 /* شيت الأعضاء */
-.msheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; }
+.msheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center;
+  justify-content: center; padding: 16px; }
 .msheet[hidden] { display: none; }
 .msheet-bd { position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
 .msheet-card { position: relative; width: 100%; max-width: 560px; margin: 0 auto;
-  background: var(--surface-2); border-radius: 16px 16px 0 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-  max-height: 70dvh; display: flex; flex-direction: column; }
+  background: var(--surface-2); border-radius: 16px;
+  padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  max-height: 80dvh; display: flex; flex-direction: column; }
 .msheet-h { display: flex; align-items: center; justify-content: space-between; font-size: 15px;
   font-weight: 800; padding-bottom: 8px; }
 .msheet-x { background: transparent; border: 0; color: var(--text); font-size: 22px; line-height: 1;
@@ -586,6 +591,13 @@ body.msheet-open { overflow: hidden; }
   font-family: inherit; font-size: 14px; font-weight: 800; white-space: nowrap;
 }
 .rhead-close:active { background: rgba(74, 222, 128, .12); }
+/* الزرار: نص على الشاشات الواسعة، وX صغير تحت 480 */
+.rhead-close .rc-x { display: none; }
+@media (max-width: 479px) {
+  .rhead-close { width: 40px; min-width: 40px; padding: 0; }
+  .rhead-close .rc-l { display: none; }
+  .rhead-close .rc-x { display: block; }
+}
 
 /* شريط القفل المعلّق: ثابت تحت، بيقول إن الجلسة لسه مفتوحة */
 .pend-close {

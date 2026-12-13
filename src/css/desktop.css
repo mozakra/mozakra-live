@@ -115,6 +115,8 @@
   body.in-room .rail { display: none; }
   body.in-room #app { grid-column: 1; }
   body.in-room .actionbar { inset-inline-start: 0; inset-inline-end: 0; }
+  /* الكومبوزر في الغرفة مايزيدش 720 وبيتوسّط، مش سطر عريض على شاشة 1440 */
+  body.in-room .composer { max-width: 720px; margin-inline: auto; }
 }
 @media (min-width: 1180px) {
   .composer { max-width: 640px; }

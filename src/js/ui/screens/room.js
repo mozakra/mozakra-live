@@ -177,8 +177,14 @@ function xButton(ctx, closed) {
   if (ctx.session.owner_id !== ctx.me.id) return '';
   const mins = liveMinutes(ctx.session);
   const label = mins > 0 ? t('d.closeAndSave', { n: mins }) : t('session.close');
-  return '<button type="button" class="rhead-close" data-close="1" data-mins="' + mins + '">' +
-    esc(label) + '</button>';
+  // على الموبايل الضيق الزرار بيبقى X صغير: النص «اقفل الجلسة وحفظ 40 دقيقة»
+  // بياكل عرض العنوان كله. الاتنين في الـDOM وCSS بتختار المعروض.
+  return '<button type="button" class="rhead-close" data-close="1" data-mins="' + mins + '" ' +
+    'aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+    '<span class="rc-l">' + esc(label) + '</span>' +
+    '<svg class="rc-x" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+    '</button>';
 }
 
 /**
