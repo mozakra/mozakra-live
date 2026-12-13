@@ -3,6 +3,7 @@
  * الصور بتتصغر قبل الرفع، والـPDF بيتحدد على 15 ميجا، والرسالة بتقول الأرقام بالظبط.
  */
 import { esc, qs, busy, safeMsg } from '../dom.js';
+import { logRaw } from '../../lib/supabase.js';
 import { t } from '../i18n.js';
 import { toast } from '../components.js';
 import { head, field, fieldCol, chips } from '../design.js';
@@ -209,6 +210,8 @@ async function send(btn, root, picked) {
     toast(t('profile.saved'));
     go('#/library');
   } catch (err) {
+    // تشخيص: السبب الحقيقي في الكونسول، والطالب بيشوف رسالة مفهومة
+    logRaw('upload:send', err);
     msg.innerHTML = '<div class="form-err">' + esc(safeMsg(err)) + '</div>';
     busy(btn, false);
   }
