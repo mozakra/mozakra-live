@@ -136,6 +136,26 @@
 /* زرار النشر وهو مقفول لحد ما الاختيارات تتم */
 .btn-lemon[disabled], .btn-lemon[aria-disabled="true"] { opacity: .38; pointer-events: none; }
 
+/* ===== الشريط العلوي بيلزق فوق والمحتوى بيعدي تحته =====
+   قبل كده وهو بيتحرك مع السكرول كان بيتقطع من فوق ويبان كأنه كارت مقصوص.
+   الخلفية معتمة عشان اللي بيعدي تحته مايبانش. */
+.page > .topband {
+  position: sticky; top: 0; z-index: 6;
+  margin-inline: calc(var(--pad, 16px) * -1);
+  padding-inline: var(--pad, 16px);
+}
+html[data-skin="dark"] .page > .topband {
+  background: linear-gradient(rgba(74, 222, 128, .10), rgba(74, 222, 128, .10)), var(--bg);
+}
+
+/* ===== كارت الجلسة الجاية (nowcard): كان من غير padding ولا خلفية =====
+   فالشيب والوقت كانوا لازقين في الحدود وبيعدّوا عليها. كل كارت لازم نفس
+   المساحة الداخلية على الأربع جهات. */
+body.in-room .nowcard { padding: 16px; background: var(--card); box-sizing: border-box; }
+.page .nowcard { padding: 16px; background: var(--card); box-sizing: border-box; }
+.nowcard > .srow2, .nowcard > .srow2:first-child { padding: 0; border-bottom: 0; }
+.nowcard .chipst { margin: 0; }
+
 /* شريط أحداث النظام (طلب دخول): مثبت فوق، ليموني خفيف، ومش بيغطي حاجة */
 .sysbar { position: fixed; inset-inline: 0; top: 0; z-index: 40;
   background: rgba(216,255,62,.14); border-bottom: 1px solid var(--lemon);

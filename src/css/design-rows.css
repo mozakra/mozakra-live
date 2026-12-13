@@ -191,7 +191,9 @@ a.drow, a.drow:hover { color: inherit; }
 .srow2-m { font-size: 13px; color: var(--muted2); line-height: 1.5; }
 .srow2-who { font-size: 13px; color: var(--muted2); }
 .chipst { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800;
-  padding: 4px 10px; border-radius: 12px; flex: 0 0 auto; align-self: flex-start; }
+  padding: 4px 10px; border-radius: 12px; flex: 0 0 auto; align-self: flex-start;
+  /* الشيب مايطلعش بره الكارت لو النص طويل */
+  max-width: 100%; min-width: 0; }
 .chipst.live { background: var(--lemon); color: var(--on-lemon); }
 .chipst.soon { border: 1px solid var(--violet2); color: var(--violet2); }
 .chipst.off { border: 1px solid var(--line2); color: var(--muted2); }
