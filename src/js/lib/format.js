@@ -10,6 +10,9 @@ const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 /** كل الأرقام عربية-هندية في الواجهة العربي، ولاتينية في الإنجليزي */
 /** الأرقام لاتينية في كل التطبيق، والفاصل والاتجاه بس هما العربي */
 export function arNum(value) {
+  const n = Number(value);
+  // أرقام كبيرة: فاصل آلاف بدل رقم طويل ملزوق (1250 -> 1,250)
+  if (isFinite(n) && Math.abs(n) >= 10000) return n.toLocaleString('en-US');
   return String(value);
 }
 
@@ -157,7 +160,10 @@ export function pct(part, total) {
 
 /** عدد + اسم بصيغة عربية صحيحة: 1 ملف / 2 ملفين / 3 ملفات / 11 ملف */
 export function countOf(n, kind) {
-  const k = Math.max(0, Math.round(n));
+  const raw = Number(n);
+  // قيمة مش رقم (جاية ناقصة من السيرفر) ما تتطبعش «NaN» في الكارت
+  if (!isFinite(raw)) return '';
+  const k = Math.max(0, Math.round(raw));
   const words = {
     file: ['ملف', 'ملفين', 'ملفات', 'ملف'],
     subject: ['مادة', 'مادتين', 'مواد', 'مادة'],

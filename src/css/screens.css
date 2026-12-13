@@ -155,6 +155,8 @@ body.in-room .nowcard { padding: 16px; background: var(--card); box-sizing: bord
 .page .nowcard { padding: 16px; background: var(--card); box-sizing: border-box; }
 .nowcard > .srow2, .nowcard > .srow2:first-child { padding: 0; border-bottom: 0; }
 .nowcard .chipst { margin: 0; }
+/* سطر «N فترات × M دقيقة» سطر واحد جوه الكارت ومش بيفيض على الحدود */
+.nowcard .srow2-m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* شريط أحداث النظام (طلب دخول): مثبت فوق، ليموني خفيف، ومش بيغطي حاجة */
 .sysbar { position: fixed; inset-inline: 0; top: 0; z-index: 40;

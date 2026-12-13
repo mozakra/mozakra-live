@@ -58,8 +58,9 @@ export function sessionRowOf(s, i, short) {
     href: '#/session/' + s.id,
     clock: clock(s.starts_at),
     title: s.title,
-    details: short ? (countOf(s.periods, 'period') + (s.periods > 1 ? ' × ' : '، ') +
-      countOf(s.period_minutes, 'minute')) : detailsOf(s),
+    // سطر الفترات: بيتقفل لو القيمة ناقصة، وبيفضل سطر واحد جوه الكارت
+    details: short ? [countOf(s.periods, 'period') + (s.periods > 1 ? ' × ' : '، ') +
+      countOf(s.period_minutes, 'minute')].filter(Boolean).join('') : detailsOf(s),
     who: (s.profiles && s.profiles.full_name) || '',
     // الهدف مبيتكررش لو هو نفسه عنوان الجلسة
     goal: (s.goal && s.goal.trim() !== String(s.title || '').trim()) ? s.goal : '',
