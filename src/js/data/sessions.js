@@ -96,7 +96,19 @@ async function onlyMine(rows) {
   const { data: auth } = await getAuthUser();
   const uid = auth && auth.user ? auth.user.id : '';
   if (!uid) return [];
-  return (rows || []).filter(function (r) { return r && r.owner_id === uid; });
+  const mine = (rows || []).filter(function (r) { return r && r.owner_id === uid; });
+  if (!mine.length) return mine;
+  // الـRPC بيرجّع شكل مسطّح من غير paused_at — بنجيبه من الجدول نفسه
+  // (قراءة مباشرة وRLS بتسمح بالصفوف بتاعتنا بس) عشان حالة «موقوفة مؤقتًا» تبان.
+  try {
+    const sb = requireDb();
+    const ids = mine.map(function (r) { return r.id; });
+    const { data } = await sb.from('sessions').select('id, paused_at').in('id', ids);
+    const byId = {};
+    (data || []).forEach(function (r) { byId[r.id] = r.paused_at; });
+    mine.forEach(function (r) { r.paused_at = byId[r.id] || null; });
+  } catch (e) { /* الحالة هتظهر كـ«مستنيك» لحد ما القراءة تنجح */ }
+  return mine;
 }
 
 /** الجلسات الجاية (بعد الوقت الحالي) — بكاش 20 ثانية عشان التنقل يبقى سريع */
