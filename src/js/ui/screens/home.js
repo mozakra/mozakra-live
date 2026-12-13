@@ -262,8 +262,11 @@ export function view(ctx) {
       });
       const el = root.querySelector('#live-count');
       function paint(v) {
-        // عدّاد شخصي: جلساتي أنا اللي شغالة دلوقتي (مش عدّاد المنصة كلها)
-        const n = (ctx.sessions || []).filter(isLive).length;
+        // عدّاد شخصي: السيرفر بيرجّع عدد اللي في جلساتي (بقى شخصي في 0058)،
+        // ولو الرقم مش موجود بنحسبه من جلستاتي المحمّلة. قبل كده كان بيقرا
+        // ctx.sessions قبل ما تحمّل، فكان بيفضل صفر وجلسة شغالة على الشاشة.
+        const own = (ctx.sessions || []).filter(isLive).length;
+        const n = (v && typeof v.students === 'number') ? Math.max(v.students, own) : own;
         // الجلسات المفتوحة حاجة، واللي جوه الجلسات حاجة تانية: صفر لازم يتقال بالكلام
         if (el) el.textContent = n === 0 ? t('d.studyingNone')
           : (n === 1 ? t('d.studyingOne') : t('d.studyingNow', { n: n }));
