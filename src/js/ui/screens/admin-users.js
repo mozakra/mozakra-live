@@ -85,8 +85,6 @@ export function mount(root, ctx) {
   let term = '';
   let timer = null;
 
-  counts();
-
   const paint = function () {
     list.innerHTML = listHtml(rows, status);
     const moreRow = root.querySelector('#au-more-row');
@@ -112,6 +110,9 @@ export function mount(root, ctx) {
       // العدّاد مش حرج: القايمة نفسها هي اللي بتعرض الحالات
     }
   };
+
+  // العدّادات بتتنادى بعد تعريف الدالة (قبل كده كانت بتتنادى وهي لسه مش متعرّفة)
+  counts();
 
   /** أول صفحة بالبحث والفلتر الحاليين (البحث على السيرفر) */
   const reload = async function () {
