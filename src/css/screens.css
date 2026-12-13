@@ -144,6 +144,10 @@
   margin-inline: calc(var(--pad, 16px) * -1);
   padding-inline: var(--pad, 16px);
 }
+/* المكتبة: الشريط الملخص كارت بحواف مدوّرة، فمينفعش يبقى لازق في حدّ الشاشة
+   من فوق (كان بيتقص من فوق وبيبان كأنه مكسور). هامش صغير فوقه وبس. */
+#lib-band { padding-top: 12px; }
+
 /* نص الشريط العلوي بيلف بدل ما يتقطع عند حد الشاشة */
 .topband span { white-space: normal; overflow-wrap: anywhere; }
 html[data-skin="dark"] .page > .topband {
