@@ -170,6 +170,11 @@ html[data-skin^="light"] .ns-foot { box-shadow: 0 -8px 22px rgba(15, 32, 20, .10
 .ns-foot .btn-lemon { width: 100%; margin: 0; }
 .ns-foot #ns-msg:empty { display: none; }
 .ns-foot .form-err { margin: 0; }
+/* اللي ناقص قبل البدء: سطر واحد مكان الملخص، عشان مايبقاش فيه سطرين */
+.ns-sumrow.need .ns-sum, .ns-sumrow.need .ns-end { display: none; }
+.ns-need { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13px; font-weight: 800; color: var(--lemon); }
+.ns-need:empty { display: none; }
 /* سطر الملخص: الجزء الأول بيلف بالنقط، ووقت النهاية بيفضل ظاهر */
 .ns-sumrow { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .ns-sumrow .ns-sum { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;

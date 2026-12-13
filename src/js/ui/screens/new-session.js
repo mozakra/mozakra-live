@@ -84,7 +84,8 @@ export function newView(ctx) {
     '</div>' +
     // شريط سفلي لازق فوق شريط التنقّل: سطر ملخص قصير + زرار البدء، الاتنين في متناول الإبهام
     '<div class="ns-foot"><div class="ns-foot-in">' +
-      '<div class="ns-sumrow"><span class="ns-sum" id="ns-sum"></span>' +
+      '<div class="ns-sumrow"><span class="ns-need" id="ns-need"></span>' +
+        '<span class="ns-sum" id="ns-sum"></span>' +
         '<span class="ns-end" id="ns-end"></span></div>' +
       '<div id="ns-msg"></div>' +
       '<button type="button" class="btn-lemon" data-create>' + esc(t('d.startSession')) + '</button>' +
@@ -131,9 +132,17 @@ export function newView(ctx) {
         if (!btn) return;
         btn.disabled = !ready;
         btn.setAttribute('aria-disabled', ready ? 'false' : 'true');
-        // الزرار المقفول بيقول المطلوب بالاسم، مش «ناقص: ...»
-        btn.textContent = over ? t('d.maxSession')
-          : (ready ? t('d.startSession') : t('d.writeGoal'));
+        // الزرار اسمه ثابت «ابدأ الجلسة» — قبل كده كان بيتغيّر لـ«اكتب هدف الجلسة»
+        // فكان بيتقري كأنه لافتة على خانة الهدف اللي تحت الشريط.
+        // اللي ناقص بيتقال في سطر صغير فوق الزرار، مش على الزرار نفسه.
+        btn.textContent = over ? t('d.maxSession') : t('d.startSession');
+        const needEl = qs('#ns-need', root);
+        const rowEl = qs('.ns-sumrow', root);
+        if (needEl && rowEl) {
+          const need = !ready && !over;
+          needEl.textContent = need ? t('d.writeGoalFirst') : '';
+          rowEl.classList.toggle('need', need);
+        }
       }
 
       function refresh() {
