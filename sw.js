@@ -1,15 +1,21 @@
 /**
- * Service worker بسيط: وظيفته الوحيدة إن أي بيلد جديد يوصل فورًا.
- * - مفيش أي precache: مفيش نسخة قديمة تتقدّم من الكاش.
- * - install: skipWaiting عشان النسخة الجديدة تاخد مكانها على طول.
+ * Service worker: النسخة الجديدة توصل فورًا + نسخة أوفلاين حقيقية.
+ * - install: skipWaiting + precache للأساسيات (الصفحة + الأسطر).
  * - activate: clients.claim + مسح أي كاش قديم.
- * - fetch: طلبات التنقل (HTML) بتروح للشبكة بـno-store دايمًا،
- *   ولو الشبكة وقعت بنقدّم آخر نسخة مخزّنة لو موجودة (التطبيق شغال أوفلاين).
+ * - fetch: التنقل شبكة أولًا وبـno-store، وكل صفحة ناجحة بتتخزن كنسخة أوفلاين؛
+ *   لو الشبكة وقعت بنقدّم آخر نسخة مخزّنة.
  */
-const SW_VERSION = 'sesh-sw-3';
+const SW_VERSION = 'sesh-sw-4';
+const CORE = ['./', './index.html', './lines.json'];
 
-self.addEventListener('install', function () {
+self.addEventListener('install', function (event) {
   self.skipWaiting();
+  event.waitUntil((async function () {
+    try {
+      const c = await caches.open(SW_VERSION);
+      await c.addAll(CORE);
+    } catch (e) { /* لو أي ملف فشل، الكاش بيتعمل عند أول زيارة ناجحة */ }
+  })());
 });
 
 self.addEventListener('activate', function (event) {
@@ -27,11 +33,23 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   const req = event.request;
   if (req.method !== 'GET') return;
-  // HTML بس: شبكة أولًا وبدون كاش. الملفات المتحزمة (v-<hash>) أسماءها بتتغير،
-  // فالكاش بتاعها مش خطر — بس بنسيبها للمتصفح عادي.
-  if (req.mode === 'navigate') {
-    event.respondWith(fetch(req, { cache: 'no-store' }).catch(function () {
-      return caches.match(req).then(function (hit) { return hit || Response.error(); });
-    }));
-  }
+  if (req.mode !== 'navigate') return;
+  event.respondWith((async function () {
+    try {
+      const res = await fetch(req, { cache: 'no-store' });
+      if (res && res.ok) {
+        try {
+          const c = await caches.open(SW_VERSION);
+          await c.put('./index.html', res.clone());
+        } catch (e) { /* الكاش مقفول */ }
+      }
+      return res;
+    } catch (e) {
+      try {
+        const hit = await caches.match('./index.html');
+        if (hit) return hit;
+      } catch (e2) { /* مفيش كاش */ }
+      return Response.error();
+    }
+  })());
 });
