@@ -1,0 +1,372 @@
+/* ================= Café tab — games wired to the live game_* RPCs ================= */
+(function () {
+  if (window.__seshCafe) return;
+  window.__seshCafe = 1;
+
+  var SUPA = 'https://ogiwkiwrjbdmqmgqfyea.supabase.co';
+  var KEY = null, root, toastEl, pollId = null, tickId = null;
+  var st = { view: 'home', room: null, state: null, body: '', err: '', busy: false, tick: 0, code: '' };
+
+  /* ---------------- api ---------------- */
+  function token() {
+    try { return JSON.parse(localStorage.getItem('sb-ogiwkiwrjbdmqmgqfyea-auth-token') || '{}').access_token || ''; }
+    catch (e) { return ''; }
+  }
+  async function ensureKey() {
+    if (KEY) return KEY;
+    var js = await (await fetch('/mozakra-live/' + (window.__seshVer || '') + '/js/app.js', { cache: 'force-cache' })).text().catch(function () { return ''; });
+    var m = js && js.match(/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9._-]+/);
+    if (m) KEY = m[0];
+    if (!KEY) {
+      var sc = [].slice.call(document.scripts).map(function (s) { return s.src; }).filter(function (s) { return /app\.js/.test(s); })[0];
+      if (sc) {
+        var t2 = await (await fetch(sc, { cache: 'force-cache' })).text();
+        var m2 = t2.match(/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9._-]+/);
+        if (m2) KEY = m2[0];
+      }
+    }
+    return KEY;
+  }
+  async function rpc(name, body) {
+    var k = await ensureKey();
+    var r = await fetch(SUPA + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { apikey: k, Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    });
+    var d = null;
+    try { d = await r.json(); } catch (e) { d = null; }
+    if (!r.ok) {
+      var msg = (d && (d.message || d.error || d.hint)) || 'network';
+      var e2 = new Error(arabicError(msg)); e2.raw = msg; throw e2;
+    }
+    return d;
+  }
+  function arabicError(m) {
+    m = String(m || '');
+    var map = [
+      [/not a member/i, 'انت مش في الغرفة دي'],
+      [/room not found/i, 'الغرفة مش موجودة'],
+      [/room is full/i, 'الغرفة اتملت'],
+      [/game already started/i, 'اللعبة بدأت خلاص'],
+      [/not in writing phase/i, 'مش وقت الكتابة دلوقتي'],
+      [/not in voting phase/i, 'مش وقت التصويت دلوقتي'],
+      [/cannot vote your own answer/i, 'مش ينفع تصوّت لإجابتك'],
+      [/need at least 2 players/i, 'محتاج لاعبين اتنين على الأقل'],
+      [/only the host/i, 'الهوست بس اللي يقدر يعمل ده'],
+      [/inactive account/i, 'حسابك مش مفعّل'],
+      [/permission denied|JWT|unauthor/i, 'محتاج تسجل دخول تاني']
+    ];
+    for (var i = 0; i < map.length; i++) if (map[i][0].test(m)) return map[i][1];
+    return 'حصلت مشكلة، جرب تاني';
+  }
+
+  /* ---------------- helpers ---------------- */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(t) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'cf-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = t; toastEl.classList.add('on');
+    clearTimeout(toastEl._t); toastEl._t = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+  }
+  function left(iso) {
+    if (!iso) return 0;
+    return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 1000));
+  }
+  function mmss(s) { var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function pWord(n) {
+    n = Number(n) || 0;
+    if (n === 0) return 'مفيش لاعبين';
+    if (n === 1) return 'لاعب واحد';
+    if (n === 2) return 'لاعبين';
+    if (n <= 10) return n + ' لاعبين';
+    return n + ' لاعب';
+  }
+  function sessWord(n) {
+    n = Number(n) || 0;
+    if (n === 1) return 'جلسة واحدة';
+    if (n === 2) return 'جلستين';
+    if (n <= 10) return n + ' جلسات';
+    return n + ' جلسة';
+  }
+
+  /* ---------------- views ---------------- */
+  function homeHTML() {
+    var s = st.state || {};
+    var rooms = st.rooms || [];
+    return '<div class="cf-wrap">' +
+      '<div class="cf-top"><div><div class="cf-title">الكافيه</div>' +
+      '<div class="cf-sub">قعدة خفيفة بين جلسة وجلسة</div></div>' +
+      '<button class="cf-x" data-close aria-label="اقفل">✕</button></div>' +
+
+      '<div class="cf-coffee"><div class="cf-coffee-h"><div class="cf-coffee-t">قهوتك النهاردة</div>' +
+      '<div class="cf-coffee-n">' + cups() + ' من 3</div></div>' +
+      '<div class="cf-cups">' + cup(0) + cup(1) + cup(2) + '</div>' +
+      '<div class="cf-coffee-p">كل جلستين = كوباية. ' +
+      (cups() < 3 ? 'فاضل <b>' + sessWord(2 - (rounds() % 2)) + '</b> وتاخد الكوباية الجاية.' : 'وصلت للحد النهاردة، بكرة يبدأ من جديد.') +
+      '</div></div>' +
+
+      '<div class="cf-sec">ألعاب</div>' +
+      '<div class="cf-games">' +
+        '<div class="cf-game a" data-new="hit">' +
+          '<div class="cf-game-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F2C079" stroke-width="1.8" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>' +
+          '<div><div class="cf-game-n">ضربة</div><div class="cf-game-d">سؤال سريع بتايمر، الكل يكتب، وبعدين تصويت</div></div>' +
+          '<div class="cf-game-go">اعمل غرفة ←</div></div>' +
+        '<div class="cf-game b" data-new="truth">' +
+          '<div class="cf-game-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#E9C8E4" stroke-width="1.8" stroke-linecap="round"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/></svg></div>' +
+          '<div><div class="cf-game-n">صراحة</div><div class="cf-game-d">سؤال شخصي كل دور، وإجابات من غير أسماء</div></div>' +
+          '<div class="cf-game-go">اعمل غرفة ←</div></div>' +
+      '</div>' +
+
+      '<div class="cf-sec">دخول بكود</div>' +
+      '<div class="cf-joinrow"><input class="cf-in cf-in-one" id="cf-code" inputmode="numeric" maxlength="6" placeholder="كود الغرفة" value="' + esc(st.code) + '">' +
+      '<button class="cf-btn cf-btn-mini" id="cf-join"' + (st.code.trim() ? '' : ' disabled') + '>ادخل</button></div>' +
+
+      '<div class="cf-sec">غرفك</div>' +
+      '<div class="cf-rooms">' + (rooms.length ? rooms.map(function (r) {
+        return '<div class="cf-room" data-open="' + esc(r.id) + '">' +
+          '<div class="cf-room-b"><div class="cf-room-t">' + (gameName(r.game)) + ' · كود ' + esc(r.code) + '</div>' +
+          '<div class="cf-room-s">' + esc(statusAr(r.status)) + ' · ' + pWord(r.players) + '</div></div>' +
+          '<div class="cf-room-go">افتح</div></div>';
+      }).join('') : '<div class="cf-empty">مفيش غرف ليك. اعمل واحدة وابعت الكود لصحابك.</div>') + '</div>' +
+
+      (st.err ? '<div class="cf-err">' + esc(st.err) + '</div>' : '') +
+      '<div class="cf-note">مفيش أسماء على الإجابات، ومفيش رسايل خاصة، ومفيش طريقة توصل لحد من جوه اللعبة. ' +
+      'أي حد يقدر يدخل أي غرفة، مش لازم من نفس الكلية.</div>' +
+      '</div>';
+  }
+
+  function cup(i) { var on = i < cups(); return '<div class="cf-cup' + (on ? ' on' : '') + '"><b>' + (i + 1) + '</b><i></i></div>'; }
+  function cups() { return Math.min(3, Math.floor(rounds() / 2) + 2); }
+  function rounds() { return st.rounds || 0; }
+  function gameName(g) { return (g === 'truth' || g === 'honesty') ? 'صراحة' : 'ضربة'; }
+  function statusAr(s) {
+    return ({ waiting: 'مستنيين لاعبين', writing: 'بيكتبوا', voting: 'تصويت', reveal: 'كشف', finished: 'خلصت' })[s] || s;
+  }
+
+  function roomHTML() {
+    var S = st.state;
+    if (!S || !S.room) return '<div class="cf-wrap">' + headHTML('الغرفة', 'بيتحمّل…') + '</div>';
+    var R = S.room, me = S.me || {}, ph = R.status;
+    var out = '<div class="cf-wrap">' + headHTML(gameName(R.game),
+      'كود ' + R.code + ' · ' + statusAr(ph) + (R.rounds ? ' · جولة ' + (R.current_round || 1) + ' من ' + R.rounds : ''));
+
+    out += '<div class="cf-q"><div class="cf-q-k">' + (ph === 'waiting' ? 'الغرفة' : 'السؤال') + '</div>' +
+      '<div class="cf-q-t">' + (S.round && S.round.question ? esc(S.round.question) : 'كود الغرفة ' + esc(R.code)) + '</div>' +
+      '<div class="cf-q-meta"><span>' + pWord(S.player_count) + '</span>' +
+      (S.round && R.phase_ends_at && ph !== 'waiting' && ph !== 'finished'
+        ? '<span class="cf-timer"><i></i><span id="cf-clock">' + mmss(left(R.phase_ends_at)) + '</span></span>' : '') +
+      '</div></div>';
+
+    if (ph === 'waiting') {
+      out += '<div class="cf-wait"><div class="cf-wait-t">ابعت الكود لصحابك. لما يبقوا اتنين على الأقل، ابدأ.</div>' +
+        '<div class="cf-players">' + (R.players || []).map(function (p) {
+          return '<div class="cf-player' + (p.id === R.host_id ? ' done' : '') + '"><span class="cf-dot">' + (p.id === R.host_id ? '★' : '•') + '</span>' +
+            '<span class="who">' + esc(p.name) + '</span><span class="st">' + (p.id === R.host_id ? 'هوست' : '') + '</span></div>';
+        }).join('') + '</div></div>' +
+        (R.is_host ? '<div style="margin-top:12px"><button class="cf-btn" id="cf-start">ابدأ اللعبة</button></div>'
+                   : '<div class="cf-note">مستنيين الهوست يبدأ.</div>');
+      if (!R.is_host) out += '<div style="margin-top:10px"><button class="cf-btn ghost" id="cf-leave">سيب الغرفة</button></div>';
+    } else if (ph === 'writing') {
+      if (me.answer) {
+        out += '<div class="cf-wait"><div class="cf-wait-t">إجابتك وصلت. مستنيين الباقي (' + (S.answer_count || 0) + '/' + (S.player_count || 0) + ')</div>' +
+          '<div class="cf-players">' + (R.players || []).map(function (p) {
+            return '<div class="cf-player"><span class="cf-dot">•</span><span class="who">' + esc(p.name) + '</span><span class="st">' + (p.score || 0) + ' نقطة</span></div>';
+          }).join('') + '</div></div>';
+      } else {
+        out += '<div class="cf-answer"><textarea class="cf-in" id="cf-in" maxlength="140" placeholder="اكتب إجابتك…">' + esc(st.body) + '</textarea>' +
+          '<button class="cf-btn" id="cf-send"' + (st.body.trim() ? '' : ' disabled') + '>ابعت إجابتك</button></div>';
+      }
+    } else if (ph === 'voting') {
+      var ans = S.answers || [];
+      out += '<div class="cf-sec">إجابات من غير أسماء — صوّت لواحدة</div><div class="cf-cards">' +
+        ans.map(function (a) {
+          return '<div class="cf-card' + (me.has_voted ? ' voted' : '') + '"><span class="num">•</span><span class="txt">' + esc(a.body) + '</span>' +
+            (me.has_voted ? '' : '<button class="vote" data-vote="' + esc(a.id) + '">صوّت</button>') + '</div>';
+        }).join('') + '</div>' +
+        (me.has_voted ? '<div class="cf-note">صوتك اتسجل. مستنيين الباقي.</div>' : '');
+    } else if (ph === 'reveal') {
+      var an = S.answers || [];
+      out += '<div class="cf-sec">الكشف</div><div class="cf-cards">' +
+        an.map(function (a) {
+          return '<div class="cf-card reveal"><span class="num">•</span><span class="txt">' + esc(a.body) +
+            '<span class="name">' + (a.author ? esc(a.author) + ' · ' : '') + (a.votes || 0) + ' صوت</span></span></div>';
+        }).join('') + '</div>' +
+        '<div class="cf-score">نقاطك: <b style="color:var(--c-amber2)">' + (me.score || 0) + '</b></div>';
+    } else {
+      var sorted = (R.players || []).slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+      out += '<div class="cf-sec">النتيجة النهائية</div><div class="cf-players">' +
+        sorted.map(function (p, i) {
+          return '<div class="cf-player' + (i === 0 ? ' done' : '') + '"><span class="cf-dot">' + (i + 1) + '</span>' +
+            '<span class="who">' + esc(p.name) + '</span><span class="st">' + (p.score || 0) + ' نقطة</span></div>';
+        }).join('') + '</div>' +
+        '<div style="margin-top:14px"><button class="cf-btn" id="cf-home">غرفة تانية</button></div>';
+    }
+
+    if (st.err) out += '<div class="cf-err">' + esc(st.err) + '</div>';
+    return out + '</div>';
+  }
+
+  function headHTML(name, sub) {
+    return '<div class="cf-head"><button class="cf-back" data-home aria-label="رجوع">→</button>' +
+      '<div class="cf-head-t"><div class="cf-head-n">' + esc(name) + '</div>' +
+      '<div class="cf-head-s">' + esc(sub) + '</div></div></div>';
+  }
+
+  /* ---------------- render + bind ---------------- */
+  function render() {
+    if (!root) return;
+    root.innerHTML = st.view === 'home' ? homeHTML() : roomHTML();
+    if (st.view === 'home') root.scrollTop = 0;
+    bind();
+  }
+
+  function bind() {
+    var el;
+    el = root.querySelector('[data-close]'); if (el) el.onclick = close;
+    el = root.querySelector('[data-home]'); if (el) el.onclick = goHome;
+
+    [].forEach.call(root.querySelectorAll('[data-new]'), function (n) {
+      n.onclick = function () { createRoom(n.getAttribute('data-new')); };
+    });
+    [].forEach.call(root.querySelectorAll('[data-open]'), function (n) {
+      n.onclick = function () { openRoom(n.getAttribute('data-open')); };
+    });
+    var ci = root.querySelector('#cf-code');
+    if (ci) {
+      ci.oninput = function () {
+        st.code = ci.value.replace(/\D/g, '');
+        var b = root.querySelector('#cf-join'); if (b) b.disabled = !st.code;
+      };
+    }
+    var cj = root.querySelector('#cf-join'); if (cj) cj.onclick = joinRoom;
+
+    var inp = root.querySelector('#cf-in');
+    if (inp) {
+      inp.oninput = function () {
+        st.body = inp.value;
+        var b = root.querySelector('#cf-send'); if (b) b.disabled = !inp.value.trim();
+      };
+    }
+    var snd = root.querySelector('#cf-send'); if (snd) snd.onclick = sendAnswer;
+    var stt = root.querySelector('#cf-start'); if (stt) stt.onclick = startGame;
+    var lv = root.querySelector('#cf-leave'); if (lv) lv.onclick = leaveRoom;
+    [].forEach.call(root.querySelectorAll('[data-vote]'), function (n) {
+      n.onclick = function () { vote(n.getAttribute('data-vote')); };
+    });
+    var hm = root.querySelector('#cf-home'); if (hm) hm.onclick = goHome;
+  }
+
+  /* ---------------- actions ---------------- */
+  async function loadRooms() {
+    try { st.rooms = await rpc('game_my_rooms', {}); } catch (e) { st.rooms = []; }
+    if (st.view === 'home') render();
+  }
+  async function createRoom(game) {
+    if (st.busy) return; st.busy = true; st.err = '';
+    try {
+      var apiGame = game === 'truth' ? 'honesty' : game;
+      var r = await rpc('game_create', { p_game: apiGame, p_max_players: 8, p_rounds: 5 });
+      st.room = r.room_id; st.view = 'room'; st.state = null; render();
+      toast('الغرفة اتعملت · كود ' + r.code);
+      await poll();
+    } catch (e) {
+      st.err = e.message;
+      render();
+    }
+    st.busy = false;
+  }
+  async function joinRoom() {
+    if (st.busy || !st.code) return; st.busy = true; st.err = '';
+    try {
+      var r = await rpc('game_join', { p_code: st.code });
+      st.room = r.room_id; st.view = 'room'; st.state = null; render();
+      await poll();
+    } catch (e) { st.err = e.message; render(); }
+    st.busy = false;
+  }
+  async function openRoom(id) { st.room = id; st.view = 'room'; st.err = ''; await poll(); }
+  async function startGame() {
+    try { await rpc('game_start', { p_room: st.room }); await poll(); }
+    catch (e) { st.err = e.message; render(); }
+  }
+  async function leaveRoom() {
+    try { await rpc('game_leave', { p_room: st.room }); } catch (e) {}
+    goHome();
+  }
+  async function sendAnswer() {
+    if (st.busy) return; st.busy = true;
+    try { await rpc('game_submit_answer', { p_room: st.room, p_body: st.body.trim() }); st.body = ''; await poll(); }
+    catch (e) { st.err = e.message; render(); }
+    st.busy = false;
+  }
+  async function vote(id) {
+    try { await rpc('game_vote', { p_room: st.room, p_answer: id }); await poll(); }
+    catch (e) { st.err = e.message; render(); }
+  }
+  async function poll() {
+    if (!st.room) return;
+    try {
+      var s = await rpc('game_state', { p_room: st.room });
+      st.state = s;
+      if (s && s.room && s.room.status === 'finished') st.rounds = (st.rounds || 0);
+      if (st.view === 'room') render();
+    } catch (e) {
+      st.err = e.message;
+      if (/not a member|room not found/i.test(e.raw || '')) { st.view = 'home'; st.room = null; st.state = null; loadRooms(); }
+      render();
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollId = setInterval(function () { if (st.view === 'room' && st.room) poll(); }, 2500);
+    tickId = setInterval(function () {
+      var el = root && root.querySelector('#cf-clock');
+      if (el && st.state && st.state.room && st.state.room.phase_ends_at) el.textContent = mmss(left(st.state.room.phase_ends_at));
+    }, 1000);
+  }
+  function stopPolling() { if (pollId) { clearInterval(pollId); pollId = null; } if (tickId) { clearInterval(tickId); tickId = null; } }
+
+  function goHome() {
+    st.view = 'home'; st.room = null; st.state = null; st.err = ''; st.body = '';
+    render(); loadRooms();
+  }
+
+  /* ---------------- open / close ---------------- */
+  function open() {
+    if (!root) { root = document.createElement('div'); root.id = 'cafe-root'; document.body.appendChild(root); }
+    root.classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+    st.view = 'home'; st.err = '';
+    render(); loadRooms(); startPolling(); ensureKey();
+  }
+  function close() {
+    if (root) root.classList.remove('open');
+    document.documentElement.style.overflow = '';
+    stopPolling();
+  }
+
+  function cafeLink(el) {
+    var a = el && el.closest ? el.closest('a') : null;
+    if (!a) return null;
+    var h = a.getAttribute('href') || '';
+    return /(^#\/cafe$)|(\/cafe\/?$)/.test(h) ? a : null;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var a = cafeLink(ev.target);
+    if (a) { ev.preventDefault(); ev.stopPropagation(); open(); return; }
+    var tab = ev.target && ev.target.closest ? ev.target.closest('.tabbar a, .rail-link') : null;
+    if (tab && root && root.classList.contains('open')) close();
+  }, true);
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && root && root.classList.contains('open')) close();
+  });
+
+  if (/(^|\/)cafe\/?$/.test(location.pathname)) setTimeout(open, 60);
+})();
