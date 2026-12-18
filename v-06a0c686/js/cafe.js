@@ -1,0 +1,765 @@
+/* ================= Café tab — games wired to the live game_* RPCs ================= */
+(function () {
+  if (window.__seshCafe) return;
+  window.__seshCafe = 1;
+
+  var SUPA = 'https://ogiwkiwrjbdmqmgqfyea.supabase.co';
+  var KEY = null, root, toastEl, pollId = null, tickId = null;
+  var st = { view: 'home', room: null, state: null, body: '', err: '', busy: false, tick: 0, code: '', chat: { msgs: [], lastId: '' }, chatBody: '', chatBusy: false, summary: null, floats: [], lastReact: 0, themeOverride: null, quiz: null };
+
+  /* ---------------- api ---------------- */
+  function token() {
+    try { return JSON.parse(localStorage.getItem('sb-ogiwkiwrjbdmqmgqfyea-auth-token') || '{}').access_token || ''; }
+    catch (e) { return ''; }
+  }
+  async function ensureKey() {
+    if (KEY) return KEY;
+    var js = await (await fetch('/mozakra-live/' + (window.__seshVer || '') + '/js/app.js', { cache: 'force-cache' })).text().catch(function () { return ''; });
+    var m = js && js.match(/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9._-]+/);
+    if (m) KEY = m[0];
+    if (!KEY) {
+      var sc = [].slice.call(document.scripts).map(function (s) { return s.src; }).filter(function (s) { return /app\.js/.test(s); })[0];
+      if (sc) {
+        var t2 = await (await fetch(sc, { cache: 'force-cache' })).text();
+        var m2 = t2.match(/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9._-]+/);
+        if (m2) KEY = m2[0];
+      }
+    }
+    return KEY;
+  }
+  async function rpc(name, body) {
+    var k = await ensureKey();
+    var r = await fetch(SUPA + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { apikey: k, Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    });
+    var d = null;
+    try { d = await r.json(); } catch (e) { d = null; }
+    if (!r.ok) {
+      var msg = (d && (d.message || d.error || d.hint)) || 'network';
+      var e2 = new Error(arabicError(msg)); e2.raw = msg; throw e2;
+    }
+    return d;
+  }
+  function arabicError(m) {
+    m = String(m || '');
+    var map = [
+      [/not a member/i, 'انت مش في الغرفة دي'],
+      [/room not found/i, 'الغرفة مش موجودة'],
+      [/room is full/i, 'الغرفة اتملت'],
+      [/game already started/i, 'اللعبة بدأت خلاص'],
+      [/not in writing phase/i, 'مش وقت الكتابة دلوقتي'],
+      [/not in voting phase/i, 'مش وقت التصويت دلوقتي'],
+      [/cannot vote your own answer/i, 'مش ينفع تصوّت لإجابتك'],
+      [/need at least 2 players/i, 'محتاج لاعبين اتنين على الأقل'],
+      [/only the host/i, 'الهوست بس اللي يقدر يعمل ده'],
+      [/room closed/i, 'الغرفة اتقفلت، مفيش رسايل'],
+      [/slow down/i, 'على مهلك، استنى نص ثانية'],
+      [/inactive account/i, 'حسابك مش مفعّل'],
+      [/permission denied|JWT|unauthor/i, 'محتاج تسجل دخول تاني']
+    ];
+    for (var i = 0; i < map.length; i++) if (map[i][0].test(m)) return map[i][1];
+    return 'حصلت مشكلة، جرب تاني';
+  }
+
+  /* ---------------- helpers ---------------- */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(t) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'cf-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = t; toastEl.classList.add('on');
+    clearTimeout(toastEl._t); toastEl._t = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+  }
+  function left(iso) {
+    if (!iso) return 0;
+    return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 1000));
+  }
+  function mmss(s) { var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function pWord(n) {
+    n = Number(n) || 0;
+    if (n === 0) return 'مفيش لاعبين';
+    if (n === 1) return 'لاعب واحد';
+    if (n === 2) return 'لاعبين';
+    if (n <= 10) return n + ' لاعبين';
+    return n + ' لاعب';
+  }
+  function sessWord(n) {
+    n = Number(n) || 0;
+    if (n === 1) return 'جلسة واحدة';
+    if (n === 2) return 'جلستين';
+    if (n <= 10) return n + ' جلسات';
+    return n + ' جلسة';
+  }
+
+  /* ---------------- views ---------------- */
+  function homeHTML() {
+    var s = st.state || {};
+    var rooms = st.rooms || [];
+    return '<div class="cf-wrap">' +
+      '<div class="cf-top"><div><div class="cf-title">الكافيه' + streakBadge() + '</div>' +
+      '<div class="cf-sub">قعدة خفيفة بين جلسة وجلسة</div></div>' +
+      '<button class="cf-x" data-close aria-label="اقفل">✕</button></div>' +
+
+      '<div class="cf-coffee"><div class="cf-coffee-h"><div class="cf-coffee-t">قهوتك النهاردة</div>' +
+      '<div class="cf-coffee-n">' + cups() + ' من 3</div></div>' +
+      '<div class="cf-cups">' + cup(0) + cup(1) + cup(2) + '</div>' +
+      '<div class="cf-coffee-p">كل جلستين = كوباية. ' +
+      (cups() < 3 ? 'فاضل <b>' + sessWord(2 - (rounds() % 2)) + '</b> وتاخد الكوباية الجاية.' : 'وصلت للحد النهاردة، بكرة يبدأ من جديد.') +
+      '</div></div>' +
+
+      '<div class="cf-sec">ألعاب</div>' +
+      '<div class="cf-games">' +
+        '<div class="cf-game a" data-new="hit">' +
+          '<div class="cf-game-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F2C079" stroke-width="1.8" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>' +
+          '<div><div class="cf-game-n">ضربة</div><div class="cf-game-d">سؤال سريع بتايمر، الكل يكتب، وبعدين تصويت</div></div>' +
+          '<div class="cf-game-go">اعمل غرفة ←</div></div>' +
+        '<div class="cf-game b" data-new="truth">' +
+          '<div class="cf-game-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#E9C8E4" stroke-width="1.8" stroke-linecap="round"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/></svg></div>' +
+          '<div><div class="cf-game-n">صراحة</div><div class="cf-game-d">سؤال شخصي كل دور، وإجابات من غير أسماء</div></div>' +
+          '<div class="cf-game-go">اعمل غرفة ←</div></div>' +
+      '</div>' +
+
+      '<div class="cf-sec">غرف مفتوحة دلوقتي</div>' + openRoomsHTML() +
+      leaderboardHTML() +
+
+      '<div class="cf-sec">غرفك</div>' +
+      '<div class="cf-rooms">' + (rooms.length ? rooms.map(function (r) {
+        return '<div class="cf-room" data-open="' + esc(r.id) + '">' +
+          '<div class="cf-room-b"><div class="cf-room-t">' + (gameName(r.game)) + ' · ' + esc(statusAr(r.status)) + '</div>' +
+          '<div class="cf-room-s">' + pWord(r.players) + '</div></div>' +
+          '<div class="cf-room-go">افتح</div></div>';
+      }).join('') : '<div class="cf-empty">مفيش غرف ليك. اعمل واحدة وهتلاقي طلبات انضمام بتيجي عليها.</div>') + '</div>' +
+
+      (st.err ? '<div class="cf-err">' + esc(st.err) + '</div>' : '') +
+      '<div class="cf-note">مفيش أسماء على الإجابات، ومفيش رسايل خاصة، ومفيش طريقة توصل لحد من جوه اللعبة. ' +
+      'أي حد يقدر يدخل أي غرفة، مش لازم من نفس الكلية.</div>' +
+      '</div>';
+  }
+
+  function streakBadge() {
+    var S = st.summary, n = S && S.me ? (S.me.streak || 0) : 0;
+    if (!n) return '';
+    return '<span class="cf-streak" title="أيام على التوالي"><i>🔥</i>' + n + '</span>';
+  }
+  function leaderboardHTML() {
+    var S = st.summary;
+    if (!S) return '';
+    var top = (S.top || []).slice(0, 10), me = S.me || {};
+    var inTop = top.some(function (r) { return r.name === me.name && me.rank && me.rank <= 10; });
+    var rows = top.map(function (r, i) {
+      return '<div class="cf-lb-row' + (i === 0 ? ' first' : '') + '"><span class="cf-lb-r">' + (i + 1) + '</span>' +
+        '<span class="cf-lb-n">' + esc(r.name) + '</span><span class="cf-lb-p">' + r.points + '</span></div>';
+    }).join('');
+    var mine = '<div class="cf-lb-row me"><span class="cf-lb-r">' + (me.rank || '-') + '</span>' +
+      '<span class="cf-lb-n">انت</span><span class="cf-lb-p">' + (me.points || 0) + '</span></div>';
+    return '<div class="cf-sec">متتصدرين الأسبوع</div>' +
+      '<div class="cf-lb">' + rows + (inTop ? '' : '<div class="cf-lb-sep"></div>' + mine) + '</div>' +
+      '<div class="cf-lb-note">الأسبوع بيبدأ الاثنين · نقاطك بتتحدث بعد كل جولة</div>';
+  }
+  function reactionsHTML() {
+    if (!st.state || !st.state.room || st.state.room.status === 'finished') return '';
+    var EMO = ['😂', '🔥', '👏', '❤️', '😮'];
+    return '<div class="cf-react">' + EMO.map(function (e) {
+      return '<button class="cf-react-b" data-emoji="' + e + '" aria-label="' + e + '">' + e + '</button>';
+    }).join('') + '</div>' +
+      '<div class="cf-floats" id="cf-floats">' + (st.floats || []).map(function (f) {
+        return '<span class="cf-float" data-fid="' + esc(f.id) + '">' + f.emoji + '</span>';
+      }).join('') + '</div>';
+  }
+  function sendReact(emoji) {
+    var now = Date.now();
+    if (now - (st.lastReact || 0) < 700) { toast('استنى لحظة بين كل رياكشن'); return; }
+    st.lastReact = now;
+    st.floats = (st.floats || []).slice(-6);
+    st.floats.push({ id: 'f' + now, emoji: emoji });
+    paintFloats();
+    cafeData.react(st.room, emoji).catch(function () {});
+    setTimeout(function () {
+      st.floats = (st.floats || []).filter(function (f) { return f.id !== 'f' + now; });
+      paintFloats();
+    }, 2000);
+  }
+  function paintFloats() {
+    var box = root && root.querySelector('#cf-floats');
+    if (!box) return;
+    box.innerHTML = (st.floats || []).map(function (f) {
+      return '<span class="cf-float" data-fid="' + esc(f.id) + '">' + f.emoji + '</span>';
+    }).join('');
+  }
+
+  var MOCK_ROOMS = [
+    { id: 'm1', game: 'hit', host: 'سندس', players: 3, max: 8, round: 2 },
+    { id: 'm2', game: 'honesty', host: 'يوسف', players: 2, max: 8, round: 1 },
+    { id: 'm3', game: 'hit', host: 'مريم', players: 5, max: 8, round: 1 }
+  ];
+  var MOCK_REQS = [{ id: 'r1', name: 'محمود عبد الرحمن' }, { id: 'r2', name: 'نور' }];
+  function openRoomsHTML() {
+    var list = st.openRooms;
+    if (!list) return '<div class="cf-empty">بيتحمّل…</div>';
+    if (!list.length) return '<div class="cf-empty">مفيش غرف مفتوحة دلوقتي. اعمل واحدة وهتلاقي طلبات انضمام بتيجي عليها.</div>';
+    return '<div class="cf-open">' + list.map(function (r) {
+      var stt = r.my_status || 'none';
+      var btn = stt === 'host' ? '<button class="cf-ask" data-open="' + esc(r.room_id) + '">افتح</button>'
+        : stt === 'member' ? '<button class="cf-ask" data-open="' + esc(r.room_id) + '">ادخل</button>'
+        : stt === 'pending' ? '<button class="cf-ask ghost" disabled>الطلب مرفوع</button>'
+        : '<button class="cf-ask" data-ask="' + esc(r.room_id) + '">اطلب انضمام</button>';
+      return '<div class="cf-open-row"><div class="cf-open-b">' +
+        '<div class="cf-open-t">' + gameName(r.game) + ' · ' + esc(r.host_name || '') + '</div>' +
+        '<div class="cf-open-s">' + pWord(r.players) + (r.max_players ? ' من ' + r.max_players : '') +
+        (r.round ? ' · جولة ' + r.round : '') + '</div></div>' + btn + '</div>';
+    }).join('') + '</div>';
+  }
+  function reqsHTML() {
+    var list = st.reqs || [];
+    if (!list.length) return '';
+    return '<div class="cf-reqs"><div class="cf-sec">طلبات انضمام</div>' + list.map(function (r) {
+      return '<div class="cf-req-row"><div class="cf-req-n">' + esc(r.name || '') + '</div>' +
+        '<div class="cf-req-btns"><button class="cf-req-ok" data-acc="' + esc(r.request_id) + '">قبول</button>' +
+        '<button class="cf-req-no" data-rej="' + esc(r.request_id) + '">رفض</button></div></div>';
+    }).join('') + '</div>';
+  }
+
+  function cup(i) { var on = i < cups(); return '<div class="cf-cup' + (on ? ' on' : '') + '"><b>' + (i + 1) + '</b><i></i></div>'; }
+  function cups() { return Math.min(3, Math.floor(rounds() / 2) + 2); }
+  function rounds() { return st.rounds || 0; }
+  function gameName(g) { return (g === 'truth' || g === 'honesty') ? 'صراحة' : 'ضربة'; }
+  function statusAr(s) {
+    return ({ waiting: 'مستنيين لاعبين', writing: 'بيكتبوا', voting: 'تصويت', reveal: 'كشف', finished: 'خلصت' })[s] || s;
+  }
+
+  function roomHTML() {
+    var S = st.state;
+    if (!S || !S.room) return '<div class="cf-wrap">' + headHTML('الغرفة', 'بيتحمّل…') + '</div>';
+    var R = S.room, me = S.me || {}, ph = R.status;
+    var out = '<div class="cf-wrap">' + headHTML(gameName(R.game),
+      statusAr(ph) + (R.rounds ? ' · جولة ' + (R.current_round || 1) + ' من ' + R.rounds : ''));
+
+    out += '<div class="cf-q"><div class="cf-q-k">' + (ph === 'waiting' ? 'الغرفة' : 'السؤال') + '</div>' +
+      '<div class="cf-q-t">' + (S.round && S.round.question ? esc(S.round.question) : (R.is_host ? 'الغرفة جاهزة — مستني طلبات الانضمام' : 'الغرفة جاهزة — مستني صاحب الغرفة يبدأ')) + '</div>' +
+      '<div class="cf-q-meta"><span>' + pWord(S.player_count) + '</span>' +
+      (S.round && R.phase_ends_at && ph !== 'waiting' && ph !== 'finished'
+        ? '<span class="cf-timer"><i></i><span id="cf-clock">' + mmss(left(R.phase_ends_at)) + '</span></span>' : '') +
+      '</div></div>';
+
+    if (ph === 'waiting') {
+      if (R.is_host) out += reqsHTML();
+      out += '<div class="cf-wait"><div class="cf-wait-t">أي حد يفتح الكافيه هيلاقي غرفتك ويبعتلك طلب انضمام. لما يبقوا اتنين على الأقل، ابدأ.</div>' +
+        '<div class="cf-players">' + (R.players || []).map(function (p) {
+          return '<div class="cf-player' + (p.id === R.host_id ? ' done' : '') + '"><span class="cf-dot">' + (p.id === R.host_id ? '★' : '•') + '</span>' +
+            '<span class="who">' + esc(p.name) + '</span><span class="st">' + (p.id === R.host_id ? 'هوست' : '') + '</span></div>';
+        }).join('') + '</div></div>' +
+        (R.is_host ? '<div style="margin-top:12px"><button class="cf-btn" id="cf-start">ابدأ اللعبة</button></div>'
+                   : '<div class="cf-note">مستنيين الهوست يبدأ.</div>');
+      if (!R.is_host) out += '<div style="margin-top:10px"><button class="cf-btn ghost" id="cf-leave">سيب الغرفة</button></div>';
+    } else if (ph === 'writing') {
+      if (me.answer) {
+        out += '<div class="cf-wait"><div class="cf-wait-t">إجابتك وصلت. مستنيين الباقي (' + (S.answer_count || 0) + '/' + (S.player_count || 0) + ')</div>' +
+          '<div class="cf-players">' + (R.players || []).map(function (p) {
+            return '<div class="cf-player"><span class="cf-dot">•</span><span class="who">' + esc(p.name) + '</span><span class="st">' + (p.score || 0) + ' نقطة</span></div>';
+          }).join('') + '</div></div>';
+      } else {
+        out += '<div class="cf-answer"><textarea class="cf-in" id="cf-in" maxlength="140" placeholder="اكتب إجابتك…">' + esc(st.body) + '</textarea>' +
+          '<button class="cf-btn" id="cf-send"' + (st.body.trim() ? '' : ' disabled') + '>ابعت إجابتك</button></div>';
+      }
+    } else if (ph === 'voting') {
+      var ans = S.answers || [];
+      out += '<div class="cf-sec">إجابات من غير أسماء — صوّت لواحدة</div><div class="cf-cards">' +
+        ans.map(function (a) {
+          return '<div class="cf-card' + (me.has_voted ? ' voted' : '') + '"><span class="num">•</span><span class="txt">' + esc(a.body) + '</span>' +
+            (me.has_voted ? '' : '<button class="vote" data-vote="' + esc(a.id) + '">صوّت</button>') + '</div>';
+        }).join('') + '</div>' +
+        (me.has_voted ? '<div class="cf-note">صوتك اتسجل. مستنيين الباقي.</div>' : '');
+    } else if (ph === 'reveal') {
+      var an = S.answers || [];
+      out += '<div class="cf-sec">الكشف</div><div class="cf-cards">' +
+        an.map(function (a) {
+          return '<div class="cf-card reveal"><span class="num">•</span><span class="txt">' + esc(a.body) +
+            '<span class="name">' + (a.author ? esc(a.author) + ' · ' : '') + (a.votes || 0) + ' صوت</span></span></div>';
+        }).join('') + '</div>' +
+        '<div class="cf-score">نقاطك: <b style="color:var(--c-amber2)">' + (me.score || 0) + '</b></div>';
+    } else {
+      var sorted = (R.players || []).slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+      out += '<div class="cf-sec">النتيجة النهائية</div><div class="cf-players">' +
+        sorted.map(function (p, i) {
+          return '<div class="cf-player' + (i === 0 ? ' done' : '') + '"><span class="cf-dot">' + (i + 1) + '</span>' +
+            '<span class="who">' + esc(p.name) + '</span><span class="st">' + (p.score || 0) + ' نقطة</span></div>';
+        }).join('') + '</div>' +
+        '<div style="margin-top:14px"><button class="cf-btn" id="cf-home">غرفة تانية</button></div>';
+    }
+
+    out += reactionsHTML();
+    out += chatHTML();
+    if (st.err) out += '<div class="cf-err">' + esc(st.err) + '</div>';
+    return out + '</div>';
+  }
+
+  function headHTML(name, sub) {
+    return '<div class="cf-head"><button class="cf-back" data-home aria-label="رجوع">→</button>' +
+      '<div class="cf-head-t"><div class="cf-head-n">' + esc(name) + '</div>' +
+      '<div class="cf-head-s">' + esc(sub) + '</div></div></div>';
+  }
+
+  /* ---------------- café data layer: ONE place to wire the real RPCs ----------------
+     Nothing here invents a function name. When the DB agent reports the real names and
+     shapes, only the three bodies below change; the UI reads the shapes it already uses.
+       summary() -> { me:{points,rank,streak,best}, top:[{name,points}] }   (top = up to 10, best first)
+       react(room, emoji) -> void
+       reactions(room) -> [{id, emoji}]   (rows the UI has not shown yet)
+  ------------------------------------------------------------------------------- */
+  var MOCK_SUMMARY = {
+    me: { points: 320, rank: 14, streak: 4, best: 9 },
+    top: [
+      { name: 'سندس', points: 940 }, { name: 'يوسف', points: 880 }, { name: 'مريم', points: 815 },
+      { name: 'أحمد', points: 760 }, { name: 'نور', points: 702 }, { name: 'محمود', points: 655 },
+      { name: 'هبة', points: 610 }, { name: 'كريم', points: 575 }, { name: 'سلمى', points: 530 },
+      { name: 'عمر', points: 488 }
+    ]
+  };
+  var cafeData = {
+    async summary() { return await rpc('game_stats', {}); },
+    async openRooms() { return await rpc('game_open_rooms', {}); },
+    async requestJoin(room) { return await rpc('game_request_join', { p_room: room }); },
+    async requests(room) { return await rpc('game_room_requests', { p_room: room }); },
+    async respond(id, accept) { return await rpc('game_respond_request', { p_request: id, p_accept: !!accept }); }
+  };
+
+  /* ---------------- ضربة quiz: data layer + local demo engine ----------------
+     Same rule as cafeData: no invented RPC names. When the DB agent reports the real
+     functions, only these bodies change; the screens already read these shapes.
+       start(room)  -> state
+       state(room)  -> state
+       submit(room, text) -> state
+       next(room)   -> state
+     state = { phase:'question'|'submitted'|'closed'|'ranking', index, total,
+               prompt, ends_at (ISO), submitted, verdict:'correct'|'wrong'|null,
+               points, right_answer, total_points, ranking:[{name,points}] }
+  ------------------------------------------------------------------------- */
+  var QUIZ_MOCK = [
+    { q: 'أكبر عضو في الخلية؟', a: ['النواة', 'نواة', 'nucleus'] },
+    { q: 'العملية اللي النبتة بتصنع بيها غذاءها؟', a: ['البناء الضوئي', 'التمثيل الضوئي', 'photosynthesis'] },
+    { q: 'وحدة بناء الجهاز العصبي؟', a: ['الخلية العصبية', 'العصبون', 'neuron'] }
+  ];
+  function normQuiz(v) {
+    return String(v || '').trim().toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/\s+/g, ' ');
+  }
+  var darbaData = {
+    start: function (room) { return rpc('quiz_start', { p_room: room }); },
+    state: function (room) { return rpc('quiz_state', { p_room: room }); },
+    answer: function (room, option) { return rpc('quiz_answer', { p_room: room, p_option: option }); },
+    next: function (room) { return rpc('quiz_next_round', { p_room: room }); }
+  };
+  var QDEMO = [
+    { prompt: 'أكبر عضو في الخلية؟', cat: 'أحياء', options: ['النواة', 'الميتوكوندريا', 'الرايبوسوم', 'الغشاء'], correct: 0 },
+    { prompt: 'العملية اللي النبتة بتصنع بيها غذاءها؟', cat: 'أحياء', options: ['التنفس', 'البناء الضوئي', 'الانتشار', 'التخمر'], correct: 1 },
+    { prompt: 'وحدة بناء الجهاز العصبي؟', cat: 'أحياء', options: ['الخلية العصبية', 'الدم', 'العضلة', 'الجلد'], correct: 0 }
+  ];
+  function qdemoStart() {
+    st.qdemo = { i: 0, phase: 'live', picked: null, endsAt: Date.now() + 20000, score: 0 };
+    return st.qdemo;
+  }
+  function qdemoPick(idx) {
+    var D = st.qdemo; if (!D || D.phase !== 'live') return;
+    D.picked = idx; D.phase = 'waiting';
+    var ok = idx === QDEMO[D.i].correct;
+    D._ok = ok; D._pts = ok ? 100 + Math.round(Math.max(0, D.endsAt - Date.now()) / 1000) * 2 : 0;
+    render();
+    setTimeout(function () {
+      var Z = st.qdemo; if (!Z || Z.phase !== 'waiting') return;
+      Z.phase = 'reveal'; Z.score = (Z.score || 0) + (Z._pts || 0);
+      render();
+      setTimeout(function () {
+        var Y = st.qdemo; if (!Y || Y.phase !== 'reveal') return;
+        if (Y.i + 1 < QDEMO.length) { Y.i++; Y.phase = 'live'; Y.picked = null; Y.endsAt = Date.now() + 20000; }
+        else { Y.phase = 'ranking'; }
+        render();
+      }, 3200);
+    }, 3000);
+  }
+
+  function quizClockLeft() {
+    var Q = st.quiz; if (!Q || !Q.ends_at) return 0;
+    return Math.max(0, new Date(Q.ends_at).getTime() - Date.now());
+  }
+  function quizHTML() {
+    var Q = st.qstate;
+    if (!Q || !Q.room) return '<div class="cf-wrap">' + headHTML('ضربة', 'بيتحمّل…') + '</div>';
+    var R = Q.room, q = Q.question, me = Q.me || {}, rv = Q.reveal, rk = Q.ranking;
+    var out = '<div class="cf-wrap">' + headHTML('ضربة', 'جولة ' + (R.round_no || 1) +
+      (q ? ' · سؤال ' + q.position + ' من ' + q.total : '') + ' · نقاطك ' + (me.score || 0));
+
+    if (R.status === 'waiting') {
+      out += '<div class="cf-wait"><div class="cf-wait-t">' + pWord(R.player_count) + ' في الغرفة. ' +
+        (R.is_host ? 'ابدأ لما يبقوا اتنين على الأقل.' : 'مستنيين الهوست يبدأ.') + '</div></div>';
+      if (R.is_host) out += '<div style="margin-top:12px"><button class="cf-btn" id="cf-qstart">ابدأ الجولة</button></div>';
+      return out + '</div>';
+    }
+
+    /* ---- reveal: last question with the right option and everyone's pick ---- */
+    if (rv && rv.last_question) {
+      var LQ = rv.last_question, opts = LQ.options || [];
+      out += '<div class="cf-q"><div class="cf-q-k">الكشف</div><div class="cf-q-t">' + esc(LQ.prompt) + '</div></div>';
+      out += '<div class="cf-opts">' + opts.map(function (o, idx) {
+        var cls = 'cf-opt';
+        if (idx === LQ.correct_index) cls += ' correct';
+        else if (me.picked === idx) cls += ' wrong';
+        return '<button class="' + cls + '" disabled><span class="k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span>' +
+          '<span class="t">' + esc(o) + '</span>' +
+          (idx === LQ.correct_index ? '<span class="mk">✓</span>' : '') +
+          (me.picked === idx && idx !== LQ.correct_index ? '<span class="mk no">✕</span>' : '') + '</button>';
+      }).join('') + '</div>';
+      out += '<div class="cf-sec">مين جاوب إيه</div><div class="cf-players">' + (LQ.picks || []).map(function (pk) {
+        return '<div class="cf-player"><span class="cf-dot">' + (pk.is_correct ? '✓' : '✕') + '</span>' +
+          '<span class="who">' + esc(pk.name || '') + '</span><span class="st">' + esc(opts[pk.picked] || '—') + '</span></div>';
+      }).join('') + '</div>';
+      if (rk && rk.length) {
+        out += '<div class="cf-sec">ترتيب الجولة</div><div class="cf-players">' + rk.map(function (r, i2) {
+          return '<div class="cf-player' + (i2 === 0 ? ' done' : '') + '"><span class="cf-dot">' + (i2 + 1) + '</span>' +
+            '<span class="who">' + esc(r.name || '') + '</span><span class="st">' + (r.score || 0) + ' نقطة</span></div>';
+        }).join('') + '</div>';
+      }
+      if (R.is_host) out += '<div style="margin-top:14px"><button class="cf-btn" id="cf-again">جولة تانية</button></div>';
+      else out += '<div class="cf-note">مستنيين الهوست يبدأ جولة تانية.</div>';
+      return out + '</div>';
+    }
+
+    if (!q) return out + '<div class="cf-note">بيتحمّل السؤال…</div></div>';
+
+    var left = Math.max(0, Math.ceil((new Date(q.ends_at).getTime() - Date.now()) / 1000));
+    out += '<div class="cf-q"><div class="cf-q-k">' + esc(q.category || 'السؤال') + '</div>' +
+      '<div class="cf-q-t">' + esc(q.prompt) + '</div>' +
+      '<div class="cf-q-meta"><span>' + (q.answered || 0) + '/' + (q.players || 0) + ' جاوبوا</span>' +
+      '<span class="cf-timer"><i></i><span id="cf-qclock">' + mmss(left) + '</span></span></div></div>';
+
+    var opts2 = q.options || [];
+    out += '<div class="cf-opts">' + opts2.map(function (o, idx) {
+      var cls = 'cf-opt';
+      if (me.picked === idx) cls += ' picked';
+      var dis = (me.answered || me.picked !== null && me.picked !== undefined) ? ' disabled' : '';
+      return '<button class="' + cls + '" data-opt="' + idx + '"' + dis + '>' +
+        '<span class="k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="t">' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+
+    if (me.answered) out += '<div class="cf-note">تم اختيارك. مستنيين السؤال يقفل…</div>';
+    return out + '</div>';
+  }
+
+  /* ---------------- room chat (game_chat_*) ---------------- */
+  function bidi(v) {
+    var f = window.__seshBidi;
+    return f ? f(v) : esc(v);
+  }
+  function chatHTML() {
+    var S = st.state, R = S && S.room, ph = R && R.status;
+    if (!R || ph === 'finished') return '';
+    var msgs = st.chat.msgs || [];
+    var list = msgs.length ? msgs.map(function (m) {
+      return '<div class="cf-msg' + (m.mine ? ' mine' : '') + '">' +
+        '<div class="cf-msg-n">' + esc(m.name || '') + '</div>' +
+        '<div class="cf-msg-b">' + bidi(m.body) + '</div>' +
+        (m.mine ? '<button class="cf-msg-x" data-del-msg="' + esc(m.id) + '" aria-label="امسح">×</button>' : '') +
+        '</div>';
+    }).join('') : '<div class="cf-chat-empty">لسه مفيش كلام. ابدأ انت.</div>';
+    return '<div class="cf-chat"><div class="cf-chat-h">الشات</div>' +
+      '<div class="cf-chat-list" id="cf-chat-list">' + list + '</div>' +
+      '<div class="cf-chat-form"><input class="cf-chat-in" id="cf-chat-in" maxlength="500" placeholder="اكتب رسالة…" value="' + esc(st.chatBody || '') + '">' +
+      '<button class="cf-chat-send" id="cf-chat-send"' + (st.chatBusy ? ' disabled' : '') + '>إرسال</button></div></div>';
+  }
+  async function loadChat(force) {
+    if (!st.room) return;
+    try {
+      var d = await rpc('game_chat_page', { p_room: st.room, p_limit: 50 });
+      var msgs = (d && d.messages) || [];
+      var last = msgs.length ? msgs[msgs.length - 1].id : '';
+      if (force || last !== (st.chat.lastId || '') || msgs.length !== (st.chat.msgs || []).length) {
+        st.chat.msgs = msgs; st.chat.lastId = last;
+        paintChat();
+      }
+    } catch (e) { /* chat is secondary: never break the game screen */ }
+  }
+  function paintChat() {
+    var list = root && root.querySelector('#cf-chat-list');
+    if (!list) return;
+    var box = root.querySelector('.cf-chat-list');
+    var atBottom = box ? (box.scrollHeight - box.scrollTop - box.clientHeight < 40) : true;
+    var msgs = st.chat.msgs || [];
+    list.innerHTML = msgs.length ? msgs.map(function (m) {
+      return '<div class="cf-msg' + (m.mine ? ' mine' : '') + '">' +
+        '<div class="cf-msg-n">' + esc(m.name || '') + '</div>' +
+        '<div class="cf-msg-b">' + bidi(m.body) + '</div>' +
+        (m.mine ? '<button class="cf-msg-x" data-del-msg="' + esc(m.id) + '" aria-label="امسح">×</button>' : '') +
+        '</div>';
+    }).join('') : '<div class="cf-chat-empty">لسه مفيش كلام. ابدأ انت.</div>';
+    if (atBottom) list.scrollTop = list.scrollHeight;
+    [].forEach.call(list.querySelectorAll('[data-del-msg]'), function (b) {
+      b.onclick = function () { delChat(b.getAttribute('data-del-msg')); };
+    });
+  }
+  async function sendChat() {
+    var v = (st.chatBody || '').trim();
+    if (!v || st.chatBusy) return;
+    st.chatBusy = true;
+    try {
+      await rpc('game_chat_send', { p_room: st.room, p_body: v });
+      st.chatBody = ''; st.err = '';
+      await loadChat(true);
+      var i = root.querySelector('#cf-chat-in'); if (i) i.value = '';
+    } catch (e) { st.err = e.message; render(); }
+    st.chatBusy = false;
+  }
+  async function delChat(id) {
+    try { await rpc('game_chat_delete', { p_room: st.room, p_message: id }); await loadChat(true); }
+    catch (e) { st.err = e.message; render(); }
+  }
+
+  /* ---------------- render + bind ---------------- */
+  function render() {
+    if (!root) return;
+    applyTheme();
+    root.innerHTML = st.view === 'home' ? homeHTML() : (st.view === 'quiz' ? quizHTML() : roomHTML());
+    if (st.view === 'home') root.scrollTop = 0;
+    bind();
+  }
+
+  function bind() {
+    var el;
+    el = root.querySelector('[data-close]'); if (el) el.onclick = close;
+    el = root.querySelector('[data-home]'); if (el) el.onclick = goHome;
+
+    var qa = root.querySelector('#cf-again');
+    if (qa) qa.onclick = async function () {
+      qa.disabled = true;
+      try { await darbaData.next(st.room); await loadQuiz(); } catch (e) { st.err = e.message; render(); }
+    };
+    [].forEach.call(root.querySelectorAll('[data-opt]'), function (b) {
+      b.onclick = async function () {
+        b.disabled = true;
+        try { await darbaData.answer(st.room, Number(b.getAttribute('data-opt'))); await loadQuiz(); }
+        catch (e) { st.err = e.message; render(); }
+      };
+    });
+    [].forEach.call(root.querySelectorAll('[data-new]'), function (n) {
+      n.onclick = function () { createRoom(n.getAttribute('data-new')); };
+    });
+    [].forEach.call(root.querySelectorAll('[data-open]'), function (n) {
+      n.onclick = function () { openRoom(n.getAttribute('data-open')); };
+    });
+    var cin = root.querySelector('#cf-chat-in');
+    if (cin) {
+      cin.oninput = function () { st.chatBody = cin.value; };
+      cin.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); sendChat(); } };
+    }
+    var cs = root.querySelector('#cf-chat-send');
+    if (cs) cs.onclick = function () { sendChat(); };
+    [].forEach.call(root.querySelectorAll('[data-del-msg]'), function (b) {
+      b.onclick = function () { delChat(b.getAttribute('data-del-msg')); };
+    });
+    [].forEach.call(root.querySelectorAll('[data-emoji]'), function (b) {
+      b.onclick = function () { sendReact(b.getAttribute('data-emoji')); };
+    });
+    [].forEach.call(root.querySelectorAll('[data-ask]'), function (b) {
+      b.onclick = async function () {
+        b.disabled = true;
+        try { await cafeData.requestJoin(b.getAttribute('data-ask')); toast('الطلب اتبعت لصاحب الغرفة'); await loadRooms(); }
+        catch (e) { st.err = e.message; render(); }
+      };
+    });
+    [].forEach.call(root.querySelectorAll('[data-acc],[data-rej]'), function (b) {
+      b.onclick = async function () {
+        var acc = b.hasAttribute('data-acc');
+        try {
+          await cafeData.respond(acc ? b.getAttribute('data-acc') : b.getAttribute('data-rej'), acc);
+          var row = b.closest('.cf-req-row'); if (row) row.style.display = 'none';
+          toast(acc ? 'اتقبل' : 'اترفض');
+        } catch (e) { st.err = e.message; render(); }
+      };
+    });
+    var ci = root.querySelector('#cf-code');
+    if (ci) {
+      ci.oninput = function () {
+        ci.value = ci.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        st.code = ci.value;
+        var b = root.querySelector('#cf-join'); if (b) b.disabled = !st.code;
+      };
+    }
+    var cj = root.querySelector('#cf-join'); if (cj) cj.onclick = joinRoom;
+
+    var inp = root.querySelector('#cf-in');
+    if (inp) {
+      inp.oninput = function () {
+        st.body = inp.value;
+        var b = root.querySelector('#cf-send'); if (b) b.disabled = !inp.value.trim();
+      };
+    }
+    var snd = root.querySelector('#cf-send'); if (snd) snd.onclick = sendAnswer;
+    var stt = root.querySelector('#cf-start'); if (stt) stt.onclick = startGame;
+    var lv = root.querySelector('#cf-leave'); if (lv) lv.onclick = leaveRoom;
+    [].forEach.call(root.querySelectorAll('[data-vote]'), function (n) {
+      n.onclick = function () { vote(n.getAttribute('data-vote')); };
+    });
+    var hm = root.querySelector('#cf-home'); if (hm) hm.onclick = goHome;
+  }
+
+  /* ---------------- actions ---------------- */
+  async function loadSummary() {
+    try {
+      var d = await cafeData.summary() || {};
+      var me = d.me || {};
+      st.summary = {
+        me: { points: me.points_week || 0, rank: me.rank_week || 0, streak: me.streak_current || 0, best: me.streak_longest || 0, inTop: !!me.in_top },
+        top: (d.top || []).map(function (r) { return { name: r.name || '', points: r.points || 0, is_me: !!r.is_me }; })
+      };
+    } catch (e) { st.summary = null; }
+    if (st.view === 'home') render();
+  }
+  async function loadRooms() {
+    try { st.rooms = await rpc('game_my_rooms', {}); } catch (e) { st.rooms = []; }
+    try { st.openRooms = await cafeData.openRooms(); } catch (e) { st.openRooms = []; }
+    if (st.view === 'home') render();
+  }
+  async function createRoom(game) {
+    if (st.busy) return; st.busy = true; st.err = '';
+    try {
+      var apiGame = game === 'truth' ? 'honesty' : (game === 'hit' ? 'quiz' : game);
+      var r = await rpc('game_create', { p_game: apiGame, p_max_players: 8, p_rounds: 5 });
+      st.room = r.room_id; st.view = 'room'; st.state = null; render();
+      toast('الغرفة اتعملت');
+      await poll();
+    } catch (e) {
+      st.err = e.message;
+      render();
+    }
+    st.busy = false;
+  }
+  async function joinRoom() {
+    if (st.busy || !st.code) return; st.busy = true; st.err = '';
+    try {
+      var r = await rpc('game_join', { p_code: st.code });
+      st.room = r.room_id; st.view = 'room'; st.state = null; render();
+      await poll();
+    } catch (e) { st.err = e.message; render(); }
+    st.busy = false;
+  }
+  async function openRoom(id) { st.room = id; st.view = 'room'; st.err = ''; await poll(); }
+  async function startGame() {
+    try { await rpc('game_start', { p_room: st.room }); await poll(); }
+    catch (e) { st.err = e.message; render(); }
+  }
+  async function leaveRoom() {
+    try { await rpc('game_leave', { p_room: st.room }); } catch (e) {}
+    goHome();
+  }
+  async function sendAnswer() {
+    if (st.busy) return; st.busy = true;
+    try { await rpc('game_submit_answer', { p_room: st.room, p_body: st.body.trim() }); st.body = ''; await poll(); }
+    catch (e) { st.err = e.message; render(); }
+    st.busy = false;
+  }
+  async function vote(id) {
+    try { await rpc('game_vote', { p_room: st.room, p_answer: id }); await poll(); }
+    catch (e) { st.err = e.message; render(); }
+  }
+  async function poll() {
+    if (!st.room) return;
+    try {
+      var s = await rpc('game_state', { p_room: st.room });
+      st.state = s;
+      if (s && s.room && s.room.status === 'finished') st.rounds = (st.rounds || 0);
+      if (st.view === 'room') {
+        var __R = s && s.room;
+        if (__R && __R.status === 'waiting' && __R.is_host) {
+          try { st.reqs = await cafeData.requests(st.room) || []; } catch (e) { st.reqs = []; }
+        }
+        render(); loadChat();
+      }
+    } catch (e) {
+      st.err = e.message;
+      if (/not a member|room not found/i.test(e.raw || '')) { st.view = 'home'; st.room = null; st.state = null; loadRooms(); }
+      render();
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollId = setInterval(function () { if (st.view === 'room' && st.room) poll(); }, 2500);
+    tickId = setInterval(function () {
+      var qc = root && root.querySelector('#cf-qclock');
+      var __q = st.qstate && st.qstate.question;
+      if (qc && __q && __q.ends_at) qc.textContent = mmss(Math.max(0, Math.ceil((new Date(__q.ends_at).getTime() - Date.now()) / 1000)));
+      var el = root && root.querySelector('#cf-clock');
+      if (el && st.state && st.state.room && st.state.room.phase_ends_at) el.textContent = mmss(left(st.state.room.phase_ends_at));
+    }, 1000);
+  }
+  function stopPolling() { if (pollId) { clearInterval(pollId); pollId = null; } if (tickId) { clearInterval(tickId); tickId = null; } }
+
+  function goHome() {
+    st.view = 'home'; st.room = null; st.state = null; st.err = ''; st.body = '';
+    render(); loadRooms();
+  }
+
+  /* ---------------- open / close ---------------- */
+  function appIsDark() {
+    try {
+      var bg = getComputedStyle(document.body).backgroundColor || '';
+      var m = bg.match(/\d+(\.\d+)?/g);
+      if (m && m.length >= 3) {
+        var lum = 0.2126 * +m[0] + 0.7152 * +m[1] + 0.0722 * +m[2];
+        return lum < 128;
+      }
+    } catch (e) {}
+    return true;
+  }
+  function applyTheme() {
+    if (!root) return;
+    var v = st.themeOverride || (appIsDark() ? 'b' : 'a');
+    if (root.getAttribute('data-cf') === v) return;
+    root.setAttribute('data-cf', v);
+    root.classList.remove('cf-a', 'cf-b');
+    root.classList.add('cf-' + v);
+    document.documentElement.setAttribute('data-cafe', v);
+  }
+  function open() {
+    if (!root) { root = document.createElement('div'); root.id = 'cafe-root'; document.body.appendChild(root); }
+    root.classList.add('open');
+    applyTheme();
+    document.documentElement.setAttribute('data-cafe-on','1');
+    /* test hook only: no user-facing switch, the café follows the app theme */
+    window.__seshCafeTheme = function (v) { st.themeOverride = v || null; applyTheme(); };
+    document.documentElement.style.overflow = 'hidden';
+    st.view = 'home'; st.err = '';
+    render(); loadRooms(); loadSummary(); startPolling(); ensureKey();
+  }
+  function close() {
+    if (root) root.classList.remove('open');
+    document.documentElement.removeAttribute('data-cafe'); document.documentElement.removeAttribute('data-cafe-on');
+    document.documentElement.style.overflow = '';
+    stopPolling();
+  }
+
+  function cafeLink(el) {
+    var a = el && el.closest ? el.closest('a') : null;
+    if (!a) return null;
+    var h = a.getAttribute('href') || '';
+    return /(^#\/cafe$)|(\/cafe\/?$)/.test(h) ? a : null;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var a = cafeLink(ev.target);
+    if (a) { ev.preventDefault(); ev.stopPropagation(); open(); return; }
+    var tab = ev.target && ev.target.closest ? ev.target.closest('.tabbar a, .rail-link') : null;
+    if (tab && root && root.classList.contains('open')) close();
+  }, true);
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && root && root.classList.contains('open')) close();
+  });
+
+  if (/(^|\/)cafe\/?$/.test(location.pathname)) setTimeout(open, 60);
+})();
