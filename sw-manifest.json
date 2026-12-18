@@ -1,17 +1,17 @@
 {
- "version": "v-4ed18d7d",
- "built_at": "2026-12-18T17:49:15.367694Z",
+ "version": "v-c44a1783",
+ "built_at": "2026-12-18T17:50:26.682768Z",
  "assets": [
   "./",
   "./index.html",
   "./lines.json",
   "./404.html",
-  "./v-4ed18d7d/js/app.js",
-  "./v-4ed18d7d/css/app.css",
-  "./v-4ed18d7d/js/cafe.js",
-  "./v-4ed18d7d/css/cafe.css",
-  "./v-4ed18d7d/js/vendor/supabase.js",
-  "./v-4ed18d7d/fonts/NotoNaskhArabic-arabic.woff2",
-  "./v-4ed18d7d/fonts/NotoNaskhArabic-latin.woff2"
+  "./v-c44a1783/js/app.js",
+  "./v-c44a1783/css/app.css",
+  "./v-c44a1783/js/cafe.js",
+  "./v-c44a1783/css/cafe.css",
+  "./v-c44a1783/js/vendor/supabase.js",
+  "./v-c44a1783/fonts/NotoNaskhArabic-arabic.woff2",
+  "./v-c44a1783/fonts/NotoNaskhArabic-latin.woff2"
  ]
 }
