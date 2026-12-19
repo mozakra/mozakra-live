@@ -293,3 +293,9 @@ body.in-room .jump-latest{bottom:calc(64px + env(safe-area-inset-bottom,0px))!im
 .dm-av{transition:background .2s ease}
 @keyframes dmSheetIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes dmMenuIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+
+/* profile avatar header */
+.prof-hd{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.prof-av{width:62px;height:62px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,.18);font-weight:800;font-size:24px;line-height:1}
+.prof-av img{width:100%;height:100%;object-fit:cover;display:block}
+.prof-hn{font-weight:800;font-size:16px}
