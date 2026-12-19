@@ -157,3 +157,38 @@ body.in-room .jump-latest{bottom:calc(64px + env(safe-area-inset-bottom,0px))!im
 /* بانل الريأكتات على الموبايل: جوه الشاشة + لفّ بدل القطع */
 .rx-menu{max-width:calc(100vw - 24px)}
 .rx-row{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 36px)}
+
+/* ================= المحادثات + الأصدقاء (rev62) ================= */
+.dm-page{display:flex;flex-direction:column;gap:4px}
+.dm-top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;border-bottom:1px solid var(--hair)}
+.dm-back{width:34px;height:34px;border-radius:11px;border:1px solid var(--hair);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-size:16px;flex:0 0 auto}
+.dm-top-b{min-width:0;flex:1}
+.dm-top-n{font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-seen{font-size:11.5px;color:var(--muted);margin-top:1px}
+.dm-body{display:flex;flex-direction:column;gap:6px;padding:10px 0 14px;min-height:52vh;max-height:calc(100vh - 220px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dm-day{align-self:center;font-size:11px;color:var(--muted);background:var(--surface-2);padding:3px 10px;border-radius:999px;margin:8px 0 4px}
+.dm-msg{max-width:78%;padding:7px 11px 5px;border-radius:16px;border-end-start-radius:5px;background:var(--surface-2);color:var(--ink);font-size:15px;line-height:1.5;align-self:flex-start}
+.dm-msg.mine{align-self:flex-end;background:var(--lemon);color:var(--on-lemon);border-end-start-radius:16px;border-end-end-radius:5px}
+.dm-txt{overflow-wrap:anywhere;white-space:pre-wrap}
+.dm-t{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:10px;opacity:.62;margin-top:2px}
+.dm-tick{font-size:11px;letter-spacing:-1px}
+.dm-tick.read{color:#1B6B2E;opacity:1}
+.dm-form{display:flex;gap:8px;align-items:center;padding:8px 0 2px;position:sticky;bottom:0;background:var(--bg)}
+.dm-inp{flex:1;height:44px;border-radius:14px;border:1px solid var(--hair);background:var(--surface-2);color:var(--ink);padding:0 14px;font:inherit;font-size:15px}
+.dm-inp:focus{outline:none;border-color:var(--lemon)}
+.dm-send{width:44px;height:44px;border-radius:14px;border:0;background:var(--lemon);color:var(--on-lemon);font-size:18px;font-weight:800;cursor:pointer;flex:0 0 auto}
+.dm-row{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:14px;border:1px solid var(--hair);margin-bottom:8px;text-decoration:none;color:var(--ink);background:var(--surface-2)}
+.dm-row:active{transform:scale(.995)}
+.dm-av{width:38px;height:38px;border-radius:50%;background:var(--bg);border:1px solid var(--hair);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:0 0 auto}
+.dm-row-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dm-row-n{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-row-m{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-row-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+.dm-row-t{font-size:11px;color:var(--muted)}
+.dm-badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--lemon);color:var(--on-lemon);font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.fr-row{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--hair);margin-bottom:8px;background:var(--surface-2)}
+.dm-act{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.dm-search{margin:6px 0 10px}
+.dm-search .inp{width:100%;height:44px;border-radius:14px;border:1px solid var(--hair);background:var(--surface-2);color:var(--ink);padding:0 14px;font:inherit;font-size:15px}
+.tabbar .tab span{font-size:10.5px}
+.tabbar .tab svg{width:20px;height:20px}
