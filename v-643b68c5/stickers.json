@@ -118,5 +118,45 @@
  {
   "id": "cat",
   "name": "قطة"
+ },
+ {
+  "id": "baby_laugh",
+  "name": "بيبي بيضحك"
+ },
+ {
+  "id": "baby_cry",
+  "name": "بيبي بيعيط"
+ },
+ {
+  "id": "baby_wow",
+  "name": "بيبي مستغرب"
+ },
+ {
+  "id": "baby_sleep",
+  "name": "بيبي نايم"
+ },
+ {
+  "id": "baby_eat",
+  "name": "بيبي بياكل"
+ },
+ {
+  "id": "kid_annoyed",
+  "name": "طفل بغيظ"
+ },
+ {
+  "id": "kid_wave",
+  "name": "طفل بيلوّح"
+ },
+ {
+  "id": "kid_play",
+  "name": "طفل بيلعب"
+ },
+ {
+  "id": "baby_think",
+  "name": "بيبي بيفكر"
+ },
+ {
+  "id": "kid_laugh",
+  "name": "طفل بيضحك بصوت"
  }
 ]
