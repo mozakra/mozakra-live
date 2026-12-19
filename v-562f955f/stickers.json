@@ -1,0 +1,162 @@
+[
+ {
+  "id": "turkish_coffee",
+  "name": "قهوة تركي"
+ },
+ {
+  "id": "tea",
+  "name": "شاي"
+ },
+ {
+  "id": "iced_coffee",
+  "name": "آيس كوفي"
+ },
+ {
+  "id": "mango_juice",
+  "name": "عصير مانجو"
+ },
+ {
+  "id": "water",
+  "name": "مياه"
+ },
+ {
+  "id": "koshary",
+  "name": "كشري"
+ },
+ {
+  "id": "foul",
+  "name": "فول"
+ },
+ {
+  "id": "pizza",
+  "name": "بيتزا"
+ },
+ {
+  "id": "burger",
+  "name": "برجر"
+ },
+ {
+  "id": "ice_cream",
+  "name": "آيس كريم"
+ },
+ {
+  "id": "watermelon",
+  "name": "بطيخ"
+ },
+ {
+  "id": "chocolate",
+  "name": "شوكولاتة"
+ },
+ {
+  "id": "grilled_corn",
+  "name": "ذرة مشوي"
+ },
+ {
+  "id": "book",
+  "name": "كتاب"
+ },
+ {
+  "id": "pencil",
+  "name": "قلم"
+ },
+ {
+  "id": "laptop",
+  "name": "لابتوب"
+ },
+ {
+  "id": "notebook",
+  "name": "نوتة"
+ },
+ {
+  "id": "keyboard",
+  "name": "كيبورد"
+ },
+ {
+  "id": "headphones",
+  "name": "هيدفونز"
+ },
+ {
+  "id": "desk_lamp",
+  "name": "مصباح مكتب"
+ },
+ {
+  "id": "clock",
+  "name": "ساعة"
+ },
+ {
+  "id": "phone",
+  "name": "موبايل"
+ },
+ {
+  "id": "bag",
+  "name": "شنطة"
+ },
+ {
+  "id": "glasses",
+  "name": "نظارة"
+ },
+ {
+  "id": "keys",
+  "name": "مفاتيح"
+ },
+ {
+  "id": "car",
+  "name": "عربية"
+ },
+ {
+  "id": "building",
+  "name": "عمارة"
+ },
+ {
+  "id": "sea",
+  "name": "بحر"
+ },
+ {
+  "id": "sun",
+  "name": "شمس"
+ },
+ {
+  "id": "cat",
+  "name": "قطة"
+ },
+ {
+  "id": "baby_laugh",
+  "name": "بيبي بيضحك"
+ },
+ {
+  "id": "baby_cry",
+  "name": "بيبي بيعيط"
+ },
+ {
+  "id": "baby_wow",
+  "name": "بيبي مستغرب"
+ },
+ {
+  "id": "baby_sleep",
+  "name": "بيبي نايم"
+ },
+ {
+  "id": "baby_eat",
+  "name": "بيبي بياكل"
+ },
+ {
+  "id": "kid_annoyed",
+  "name": "طفل بغيظ"
+ },
+ {
+  "id": "kid_wave",
+  "name": "طفل بيلوّح"
+ },
+ {
+  "id": "kid_play",
+  "name": "طفل بيلعب"
+ },
+ {
+  "id": "baby_think",
+  "name": "بيبي بيفكر"
+ },
+ {
+  "id": "kid_laugh",
+  "name": "طفل بيضحك بصوت"
+ }
+]
