@@ -1,0 +1,1253 @@
+/* ================= Café tab — games wired to the live game_* RPCs ================= */
+(function () {
+  if (window.__seshCafe) return;
+  window.__seshCafe = 1;
+
+  var SUPA = 'https://ogiwkiwrjbdmqmgqfyea.supabase.co';
+  var KEY = null, root, toastEl, pollId = null, tickId = null;
+  var st = { view: 'home', room: null, state: null, body: '', err: '', busy: false, tick: 0, code: '', chat: { msgs: [], lastId: '' }, chatBody: '', chatBusy: false, summary: null, floats: [], lastReact: 0, themeOverride: null, quiz: null, draft: { game: 'hit', rounds: 5, players: 8 }, confirm: null };
+
+  /* ---------------- api ---------------- */
+  function token() {
+    try { return JSON.parse(localStorage.getItem('sb-ogiwkiwrjbdmqmgqfyea-auth-token') || '{}').access_token || ''; }
+    catch (e) { return ''; }
+  }
+  async function ensureKey() {
+    if (KEY) return KEY;
+    var js = await (await fetch('/mozakra-live/' + (window.__seshVer || '') + '/js/app.js', { cache: 'force-cache' })).text().catch(function () { return ''; });
+    var m = js && js.match(/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9._-]+/);
+    if (m) KEY = m[0];
+    if (!KEY) {
+      var sc = [].slice.call(document.scripts).map(function (s) { return s.src; }).filter(function (s) { return /app\.js/.test(s); })[0];
+      if (sc) {
+        var t2 = await (await fetch(sc, { cache: 'force-cache' })).text();
+        var m2 = t2.match(/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9._-]+/);
+        if (m2) KEY = m2[0];
+      }
+    }
+    return KEY;
+  }
+  async function rpc(name, body) {
+    var k = await ensureKey();
+    var r = await fetch(SUPA + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { apikey: k, Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    });
+    var d = null;
+    try { d = await r.json(); } catch (e) { d = null; }
+    if (!r.ok) {
+      var msg = (d && (d.message || d.error || d.hint)) || 'network';
+      var e2 = new Error(arabicError(msg)); e2.raw = msg; e2.code = (d && d.code) || ''; throw e2;
+    }
+    return d;
+  }
+  function arabicError(m) {
+    m = String(m || '');
+    var map = [
+      [/not a member/i, 'انت مش في الغرفة دي'],
+      [/not your room/i, 'مش غرفتك'],
+      [/not authenticated/i, 'محتاج تسجل دخول تاني'],
+      [/room not found/i, 'الغرفة مش موجودة'],
+      [/room is full/i, 'الغرفة اتملت'],
+      [/game already started/i, 'اللعبة بدأت خلاص'],
+      [/not in writing phase/i, 'مش وقت الكتابة دلوقتي'],
+      [/not in voting phase/i, 'مش وقت التصويت دلوقتي'],
+      [/cannot vote your own answer/i, 'مش ينفع تصوّت لإجابتك'],
+      [/need at least 2 players/i, 'محتاج لاعبين اتنين على الأقل'],
+      [/only the host/i, 'الهوست بس اللي يقدر يعمل ده'],
+      [/room closed/i, 'الغرفة اتقفلت، مفيش رسايل'],
+      [/slow down/i, 'على مهلك، استنى نص ثانية'],
+      [/inactive account/i, 'حسابك مش مفعّل'],
+      [/permission denied|JWT|unauthor/i, 'محتاج تسجل دخول تاني']
+    ];
+    for (var i = 0; i < map.length; i++) if (map[i][0].test(m)) return map[i][1];
+    return 'حصلت مشكلة، جرب تاني';
+  }
+
+  /* ---------------- helpers ---------------- */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(t) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'cf-toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = t; toastEl.classList.add('on');
+    clearTimeout(toastEl._t); toastEl._t = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+  }
+  function left(iso) {
+    if (!iso) return 0;
+    return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 1000));
+  }
+  function mmss(s) { var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function pWord(n) {
+    n = Number(n) || 0;
+    if (n === 0) return 'مفيش لاعبين';
+    if (n === 1) return 'لاعب واحد';
+    if (n === 2) return 'لاعبين';
+    if (n <= 10) return n + ' لاعبين';
+    return n + ' لاعب';
+  }
+  function sessWord(n) {
+    n = Number(n) || 0;
+    if (n === 1) return 'جلسة واحدة';
+    if (n === 2) return 'جلستين';
+    if (n <= 10) return n + ' جلسات';
+    return n + ' جلسة';
+  }
+
+  /* ---------------- views ---------------- */
+  function homeHTML() {
+    var s = st.state || {};
+    var rooms = st.rooms || [];
+    return '<div class="cf-wrap">' +
+      '<div class="cf-top"><div><div class="cf-title">الكافيه' + streakBadge() + '</div>' +
+      '<div class="cf-sub">قعدة خفيفة بين جلسة وجلسة</div></div>' +
+      '<button class="cf-x" data-close aria-label="اقفل">✕</button></div>' +
+
+      '<div class="cf-coffee"><div class="cf-coffee-h"><div class="cf-coffee-t">قهوتك النهاردة</div>' +
+      '<div class="cf-coffee-n">' + cups() + ' من 3</div></div>' +
+      '<div class="cf-cups">' + cup(0) + cup(1) + cup(2) + '</div>' +
+      '<div class="cf-coffee-p">كل جلستين = كوباية. ' +
+      (cups() < 3 ? 'فاضل <b>' + sessWord(2 - (rounds() % 2)) + '</b> وتاخد الكوباية الجاية.' : 'وصلت للحد النهاردة، بكرة يبدأ من جديد.') +
+      '</div></div>' +
+
+      '<div class="cf-sec">ألعاب</div>' +
+      '<div class="cf-games">' +
+        '<div class="cf-game a" data-new="hit">' +
+          '<div class="cf-game-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F2C079" stroke-width="1.8" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>' +
+          '<div><div class="cf-game-n">ضربة</div><div class="cf-game-d">سؤال اختيار من متعدد بتايمر، الكل يختار، وبعدين الكشف</div></div>' +
+          '<div class="cf-game-go">اعمل غرفة ←</div></div>' +
+        '<div class="cf-game b" data-new="truth">' +
+          '<div class="cf-game-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#E9C8E4" stroke-width="1.8" stroke-linecap="round"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/></svg></div>' +
+          '<div><div class="cf-game-n">صراحة</div><div class="cf-game-d">سؤال شخصي كل دور، وإجابات من غير أسماء</div></div>' +
+          '<div class="cf-game-go">اعمل غرفة ←</div></div>' +
+      '</div>' +
+
+      '<div class="cf-sec">غرف مفتوحة دلوقتي</div>' + openRoomsHTML() +
+      leaderboardHTML() +
+
+      '<div class="cf-sec">غرفك</div>' +
+      '<div class="cf-rooms">' + (rooms.length ? rooms.map(function (r) {
+        return '<div class="cf-room" data-open="' + esc(r.id) + '">' + avHTML('', r.game) +
+          '<div class="cf-room-b"><div class="cf-room-t">' + (gameName(r.game)) + ' · ' + esc(statusAr(r.status)) + '</div>' +
+          '<div class="cf-room-s">' + pWord(r.players) + '</div></div>' +
+          '<div class="cf-room-go">افتح</div></div>';
+      }).join('') : '<div class="cf-empty">مفيش غرف ليك. اعمل واحدة وهتلاقي طلبات انضمام بتيجي عليها.</div>') + '</div>' +
+
+      (st.err ? '<div class="cf-err">' + esc(st.err) + '</div>' : '') +
+      '<div class="cf-note">مفيش أسماء على الإجابات، ومفيش رسايل خاصة، ومفيش طريقة توصل لحد من جوه اللعبة. ' +
+      'أي حد يقدر يدخل أي غرفة، مش لازم من نفس الكلية.</div>' +
+      '</div>';
+  }
+
+  function streakBadge() {
+    var S = st.summary, n = S && S.me ? (S.me.streak || 0) : 0;
+    if (!n) return '';
+    return '<span class="cf-streak" title="أيام على التوالي"><i>🔥</i>' + n + '</span>';
+  }
+  function leaderboardHTML() {
+    var S = st.summary;
+    if (!S) return '';
+    var top = (S.top || []).slice(0, 10), me = S.me || {};
+    var emptyTop = !top.length && !(me.points || 0);
+    var inTop = !!me.inTop || top.some(function (r) { return !!r.is_me; });
+    var rows = top.map(function (r, i) {
+      return '<div class="cf-lb-row' + (i === 0 ? ' first' : '') + '"><span class="cf-lb-r">' + (i + 1) + '</span>' +
+        '<span class="cf-lb-n">' + esc(r.name) + '</span><span class="cf-lb-p">' + r.points + '</span></div>';
+    }).join('');
+    var mine = '<div class="cf-lb-row me"><span class="cf-lb-r">' + (me.rank || '-') + '</span>' +
+      '<span class="cf-lb-n">انت</span><span class="cf-lb-p">' + (me.points || 0) + '</span></div>';
+    return '<div class="cf-sec">متتصدرين الأسبوع</div>' +
+      '<div class="cf-lb">' + (emptyTop
+        ? '<div class="cf-lb-empty">لسه محدش لعب الأسبوع ده — أول جولة بتفتح الجدول</div>'
+        : rows + (inTop ? '' : '<div class="cf-lb-sep"></div>' + mine)) + '</div>' +
+      '<div class="cf-lb-note">الأسبوع بيبدأ الاثنين · نقاطك بتتحدث بعد كل جولة</div>';
+  }
+  function reactionsHTML() {
+    if (!st.state || !st.state.room || st.state.room.status === 'finished') return '';
+    var EMO = ['😂', '🔥', '👏', '❤️', '😮'];
+    return '<div class="cf-react">' + EMO.map(function (e) {
+      return '<button class="cf-react-b" data-emoji="' + e + '" aria-label="' + e + '">' + e + '</button>';
+    }).join('') + '</div>' +
+      '<div class="cf-floats" id="cf-floats">' + (st.floats || []).map(function (f) {
+        return '<span class="cf-float" data-fid="' + esc(f.id) + '">' + f.emoji + '</span>';
+      }).join('') + '</div>';
+  }
+  function sendReact(emoji) {
+    var now = Date.now();
+    if (now - (st.lastReact || 0) < 700) { toast('استنى لحظة بين كل رياكشن'); return; }
+    st.lastReact = now;
+    st.floats = (st.floats || []).slice(-6);
+    st.floats.push({ id: 'f' + now, emoji: emoji });
+    paintFloats();
+    cafeData.react(st.room, emoji).catch(function () {});
+    setTimeout(function () {
+      st.floats = (st.floats || []).filter(function (f) { return f.id !== 'f' + now; });
+      paintFloats();
+    }, 2000);
+  }
+  function paintFloats() {
+    var box = root && root.querySelector('#cf-floats');
+    if (!box) return;
+    box.innerHTML = (st.floats || []).map(function (f) {
+      return '<span class="cf-float" data-fid="' + esc(f.id) + '">' + f.emoji + '</span>';
+    }).join('');
+  }
+
+  function openRoomsHTML() {
+    var list = st.openRooms;
+    if (!list) return '<div class="cf-empty">بيتحمّل…</div>';
+    if (!list.length) return '<div class="cf-empty">مفيش غرف مفتوحة دلوقتي. اعمل واحدة وهتلاقي طلبات انضمام بتيجي عليها.</div>';
+    return '<div class="cf-open">' + list.map(function (r) {
+      var stt = r.my_status || 'none';
+      var btn = stt === 'host' ? '<button class="cf-ask" data-open="' + esc(r.room_id) + '">افتح</button>'
+        : stt === 'member' ? '<button class="cf-ask" data-open="' + esc(r.room_id) + '">ادخل</button>'
+        : stt === 'pending' ? '<button class="cf-ask ghost" disabled>الطلب مرفوع</button>'
+        : '<button class="cf-ask" data-ask="' + esc(r.room_id) + '">اطلب انضمام</button>';
+      return '<div class="cf-open-row">' + avHTML(r.host_name, r.game) + '<div class="cf-open-b">' +
+        '<div class="cf-open-t">' + gameName(r.game) + ' · ' + esc(r.host_name || '') + '</div>' +
+        '<div class="cf-open-s">' + pWord(r.players) + (r.max_players ? ' من ' + r.max_players : '') +
+        (r.round ? ' · جولة ' + r.round : '') + '</div></div>' + btn + '</div>';
+    }).join('') + '</div>';
+  }
+  function reqsHTML() {
+    var list = st.reqs || [];
+    if (!list.length) return '';
+    return '<div class="cf-reqs"><div class="cf-sec">طلبات انضمام</div>' + list.map(function (r) {
+      return '<div class="cf-req-row"><div class="cf-req-n">' + esc(r.name || '') + '</div>' +
+        '<div class="cf-req-btns"><button class="cf-req-ok" data-acc="' + esc(r.request_id) + '">قبول</button>' +
+        '<button class="cf-req-no" data-rej="' + esc(r.request_id) + '">رفض</button></div></div>';
+    }).join('') + '</div>';
+  }
+
+  function avHTML(name, game) {
+    var n = String(name || '').trim();
+    var ch = n ? n.charAt(0) : (game === 'truth' ? 'ص' : 'ض');
+    var h = 0;
+    for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973;
+    return '<span class="cf-av" data-i="' + (h % 5) + '">' + esc(ch) + '</span>';
+  }
+
+  /* احتفال صغير لما اللاعب يجاوب صح: نقط بتطلع وبتختفي في أقل من ثانية */
+  function cfCelebrate() {
+    try {
+      var b = document.createElement('div');
+      b.className = 'cf-burst';
+      for (var i = 0; i < 10; i++) {
+        var d = document.createElement('i');
+        d.style.setProperty('--a', (i * 36) + 'deg');
+        d.style.setProperty('--d', (34 + (i % 3) * 10) + 'px');
+        d.style.setProperty('--dl', (i % 4) * 18 + 'ms');
+        b.appendChild(d);
+      }
+      document.body.appendChild(b);
+      setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 900);
+    } catch (e) { /* مفيش احتفال، مش مشكلة */ }
+  }
+
+  function cfCelebrateCheck() {
+    var Q = st.qstate, m = Q && Q.me;
+    if (!m || m.is_correct !== true) return;
+    var pos = (Q.question && Q.question.position) ||
+      (Q.reveal && Q.reveal.last_question && Q.reveal.last_question.position);
+    if (pos == null) return;
+    if (st.celebratedPos === pos) return;
+    st.celebratedPos = pos;
+    cfCelebrate();
+  }
+
+  function cup(i) { var on = i < cups(); return '<div class="cf-cup' + (on ? ' on' : '') + '"><b>' + (i + 1) + '</b><i></i></div>'; }
+  function cups() { return Math.min(3, Math.floor(rounds() / 2) + 2); }
+  function rounds() { return st.rounds || 0; }
+  function gameName(g) { return (g === 'truth' || g === 'honesty') ? 'صراحة' : 'ضربة'; }
+  function statusAr(s) {
+    return ({ waiting: 'مستنيين لاعبين', writing: 'بيكتبوا', voting: 'تصويت', reveal: 'كشف', finished: 'خلصت' })[s] || s;
+  }
+
+  function roomHTML() {
+    var S = st.state;
+    if (!S || !S.room) return '<div class="cf-wrap">' + headHTML('الغرفة', 'بيتحمّل…') + '</div>';
+    var R = S.room, me = S.me || {}, ph = R.status;
+    var out = '<div class="cf-wrap">' + headHTML(gameName(R.game),
+      statusAr(ph) + (R.rounds ? ' · جولة ' + (R.current_round || 1) + ' من ' + R.rounds : ''));
+
+    out += '<div class="cf-q"><div class="cf-q-k">' + (ph === 'waiting' ? 'الغرفة' : 'السؤال') + '</div>' +
+      '<div class="cf-q-t">' + (S.round && S.round.question ? esc(S.round.question) : (R.is_host ? 'الغرفة جاهزة — مستني طلبات الانضمام' : 'الغرفة جاهزة — مستني صاحب الغرفة يبدأ')) + '</div>' +
+      '<div class="cf-q-meta"><span>' + pWord(S.player_count) + '</span>' +
+      (S.round && R.phase_ends_at && ph !== 'waiting' && ph !== 'finished'
+        ? '<span class="cf-timer"><i></i><span id="cf-clock">' + mmss(left(R.phase_ends_at)) + '</span></span>' : '') +
+      '</div></div>';
+
+    if (ph === 'waiting') {
+      if (R.is_host) out += reqsHTML();
+      out += '<div class="cf-wait"><div class="cf-wait-t">أي حد يفتح الكافيه هيلاقي غرفتك ويبعتلك طلب انضمام. لما يبقوا اتنين على الأقل، ابدأ.</div>' +
+        '<div class="cf-players">' + (R.players || []).map(function (p) {
+          return '<div class="cf-player' + (p.id === R.host_id ? ' done' : '') + '"><span class="cf-dot">' + (p.id === R.host_id ? '★' : '•') + '</span>' +
+            '<span class="who">' + esc(p.name) + '</span><span class="st">' + (p.id === R.host_id ? 'هوست' : '') + '</span></div>';
+        }).join('') + '</div></div>' +
+        (R.is_host ? '<div style="margin-top:12px"><button class="cf-btn" id="cf-start">ابدأ اللعبة</button></div>'
+                   : '<div class="cf-note">مستنيين الهوست يبدأ.</div>');
+      if (!R.is_host) out += '<div style="margin-top:10px"><button class="cf-btn ghost" id="cf-leave">سيب الغرفة</button></div>';
+    } else if (ph === 'writing') {
+      if (me.answer) {
+        out += '<div class="cf-wait"><div class="cf-wait-t">إجابتك وصلت. مستنيين الباقي (' + (S.answer_count || 0) + '/' + (S.player_count || 0) + ')</div>' +
+          '<div class="cf-players">' + (R.players || []).map(function (p) {
+            return '<div class="cf-player"><span class="cf-dot">•</span><span class="who">' + esc(p.name) + '</span><span class="st">' + (p.score || 0) + ' نقطة</span></div>';
+          }).join('') + '</div></div>';
+      } else {
+        out += '<div class="cf-answer"><textarea class="cf-in" id="cf-in" maxlength="140" placeholder="اكتب إجابتك…">' + esc(st.body) + '</textarea>' +
+          '<button class="cf-btn" id="cf-send"' + (st.body.trim() ? '' : ' disabled') + '>ابعت إجابتك</button></div>';
+      }
+    } else if (ph === 'voting') {
+      var ans = S.answers || [];
+      out += '<div class="cf-sec">إجابات من غير أسماء — صوّت لواحدة</div><div class="cf-cards">' +
+        ans.map(function (a) {
+          return '<div class="cf-card' + (me.has_voted ? ' voted' : '') + '"><span class="num">•</span><span class="txt">' + esc(a.body) + '</span>' +
+            (me.has_voted ? '' : '<button class="vote" data-vote="' + esc(a.id) + '">صوّت</button>') + '</div>';
+        }).join('') + '</div>' +
+        (me.has_voted ? '<div class="cf-note">صوتك اتسجل. مستنيين الباقي.</div>' : '');
+    } else if (ph === 'reveal') {
+      var an = S.answers || [];
+      out += '<div class="cf-sec">الكشف</div><div class="cf-cards">' +
+        an.map(function (a) {
+          return '<div class="cf-card reveal"><span class="num">•</span><span class="txt">' + esc(a.body) +
+            '<span class="name">' + (a.author ? esc(a.author) + ' · ' : '') + (a.votes || 0) + ' صوت</span></span></div>';
+        }).join('') + '</div>' +
+        '<div class="cf-score">نقاطك: <b style="color:var(--c-amber2)">' + (me.score || 0) + '</b></div>';
+    } else {
+      var sorted = (R.players || []).slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+      out += '<div class="cf-sec">النتيجة النهائية</div><div class="cf-players">' +
+        sorted.map(function (p, i) {
+          return '<div class="cf-player' + (i === 0 ? ' done' : '') + '"><span class="cf-dot">' + (i + 1) + '</span>' +
+            '<span class="who">' + esc(p.name) + '</span><span class="st">' + (p.score || 0) + ' نقطة</span></div>';
+        }).join('') + '</div>' +
+        '<div style="margin-top:14px"><button class="cf-btn" id="cf-home">غرفة تانية</button></div>';
+    }
+
+    out += reactionsHTML();
+    out += chatHTML();
+    out += dangerHTML(R);
+    if (st.err) out += '<div class="cf-err">' + esc(st.err) + '</div>';
+    return out + '</div>';
+  }
+
+  function dangerHTML(R) {
+    if (!R || !R.is_host) return '';
+    return '<div class="cf-danger"><button class="cf-del" id="cf-del-room">اقفل الغرفة وامسحها</button>' +
+      '<div class="cf-danger-n">الغرفة بتتشال خلاص مع اللاعبين والرسايل. النقط اللي في الليدر بورد بتفضل زي ما هي.</div></div>';
+  }
+
+  function headHTML(name, sub) {
+    return '<div class="cf-head"><button class="cf-back" data-home aria-label="رجوع">→</button>' +
+      '<div class="cf-head-t"><div class="cf-head-n">' + esc(name) + '</div>' +
+      '<div class="cf-head-s">' + esc(sub) + '</div></div></div>';
+  }
+
+  /* ---------------- café data layer: ONE place to wire the real RPCs ----------------
+     Nothing here invents a function name. When the DB agent reports the real names and
+     shapes, only the three bodies below change; the UI reads the shapes it already uses.
+       summary() -> { me:{points,rank,streak,best}, top:[{name,points}] }   (top = up to 10, best first)
+       react(room, emoji) -> void
+       reactions(room) -> [{id, emoji}]   (rows the UI has not shown yet)
+  ------------------------------------------------------------------------------- */
+  var cafeData = {
+    async summary() { return await rpc('game_stats', {}); },
+    async openRooms() { return await rpc('game_open_rooms', {}); },
+    async requestJoin(room) { return await rpc('game_request_join', { p_room: room }); },
+    async requests(room) { return await rpc('game_room_requests', { p_room: room }); },
+    async respond(id, accept) { return await rpc('game_respond_request', { p_request: id, p_accept: !!accept }); }
+  };
+
+  /* ---------------- ضربة quiz: data layer + local demo engine ----------------
+     Same rule as cafeData: no invented RPC names. When the DB agent reports the real
+     functions, only these bodies change; the screens already read these shapes.
+       start(room)  -> state
+       state(room)  -> state
+       submit(room, text) -> state
+       next(room)   -> state
+     state = { phase:'question'|'submitted'|'closed'|'ranking', index, total,
+               prompt, ends_at (ISO), submitted, verdict:'correct'|'wrong'|null,
+               points, right_answer, total_points, ranking:[{name,points}] }
+  ------------------------------------------------------------------------- */
+  var QUIZ_MOCK = [
+    { q: 'أكبر عضو في الخلية؟', a: ['النواة', 'نواة', 'nucleus'] },
+    { q: 'العملية اللي النبتة بتصنع بيها غذاءها؟', a: ['البناء الضوئي', 'التمثيل الضوئي', 'photosynthesis'] },
+    { q: 'وحدة بناء الجهاز العصبي؟', a: ['الخلية العصبية', 'العصبون', 'neuron'] }
+  ];
+  function normQuiz(v) {
+    return String(v || '').trim().toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/\s+/g, ' ');
+  }
+  var darbaData = {
+    start: function (room) { return rpc('quiz_start', { p_room: room }); },
+    state: function (room) { return rpc('quiz_state', { p_room: room }); },
+    answer: function (room, option) { return rpc('quiz_answer', { p_room: room, p_option: option }); },
+    next: function (room) { return rpc('quiz_next_round', { p_room: room }); }
+  };
+  function quizClockLeft() {
+    var Q = st.quiz; if (!Q || !Q.ends_at) return 0;
+    return Math.max(0, new Date(Q.ends_at).getTime() - Date.now());
+  }
+  async function loadQuiz() {
+    if (!st.room) return;
+    try {
+      var s = await darbaData.state(st.room);
+      st.qstate = s;
+      if (s && s.room && s.room.game) st.game = s.room.game;
+      if (s && s.room && s.room.is_host && s.room.status === 'waiting') {
+        try { st.reqs = await cafeData.requests(st.room) || []; } catch (e) { st.reqs = []; }
+      }
+      if (st.view === 'quiz') render();
+    } catch (e) {
+      st.err = e.message;
+      if (/not a member|room not found/i.test(e.raw || '')) { goHome(); loadRooms(); }
+      else render();
+    }
+  }
+
+  function quizHTML() {
+    var Q = st.qstate;
+    if (!Q || !Q.room) return '<div class="cf-wrap">' + headHTML('ضربة', 'بيتحمّل…') + '</div>';
+    var R = Q.room, q = Q.question, me = Q.me || {}, rv = Q.reveal, rk = Q.ranking;
+    var out = '<div class="cf-wrap">' + headHTML('ضربة', 'جولة ' + (R.round_no || 1) +
+      (q ? ' · سؤال ' + q.position + ' من ' + q.total : '') + ' · نقاطك ' + (me.score || 0));
+
+    if (R.status === 'waiting') {
+      out += '<div class="cf-wait"><div class="cf-wait-t">' + pWord(R.player_count) + ' في الغرفة. ' +
+        (R.is_host ? 'ابدأ لما يبقوا اتنين على الأقل.' : 'مستنيين الهوست يبدأ.') + '</div></div>';
+      if (R.is_host) out += reqsHTML();
+      if (R.is_host) out += '<div style="margin-top:12px"><button class="cf-btn" id="cf-qstart">ابدأ الجولة</button></div>';
+      out += dangerHTML(R);
+      return out + '</div>';
+    }
+
+    /* ---- reveal: last question with the right option and everyone's pick ---- */
+    if (rv && rv.last_question) {
+      var LQ = rv.last_question, opts = LQ.options || [];
+      out += '<div class="cf-q"><div class="cf-q-k">الكشف</div><div class="cf-q-t">' + esc(LQ.prompt) + '</div></div>';
+      out += '<div class="cf-opts">' + opts.map(function (o, idx) {
+        var cls = 'cf-opt';
+        if (idx === LQ.correct_index) cls += ' correct';
+        else if (me.picked === idx) cls += ' wrong';
+        return '<button class="' + cls + '" disabled><span class="k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span>' +
+          '<span class="t">' + esc(o) + '</span>' +
+          (idx === LQ.correct_index ? '<span class="mk">✓</span>' : '') +
+          (me.picked === idx && idx !== LQ.correct_index ? '<span class="mk no">✕</span>' : '') + '</button>';
+      }).join('') + '</div>';
+      out += '<div class="cf-sec">مين جاوب إيه</div><div class="cf-players">' + (LQ.picks || []).map(function (pk) {
+        return '<div class="cf-player"><span class="cf-dot">' + (pk.is_correct ? '✓' : '✕') + '</span>' +
+          '<span class="who">' + esc(pk.name || '') + ' <span class="pk">— ' + esc(opts[pk.picked] || '—') + '</span></span></div>';
+      }).join('') + '</div>';
+      if (rk && rk.length) {
+        out += '<div class="cf-sec">ترتيب الجولة</div><div class="cf-players">' + rk.map(function (r, i2) {
+          return '<div class="cf-player' + (i2 === 0 ? ' done' : '') + '"><span class="cf-dot">' + (i2 + 1) + '</span>' +
+            '<span class="who">' + esc(r.name || '') + '</span><span class="st">' + (r.score || 0) + ' نقطة</span></div>';
+        }).join('') + '</div>';
+      }
+      if (R.is_host) out += '<div style="margin-top:14px"><button class="cf-btn" id="cf-again">جولة تانية</button></div>';
+      else out += '<div class="cf-note">مستنيين الهوست يبدأ جولة تانية.</div>';
+      return out + '</div>';
+    }
+
+    if (!q) return out + '<div class="cf-note">بيتحمّل السؤال…</div></div>';
+
+    var left = Math.max(0, Math.ceil((new Date(q.ends_at).getTime() - Date.now()) / 1000));
+    out += '<div class="cf-q"><div class="cf-q-k">' + esc(q.category || 'السؤال') + '</div>' +
+      '<div class="cf-q-t">' + esc(q.prompt) + '</div>' +
+      '<div class="cf-q-meta"><span>' + (q.answered || 0) + '/' + (q.players || 0) + ' جاوبوا</span>' +
+      '<span class="cf-timer"><i></i><span id="cf-qclock">' + mmss(left) + '</span></span></div></div>';
+
+    var opts2 = q.options || [];
+    out += '<div class="cf-opts">' + opts2.map(function (o, idx) {
+      var cls = 'cf-opt';
+      if (me.picked === idx) cls += ' picked';
+      var dis = (me.answered || me.picked !== null && me.picked !== undefined) ? ' disabled' : '';
+      return '<button class="' + cls + '" data-opt="' + idx + '"' + dis + '>' +
+        '<span class="k">' + ['أ', 'ب', 'ج', 'د'][idx] + '</span><span class="t">' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+
+    if (me.answered) out += '<div class="cf-note">تم اختيارك. مستنيين السؤال يقفل…</div>';
+    out += dangerHTML(R);
+    if (st.err) out += '<div class="cf-err">' + esc(st.err) + '</div>';
+    return out + '</div>';
+  }
+
+  /* ---------------- room chat (game_chat_*) ---------------- */
+  function bidi(v) {
+    var f = window.__seshBidi;
+    return f ? f(v) : esc(v);
+  }
+  function chatHTML() {
+    var S = st.state, R = S && S.room, ph = R && R.status;
+    if (!R || ph === 'finished') return '';
+    var msgs = st.chat.msgs || [];
+    var list = msgs.length ? msgs.map(function (m) {
+      return '<div class="cf-msg' + (m.mine ? ' mine' : '') + '">' +
+        '<div class="cf-msg-n">' + esc(m.name || '') + '</div>' +
+        '<div class="cf-msg-b">' + bidi(m.body) + '</div>' +
+        (m.mine ? '<button class="cf-msg-x" data-del-msg="' + esc(m.id) + '" aria-label="امسح">×</button>' : '') +
+        '</div>';
+    }).join('') : '<div class="cf-chat-empty">لسه مفيش كلام. ابدأ انت.</div>';
+    return '<div class="cf-chat"><div class="cf-chat-h">الشات</div>' +
+      '<div class="cf-chat-list" id="cf-chat-list">' + list + '</div>' +
+      '<div class="cf-chat-form"><input class="cf-chat-in" id="cf-chat-in" maxlength="500" placeholder="اكتب رسالة…" value="' + esc(st.chatBody || '') + '">' +
+      '<button class="cf-chat-send" id="cf-chat-send"' + (st.chatBusy ? ' disabled' : '') + '>إرسال</button></div></div>';
+  }
+  async function loadChat(force) {
+    if (!st.room) return;
+    try {
+      var d = await rpc('game_chat_page', { p_room: st.room, p_limit: 50 });
+      var msgs = (d && d.messages) || [];
+      var last = msgs.length ? msgs[msgs.length - 1].id : '';
+      if (force || last !== (st.chat.lastId || '') || msgs.length !== (st.chat.msgs || []).length) {
+        st.chat.msgs = msgs; st.chat.lastId = last;
+        paintChat();
+      }
+    } catch (e) { /* chat is secondary: never break the game screen */ }
+  }
+  function paintChat() {
+    var list = root && root.querySelector('#cf-chat-list');
+    if (!list) return;
+    var box = root.querySelector('.cf-chat-list');
+    var atBottom = box ? (box.scrollHeight - box.scrollTop - box.clientHeight < 40) : true;
+    var msgs = st.chat.msgs || [];
+    list.innerHTML = msgs.length ? msgs.map(function (m) {
+      return '<div class="cf-msg' + (m.mine ? ' mine' : '') + '">' +
+        '<div class="cf-msg-n">' + esc(m.name || '') + '</div>' +
+        '<div class="cf-msg-b">' + bidi(m.body) + '</div>' +
+        (m.mine ? '<button class="cf-msg-x" data-del-msg="' + esc(m.id) + '" aria-label="امسح">×</button>' : '') +
+        '</div>';
+    }).join('') : '<div class="cf-chat-empty">لسه مفيش كلام. ابدأ انت.</div>';
+    if (atBottom) list.scrollTop = list.scrollHeight;
+    [].forEach.call(list.querySelectorAll('[data-del-msg]'), function (b) {
+      b.onclick = function () { delChat(b.getAttribute('data-del-msg')); };
+    });
+  }
+  async function sendChat() {
+    var v = (st.chatBody || '').trim();
+    if (!v || st.chatBusy) return;
+    st.chatBusy = true;
+    try {
+      await rpc('game_chat_send', { p_room: st.room, p_body: v });
+      st.chatBody = ''; st.err = '';
+      await loadChat(true);
+      var i = root.querySelector('#cf-chat-in'); if (i) i.value = '';
+    } catch (e) { st.err = e.message; render(); }
+    st.chatBusy = false;
+  }
+  async function delChat(id) {
+    try { await rpc('game_chat_delete', { p_room: st.room, p_message: id }); await loadChat(true); }
+    catch (e) { st.err = e.message; render(); }
+  }
+
+  /* ---------------- render + bind ---------------- */
+  function render() {
+    if (!root) return;
+    applyTheme();
+    root.innerHTML = st.view === 'home' ? homeHTML() : (st.view === 'new' ? newHTML() : (st.view === 'quiz' ? quizHTML() : roomHTML()));
+    if (st.view === 'home') root.scrollTop = 0;
+    bind();
+    renderSheet();
+    cfCelebrateCheck();
+  }
+
+  function bind() {
+    var el;
+    el = root.querySelector('[data-close]'); if (el) el.onclick = close;
+    el = root.querySelector('[data-home]'); if (el) el.onclick = goHome;
+
+    var qa = root.querySelector('#cf-again');
+    if (qa) qa.onclick = async function () {
+      qa.disabled = true;
+      try { await darbaData.next(st.room); await loadQuiz(); } catch (e) { st.err = e.message; render(); }
+    };
+    [].forEach.call(root.querySelectorAll('[data-opt]'), function (b) {
+      b.onclick = async function () {
+        if (st.busy) return;
+        st.busy = true; st.err = '';
+        b.disabled = true;
+        try { await darbaData.answer(st.room, Number(b.getAttribute('data-opt'))); await loadQuiz(); }
+        catch (e) { st.err = e.message; render(); }
+        st.busy = false;
+      };
+    });
+    [].forEach.call(root.querySelectorAll('[data-new]'), function (n) {
+      n.onclick = function () { openDraft(n.getAttribute('data-new')); };
+    });
+    [].forEach.call(root.querySelectorAll('[data-dg]'), function (n) {
+      n.onclick = function () { st.draft.game = n.getAttribute('data-dg'); render(); };
+    });
+    [].forEach.call(root.querySelectorAll('[data-dr]'), function (n) {
+      n.onclick = function () { st.draft.rounds = Number(n.getAttribute('data-dr')); render(); };
+    });
+    [].forEach.call(root.querySelectorAll('[data-dp]'), function (n) {
+      n.onclick = function () { st.draft.players = Number(n.getAttribute('data-dp')); render(); };
+    });
+    el = root.querySelector('#cf-make'); if (el) el.onclick = function () { createRoom(st.draft.game, st.draft); };
+    el = root.querySelector('#cf-del-room'); if (el) el.onclick = function () { askDelete(); };
+    [].forEach.call(root.querySelectorAll('[data-open]'), function (n) {
+      n.onclick = function () { openRoom(n.getAttribute('data-open')); };
+    });
+    var cin = root.querySelector('#cf-chat-in');
+    if (cin) {
+      cin.oninput = function () { st.chatBody = cin.value; };
+      cin.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); sendChat(); } };
+    }
+    var cs = root.querySelector('#cf-chat-send');
+    if (cs) cs.onclick = function () { sendChat(); };
+    [].forEach.call(root.querySelectorAll('[data-del-msg]'), function (b) {
+      b.onclick = function () { delChat(b.getAttribute('data-del-msg')); };
+    });
+    [].forEach.call(root.querySelectorAll('[data-emoji]'), function (b) {
+      b.onclick = function () { sendReact(b.getAttribute('data-emoji')); };
+    });
+    [].forEach.call(root.querySelectorAll('[data-ask]'), function (b) {
+      b.onclick = async function () {
+        b.disabled = true;
+        try { await cafeData.requestJoin(b.getAttribute('data-ask')); toast('الطلب اتبعت لصاحب الغرفة'); await loadRooms(); }
+        catch (e) { st.err = e.message; render(); }
+      };
+    });
+    [].forEach.call(root.querySelectorAll('[data-acc],[data-rej]'), function (b) {
+      b.onclick = async function () {
+        var acc = b.hasAttribute('data-acc');
+        try {
+          await cafeData.respond(acc ? b.getAttribute('data-acc') : b.getAttribute('data-rej'), acc);
+          var row = b.closest('.cf-req-row'); if (row) row.style.display = 'none';
+          toast(acc ? 'اتقبل' : 'اترفض');
+        } catch (e) { st.err = e.message; render(); }
+      };
+    });
+    var ci = root.querySelector('#cf-code');
+    if (ci) {
+      ci.oninput = function () {
+        ci.value = ci.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        st.code = ci.value;
+        var b = root.querySelector('#cf-join'); if (b) b.disabled = !st.code;
+      };
+    }
+    var cj = root.querySelector('#cf-join'); if (cj) cj.onclick = joinRoom;
+
+    var inp = root.querySelector('#cf-in');
+    if (inp) {
+      inp.oninput = function () {
+        st.body = inp.value;
+        var b = root.querySelector('#cf-send'); if (b) b.disabled = !inp.value.trim();
+      };
+    }
+    var snd = root.querySelector('#cf-send'); if (snd) snd.onclick = sendAnswer;
+    var stt = root.querySelector('#cf-start'); if (stt) stt.onclick = startGame;
+    var lv = root.querySelector('#cf-leave'); if (lv) lv.onclick = leaveRoom;
+    [].forEach.call(root.querySelectorAll('[data-vote]'), function (n) {
+      n.onclick = function () { vote(n.getAttribute('data-vote')); };
+    });
+    var hm = root.querySelector('#cf-home'); if (hm) hm.onclick = goHome;
+  }
+
+  /* ---------------- room draft (settings) + delete ---------------- */
+  function draftGameName(g) { return g === 'truth' ? 'صراحة' : 'ضربة'; }
+  function openDraft(game) {
+    st.draft = { game: game === 'truth' ? 'truth' : 'hit', rounds: (st.draft && st.draft.rounds) || 5, players: (st.draft && st.draft.players) || 8 };
+    st.view = 'new'; st.err = ''; render();
+  }
+  function chipsHTML(list, cur, attr) {
+    return list.map(function (v) {
+      return '<button class="cf-chip' + (Number(cur) === v ? ' on' : '') + '" ' + attr + '="' + v + '">' + v + '</button>';
+    }).join('');
+  }
+  function newHTML() {
+    var d = st.draft || { game: 'hit', rounds: 5, players: 8 };
+    return '<div class="cf-wrap">' + headHTML('غرفة جديدة', draftGameName(d.game)) +
+      '<div class="cf-sec">اللعبة</div><div class="cf-chips">' +
+        '<button class="cf-chip' + (d.game === 'hit' ? ' on' : '') + '" data-dg="hit">ضربة</button>' +
+        '<button class="cf-chip' + (d.game === 'truth' ? ' on' : '') + '" data-dg="truth">صراحة</button>' +
+      '</div>' +
+      '<div class="cf-sec">عدد الجولات</div><div class="cf-chips">' + chipsHTML([3, 5, 7], d.rounds, 'data-dr') + '</div>' +
+      '<div class="cf-sec">أقصى عدد لاعبين</div><div class="cf-chips">' + chipsHTML([2, 4, 6, 8], d.players, 'data-dp') + '</div>' +
+      '<div class="cf-sec">مدة الجولة</div><div class="cf-draft-note">مدة السؤال بتتحدد من السيرفر دلوقتي، مش من الشاشة دي.</div>' +
+      '<div style="margin-top:18px"><button class="cf-btn" id="cf-make">اعمل الغرفة</button></div>' +
+      (st.err ? '<div class="cf-err">' + esc(st.err) + '</div>' : '') +
+      '</div>';
+  }
+  function askDelete() {
+    st.confirm = { kind: 'delroom', room: st.room };
+    renderSheet();
+  }
+  function renderSheet() {
+    if (!root) return;
+    var olds = document.querySelectorAll('.cf-sheet'); [].forEach.call(olds, function (n) { n.remove(); });
+    if (!st.confirm) return;
+    var d = document.createElement('div');
+    d.className = 'cf-sheet cf-' + (root.getAttribute('data-cf') || 'b');
+    d.innerHTML = '<div class="cf-sheet-b" role="dialog" aria-modal="true">' +
+      '<div class="cf-sheet-t">تمسح الغرفة؟</div>' +
+      '<div class="cf-sheet-p">هتتشال خلاص مع اللاعبين والرسايل اللي فيها. النقط اللي اتسجلت في الليدر بورد بتفضل.</div>' +
+      '<div class="cf-sheet-btns"><button class="cf-btn ghost" data-sheet-no>إلغاء</button>' +
+      '<button class="cf-btn danger" data-sheet-yes>امسح الغرفة</button></div></div>';
+    document.body.appendChild(d);
+    var no = d.querySelector('[data-sheet-no]'), yes = d.querySelector('[data-sheet-yes]');
+    if (no) no.onclick = function () { st.confirm = null; renderSheet(); };
+    if (yes) yes.onclick = function () { deleteRoom(); };
+  }
+  async function deleteRoom() {
+    if (st.busy || !st.room) return;
+    var id = st.room;
+    st.busy = true;
+    st.confirm = null; renderSheet();
+    try {
+      await rpc('game_delete_room', { p_room: id });
+      st.busy = false;
+      toast('الغرفة اتمسحت');
+      goHome();
+      return;
+    } catch (e) {
+      var raw = String(e.raw || ''), code = String(e.code || '');
+      if (code === 'P0002' || /room not found/i.test(raw)) { st.busy = false; toast('الغرفة اتشالت خلاص'); goHome(); return; }
+      if (code === '28000' || /not authenticated|jwt/i.test(raw)) toast('محتاج تسجل دخول تاني');
+      else if (code === '42501' || /not your room/i.test(raw)) toast('مش غرفتك');
+      else st.err = e.message;
+    }
+    st.busy = false; render();
+  }
+
+  /* ---------------- actions ---------------- */
+  async function loadSummary() {
+    try {
+      var d = await cafeData.summary() || {};
+      var me = d.me || {};
+      st.summary = {
+        me: { points: me.points_week || 0, rank: me.rank_week || 0, streak: me.streak_current || 0, best: me.streak_longest || 0, inTop: !!me.in_top },
+        top: (d.top || []).map(function (r) { return { name: r.name || '', points: r.points || 0, is_me: !!r.is_me }; })
+      };
+    } catch (e) { st.summary = null; }
+    if (st.view === 'home') render();
+  }
+  async function loadRooms() {
+    try { st.rooms = await rpc('game_my_rooms', {}); } catch (e) { st.rooms = []; }
+    try { st.openRooms = await cafeData.openRooms(); } catch (e) { st.openRooms = []; }
+    if (st.view === 'home') render();
+  }
+  async function createRoom(game, opts) {
+    if (st.busy) return; st.busy = true; st.err = '';
+    var rounds = Number(opts && opts.rounds) || 5, players = Number(opts && opts.players) || 8;
+    try {
+      var apiGame = game === 'truth' ? 'honesty' : (game === 'hit' ? 'quiz' : game);
+      var r = await rpc('game_create', { p_game: apiGame, p_max_players: players, p_rounds: rounds });
+      st.game = apiGame; st.room = r.room_id; st.state = null; st.qstate = null;
+      st.view = apiGame === 'quiz' ? 'quiz' : 'room'; st.err = ''; render();
+      toast('الغرفة اتعملت');
+      if (apiGame === 'quiz') await loadQuiz(); else await poll();
+    } catch (e) {
+      st.err = e.message;
+      render();
+    }
+    st.busy = false;
+  }
+  async function joinRoom() {
+    if (st.busy || !st.code) return; st.busy = true; st.err = '';
+    try {
+      var r = await rpc('game_join', { p_code: st.code });
+      st.room = r.room_id; st.view = 'room'; st.state = null; st.err = ''; render();
+      await poll();
+    } catch (e) { st.err = e.message; render(); }
+    st.busy = false;
+  }
+  async function openRoom(id) { st.room = id; st.view = 'room'; st.err = ''; await poll(); }
+  async function startGame() {
+    try {
+      if (st.game === 'quiz') { await darbaData.start(st.room); await loadQuiz(); }
+      else { await rpc('game_start', { p_room: st.room }); await poll(); }
+    } catch (e) { st.err = e.message; render(); }
+  }
+  async function leaveRoom() {
+    try { await rpc('game_leave', { p_room: st.room }); } catch (e) {}
+    goHome();
+  }
+  async function sendAnswer() {
+    if (st.busy) return; st.busy = true;
+    try { await rpc('game_submit_answer', { p_room: st.room, p_body: st.body.trim() }); st.body = ''; await poll(); }
+    catch (e) { st.err = e.message; render(); }
+    st.busy = false;
+  }
+  async function vote(id) {
+    try { await rpc('game_vote', { p_room: st.room, p_answer: id }); await poll(); }
+    catch (e) { st.err = e.message; render(); }
+  }
+  async function poll() {
+    if (!st.room) return;
+    if (st.game === 'quiz') return loadQuiz();
+    try {
+      var s = await rpc('game_state', { p_room: st.room });
+      if (s && s.room && s.room.game === 'quiz') { st.game = 'quiz'; st.qstate = s; st.view = 'quiz'; render(); return loadQuiz(); }
+      st.state = s;
+      if (s && s.room && s.room.status === 'finished') st.rounds = (st.rounds || 0);
+      if (st.view === 'room') {
+        var __R = s && s.room;
+        if (__R && __R.status === 'waiting' && __R.is_host) {
+          try { st.reqs = await cafeData.requests(st.room) || []; } catch (e) { st.reqs = []; }
+        }
+        render(); loadChat();
+      }
+    } catch (e) {
+      st.err = e.message;
+      if (/not a member|room not found/i.test(e.raw || '')) { st.view = 'home'; st.room = null; st.state = null; loadRooms(); }
+      render();
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollId = setInterval(function () { if (st.room && (st.view === 'room' || st.view === 'quiz')) poll(); }, 2500);
+    tickId = setInterval(function () {
+      var qc = root && root.querySelector('#cf-qclock');
+      var __q = st.qstate && st.qstate.question;
+      if (qc && __q && __q.ends_at) qc.textContent = mmss(Math.max(0, Math.ceil((new Date(__q.ends_at).getTime() - Date.now()) / 1000)));
+      var el = root && root.querySelector('#cf-clock');
+      if (el && st.state && st.state.room && st.state.room.phase_ends_at) el.textContent = mmss(left(st.state.room.phase_ends_at));
+    }, 1000);
+  }
+  function stopPolling() { if (pollId) { clearInterval(pollId); pollId = null; } if (tickId) { clearInterval(tickId); tickId = null; } }
+
+  function goHome() {
+    st.view = 'home'; st.room = null; st.state = null; st.err = ''; st.body = ''; st.confirm = null;
+    render(); loadRooms();
+  }
+
+  /* ---------------- open / close ---------------- */
+  function appIsDark() {
+    try {
+      var bg = getComputedStyle(document.body).backgroundColor || '';
+      var m = bg.match(/\d+(\.\d+)?/g);
+      if (m && m.length >= 3) {
+        var lum = 0.2126 * +m[0] + 0.7152 * +m[1] + 0.0722 * +m[2];
+        return lum < 128;
+      }
+    } catch (e) {}
+    return true;
+  }
+  function applyTheme() {
+    if (!root) return;
+    var v = st.themeOverride || (appIsDark() ? 'b' : 'a');
+    if (root.getAttribute('data-cf') === v) return;
+    root.setAttribute('data-cf', v);
+    root.classList.remove('cf-a', 'cf-b');
+    root.classList.add('cf-' + v);
+    document.documentElement.setAttribute('data-cafe', v);
+  }
+  function open() {
+    if (!isCafeUrl()) { var rp = routePath(); prevRoute = (rp === '/cafe' ? '/home' : rp); goRoute('/cafe', false); }
+    if (!root) { root = document.createElement('div'); root.id = 'cafe-root'; document.body.appendChild(root); }
+    root.classList.add('open');
+    startSync();
+    applyTheme();
+    document.documentElement.setAttribute('data-cafe-on','1');
+    /* test hook only: no user-facing switch, the café follows the app theme */
+    startPolling();
+    document.documentElement.style.overflow = 'hidden';
+    st.view = 'home'; st.err = '';
+    render(); loadRooms(); loadSummary(); startPolling(); ensureKey();
+  }
+  /* مسار الكافيه: عشان الـrefresh والـback يشتغلوا صح */
+  var BASE = (function(){ try {
+    var p = location.pathname, i = p.indexOf('/v-');
+    if (i > 0) return p.slice(0, i);
+    p = p.replace(/\/cafe\/?$/, '').replace(/\/index\.html$/, '').replace(/\/$/, '');
+    return p;
+  } catch (e) { return ''; } })();
+  var prevRoute = '/home';
+  function isCafeUrl() { return /\/cafe\/?$/.test(location.pathname); }
+  function routePath() { var p = location.pathname; if (BASE && p.indexOf(BASE) === 0) p = p.slice(BASE.length); return p || '/home'; }
+  function goRoute(path, replace) {
+    try { history[replace ? 'replaceState' : 'pushState']({}, '', BASE + path); } catch (e) { return; }
+    try { window.dispatchEvent(new Event('mozakra:render')); } catch (e) {}
+  }
+
+  /* التاب النشط يتبع الشاشة المفتوحة دايمًا: مزامنة مستقلة عن رندر التطبيق */
+  function tabIdOf(a) {
+    var h = a.getAttribute('href') || '';
+    if (/(^#\/cafe$)|(\/cafe\/?$)/.test(h)) return 'cafe';
+    var p = h.replace(/#.*$/, '');
+    if (BASE && p.indexOf(BASE) === 0) p = p.slice(BASE.length);
+    return p.replace(/^\//, '').split('/')[0] || 'home';
+  }
+  function routeTabId() {
+    var p = routePath();
+    var id = p.replace(/^\//, '').split('/')[0] || 'home';
+    if (id === 'new') return 'home';
+    if (id === 'file' || id === 'upload') return 'library';
+    if (id === 'session' || id === 'room') return 'home';
+    if (id === 'admin') return 'profile';
+    return id;
+  }
+  function setActiveTab(id) {
+    var nodes = document.querySelectorAll('.tabbar a, .rail-link');
+    for (var i = 0; i < nodes.length; i++) {
+      var a = nodes[i], mine = tabIdOf(a) === id;
+      if (mine && !a.classList.contains('on')) a.classList.add('on');
+      if (!mine && a.classList.contains('on')) a.classList.remove('on');
+    }
+  }
+  var syncTimer = null, tabObserver = null, restoreTimer = null;
+  function syncNow() { if (root && root.classList.contains('open')) setActiveTab('cafe'); }
+  function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 30); }
+  function startSync() {
+    syncNow(); syncSoon();
+    setTimeout(syncNow, 250); setTimeout(syncNow, 800); setTimeout(syncNow, 1600);
+    window.addEventListener('mozakra:render', syncSoon);
+    if (!tabObserver && window.MutationObserver) {
+      tabObserver = new MutationObserver(function () { syncNow(); });
+      tabObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+  function stopSync() {
+    window.removeEventListener('mozakra:render', syncSoon);
+    if (tabObserver) { tabObserver.disconnect(); tabObserver = null; }
+    clearTimeout(syncTimer); clearTimeout(restoreTimer);
+    restoreTimer = setTimeout(function () { setActiveTab(routeTabId()); }, 60);
+  }
+
+  function closeSilent() {
+    if (root) root.classList.remove('open');
+    document.documentElement.removeAttribute('data-cafe'); document.documentElement.removeAttribute('data-cafe-on');
+    document.documentElement.style.overflow = '';
+    stopPolling();
+    stopSync();
+  }
+
+  function close() {
+    var wasCafe = isCafeUrl();
+    closeSilent();
+    if (wasCafe) goRoute(prevRoute || '/home', true);
+  }
+
+  function cafeLink(el) {
+    var a = el && el.closest ? el.closest('a') : null;
+    if (!a) return null;
+    var h = a.getAttribute('href') || '';
+    return /(^#\/cafe$)|(\/cafe\/?$)/.test(h) ? a : null;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var a = cafeLink(ev.target);
+    if (a) { ev.preventDefault(); ev.stopPropagation(); open(); return; }
+    var tab = ev.target && ev.target.closest ? ev.target.closest('.tabbar a, .rail-link') : null;
+    if (tab && root && root.classList.contains('open')) close();
+  }, true);
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && root && root.classList.contains('open')) close();
+  });
+
+  window.addEventListener('popstate', function () {
+    var openNow = !!(root && root.classList.contains('open'));
+    if (openNow && !isCafeUrl()) closeSilent();
+    else if (!openNow && isCafeUrl()) open();
+  });
+
+  if (/(^|\/)cafe\/?$/.test(location.pathname)) setTimeout(open, 60);
+})();
+
+/* sesh: live join-request notifications for the session bell */
+(function () {
+  'use strict';
+  var SB = 'https://ogiwkiwrjbdmqmgqfyea.supabase.co';
+  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9naXdraXdyamJkbXFtZ3FmeWVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTk2NzcsImV4cCI6MjExMjQ5NTY3N30.BZadZWP2Ot3Th3cBJ2bRWfMD9YUKge06eEuSER2EA6s';
+  var TOKKEY = 'sb-ogiwkiwrjbdmqmgqfyea-auth-token';
+  var POLL = 8000;
+  var lastCount = -1;
+  var busy = false;
+
+  function token() {
+    try {
+      var raw = localStorage.getItem(TOKKEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o) return null;
+      if (o.access_token) return o.access_token;
+      if (o.currentSession && o.currentSession.access_token) return o.currentSession.access_token;
+      return null;
+    } catch (e) { return null; }
+  }
+
+  function sessionId() {
+    var h = location.hash || '';
+    var m = h.match(/#\/room\/([0-9a-fA-F-]{36})/);
+    if (m) return m[1];
+    var p = location.pathname.match(/\/(?:session|room)\/([0-9a-fA-F-]{36})/);
+    return p ? p[1] : null;
+  }
+
+  function bell() { return document.querySelector('[data-reqs-open]'); }
+  function badge() { return document.querySelector('[data-reqs-badge]'); }
+  function sheet() { return document.getElementById('reqs-sheet'); }
+
+  function setBadge(n) {
+    var b = badge();
+    if (b) {
+      if (n > 0) { b.textContent = String(n); b.hidden = false; }
+      else { b.hidden = true; b.textContent = ''; }
+    }
+    var btn = bell();
+    if (btn) btn.classList.toggle('has-reqs', n > 0);
+    lastCount = n;
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function headers(t) {
+    return { apikey: ANON, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' };
+  }
+
+  function fetchReqs() {
+    var sid = sessionId();
+    var t = token();
+    if (!sid || !t) return Promise.resolve(null);
+    var q = SB + '/rest/v1/session_requests?select=id,user_id,note,status,created_at,'
+      + 'profiles!session_requests_user_id_fkey(full_name,avatar_path)'
+      + '&session_id=eq.' + sid + '&status=eq.pending&order=created_at';
+    return fetch(q, { headers: headers(t), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  function rowHtml(req) {
+    var p = (req && req.profiles) || {};
+    var name = (p.full_name || '').trim() || 'طالب انضمام';
+    var initial = name.charAt(0);
+    var av = '';
+    if (p.avatar_path) {
+      var url = /^https?:/.test(p.avatar_path)
+        ? p.avatar_path
+        : SB + '/storage/v1/object/public/avatars/' + encodeURI(p.avatar_path);
+      av = '<img src="' + esc(url) + '" alt="" width="32" height="32" loading="lazy">';
+    } else {
+      av = esc(initial);
+    }
+    return '<div class="sysbar-row" data-nf-row="' + esc(req.id) + '">'
+      + '<span class="sysbar-av">' + av + '</span>'
+      + '<span class="sysbar-t"><b>' + esc(name) + '</b> عايز ينضم'
+      + (req.note ? '<span class="sysbar-n">' + esc(req.note) + '</span>' : '')
+      + '</span>'
+      + '<span class="sysbar-a">'
+      + '<button type="button" class="chip on" data-nf-a="' + esc(req.id) + '">قبول</button>'
+      + '<button type="button" class="chip" data-nf-r="' + esc(req.id) + '">رفض</button>'
+      + '</span></div>';
+  }
+
+  function renderSheet(reqs) {
+    var sh = sheet();
+    if (!sh) return;
+    var list = sh.querySelector('.msheet-list');
+    if (!list) return;
+    if (!reqs || !reqs.length) {
+      list.innerHTML = '<div class="state-b">مفيش طلبات</div>';
+      return;
+    }
+    list.innerHTML = '<div class="sysbar" style="margin:0">' + reqs.map(rowHtml).join('') + '</div>';
+  }
+
+  function rpc(fn, rid) {
+    var t = token();
+    if (!t) return Promise.resolve(false);
+    return fetch(SB + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: headers(t),
+      body: JSON.stringify({ rid: rid })
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+
+  function tick(forceRender) {
+    if (busy) return;
+    if (!badge()) { lastCount = -1; return; }
+    busy = true;
+    fetchReqs().then(function (rows) {
+      busy = false;
+      if (!Array.isArray(rows)) return;
+      var n = rows.length;
+      setBadge(n);
+      var sh = sheet();
+      if (sh && (!sh.hidden || forceRender)) renderSheet(rows);
+      try { window.__nfReqs = rows; } catch (e) {}
+    }).catch(function () { busy = false; });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-nf-a],[data-nf-r]') : null;
+    if (el) {
+      var id = el.getAttribute('data-nf-a') || el.getAttribute('data-nf-r');
+      var fn = el.getAttribute('data-nf-a') ? 'accept_request' : 'reject_request';
+      el.disabled = true;
+      rpc(fn, id).then(function () {
+        setTimeout(function () { tick(true); }, 600);
+        setTimeout(function () { tick(true); }, 2500);
+      });
+      return;
+    }
+    var open = ev.target && ev.target.closest ? ev.target.closest('[data-reqs-open]') : null;
+    if (open) setTimeout(function () { tick(true); }, 60);
+  }, true);
+
+  var timer = setInterval(function () { tick(false); }, POLL);
+  setInterval(function () { if (!document.querySelector('[data-reqs-badge]')) { lastCount = -1; } }, 3000);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { tick(false); }, 1200); });
+  } else {
+    setTimeout(function () { tick(false); }, 1200);
+  }
+  window.addEventListener('hashchange', function () { setTimeout(function () { tick(true); }, 900); });
+  window.addEventListener('popstate', function () { setTimeout(function () { tick(true); }, 900); });
+  window.__seshNotif = { tick: tick };
+})();
+
+/* sesh: session chat stickers (composer button + panel + REST send) */
+(function () {
+  'use strict';
+  var SB = 'https://ogiwkiwrjbdmqmgqfyea.supabase.co';
+  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9naXdraXdyamJkbXFtZ3FmeWVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTk2NzcsImV4cCI6MjExMjQ5NTY3N30.BZadZWP2Ot3Th3cBJ2bRWfMD9YUKge06eEuSER2EA6s';
+  var TOKKEY = 'sb-ogiwkiwrjbdmqmgqfyea-auth-token';
+  var stk = null;
+  var loading = false;
+
+  function base() {
+    var s = document.querySelector('script[src*="/js/app.js"]');
+    if (!s) return null;
+    return s.getAttribute('src').replace(/js\/app\.js.*$/, '');
+  }
+
+  function token() {
+    try {
+      var o = JSON.parse(localStorage.getItem(TOKKEY) || 'null');
+      if (!o) return null;
+      return o.access_token || (o.currentSession && o.currentSession.access_token) || null;
+    } catch (e) { return null; }
+  }
+
+  function uid() {
+    try {
+      var o = JSON.parse(localStorage.getItem(TOKKEY) || 'null');
+      return (o && o.user && o.user.id) || null;
+    } catch (e) { return null; }
+  }
+
+  function sid() {
+    var m = location.pathname.match(/\/(?:session|room)\/([0-9a-fA-F-]{36})/);
+    if (m) return m[1];
+    var h = (location.hash || '').match(/#\/room\/([0-9a-fA-F-]{36})/);
+    return h ? h[1] : null;
+  }
+
+  function stkUrl(id) { return SB + '/storage/v1/object/public/stickers/' + encodeURIComponent(String(id)) + '.webp'; }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function panel() { return document.getElementById('sesh-stkpanel'); }
+
+  function buildPanel() {
+    var p = document.createElement('div');
+    p.className = 'stk-panel';
+    p.id = 'sesh-stkpanel';
+    p.hidden = true;
+    p.innerHTML = '<div class="stk-panel-h"><span>ستيكرات</span>'
+      + '<button type="button" class="stk-x" id="sesh-stk-x" aria-label="قفل">&#215;</button></div>'
+      + '<div class="stk-grid" id="sesh-stk-grid"></div>';
+    document.body.appendChild(p);
+    p.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t && t.closest && t.closest('#sesh-stk-x')) { p.hidden = true; return; }
+      var b = t && t.closest ? t.closest('[data-stk]') : null;
+      if (b) send(b.getAttribute('data-stk'));
+    });
+    return p;
+  }
+
+  function loadStickers() {
+    if (stk || loading) return;
+    loading = true;
+    var b = base();
+    if (!b) { loading = false; return; }
+    fetch(b + 'stickers.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        loading = false;
+        if (!Array.isArray(j) || !j.length) return;
+        stk = j;
+        fillGrid();
+      })
+      .catch(function () { loading = false; });
+  }
+
+  function fillGrid() {
+    var g = document.getElementById('sesh-stk-grid');
+    if (!g || !stk) return;
+    if (g.dataset.done === '1') return;
+    g.innerHTML = stk.map(function (s) {
+      return '<button type="button" data-stk="' + esc(s.id) + '" title="' + esc(s.name || '') + '">'
+        + '<img src="' + esc(stkUrl(s.id)) + '" alt="' + esc(s.name || '') + '" loading="lazy" decoding="async"></button>';
+    }).join('');
+    g.dataset.done = '1';
+  }
+
+  function send(id) {
+    var t = token(), u = uid(), s = sid();
+    if (!t || !u || !s || !id) return;
+    var p = panel();
+    if (p) p.hidden = true;
+    fetch(SB + '/rest/v1/chat_messages', {
+      method: 'POST',
+      headers: {
+        apikey: ANON,
+        Authorization: 'Bearer ' + t,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ session_id: s, user_id: u, body: '', type: 'sticker', sticker_id: String(id) })
+    }).catch(function () {});
+  }
+
+  function ensure() {
+    var form = document.getElementById('chat-form');
+    if (!form) {
+      var p0 = panel();
+      if (p0) p0.hidden = true;
+      return;
+    }
+    if (!form.querySelector('#sesh-stk-open')) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stk-open';
+      btn.id = 'sesh-stk-open';
+      btn.setAttribute('aria-label', 'ستيكرات');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>';
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var p = panel() || buildPanel();
+        p.hidden = !p.hidden;
+        if (!p.hidden) { loadStickers(); fillGrid(); }
+      });
+      var send = form.querySelector('.send');
+      if (send && send.parentNode === form) form.insertBefore(btn, send);
+      else form.appendChild(btn);
+    }
+    if (!panel()) buildPanel();
+  }
+
+  document.addEventListener('mozakra:render', function () { setTimeout(ensure, 30); });
+  window.addEventListener('hashchange', function () { setTimeout(ensure, 60); });
+  window.addEventListener('popstate', function () { setTimeout(ensure, 60); });
+  setInterval(ensure, 2500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(ensure, 800); });
+  else setTimeout(ensure, 800);
+})();
