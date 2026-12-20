@@ -1,0 +1,274 @@
+[
+ {
+  "id": "turkish_coffee",
+  "name": "قهوة تركي"
+ },
+ {
+  "id": "tea",
+  "name": "شاي"
+ },
+ {
+  "id": "iced_coffee",
+  "name": "آيس كوفي"
+ },
+ {
+  "id": "mango_juice",
+  "name": "عصير مانجو"
+ },
+ {
+  "id": "water",
+  "name": "مياه"
+ },
+ {
+  "id": "koshary",
+  "name": "كشري"
+ },
+ {
+  "id": "foul",
+  "name": "فول"
+ },
+ {
+  "id": "pizza",
+  "name": "بيتزا"
+ },
+ {
+  "id": "burger",
+  "name": "برجر"
+ },
+ {
+  "id": "ice_cream",
+  "name": "آيس كريم"
+ },
+ {
+  "id": "watermelon",
+  "name": "بطيخ"
+ },
+ {
+  "id": "chocolate",
+  "name": "شوكولاتة"
+ },
+ {
+  "id": "grilled_corn",
+  "name": "ذرة مشوي"
+ },
+ {
+  "id": "book",
+  "name": "كتاب"
+ },
+ {
+  "id": "pencil",
+  "name": "قلم"
+ },
+ {
+  "id": "laptop",
+  "name": "لابتوب"
+ },
+ {
+  "id": "notebook",
+  "name": "نوتة"
+ },
+ {
+  "id": "keyboard",
+  "name": "كيبورد"
+ },
+ {
+  "id": "headphones",
+  "name": "هيدفونز"
+ },
+ {
+  "id": "desk_lamp",
+  "name": "مصباح مكتب"
+ },
+ {
+  "id": "clock",
+  "name": "ساعة"
+ },
+ {
+  "id": "phone",
+  "name": "موبايل"
+ },
+ {
+  "id": "bag",
+  "name": "شنطة"
+ },
+ {
+  "id": "glasses",
+  "name": "نظارة"
+ },
+ {
+  "id": "keys",
+  "name": "مفاتيح"
+ },
+ {
+  "id": "car",
+  "name": "عربية"
+ },
+ {
+  "id": "building",
+  "name": "عمارة"
+ },
+ {
+  "id": "sea",
+  "name": "بحر"
+ },
+ {
+  "id": "sun",
+  "name": "شمس"
+ },
+ {
+  "id": "cat",
+  "name": "قطة"
+ },
+ {
+  "id": "baby_laugh",
+  "name": "بيبي بيضحك"
+ },
+ {
+  "id": "baby_cry",
+  "name": "بيبي بيعيط"
+ },
+ {
+  "id": "baby_wow",
+  "name": "بيبي مستغرب"
+ },
+ {
+  "id": "baby_sleep",
+  "name": "بيبي نايم"
+ },
+ {
+  "id": "baby_eat",
+  "name": "بيبي بياكل"
+ },
+ {
+  "id": "kid_annoyed",
+  "name": "طفل بغيظ"
+ },
+ {
+  "id": "kid_wave",
+  "name": "طفل بيلوّح"
+ },
+ {
+  "id": "kid_play",
+  "name": "طفل بيلعب"
+ },
+ {
+  "id": "baby_think",
+  "name": "بيبي بيفكر"
+ },
+ {
+  "id": "kid_laugh",
+  "name": "طفل بيضحك بصوت"
+ },
+ {
+  "id": "baby_smile2",
+  "name": "بيبي بضحكة حلوة"
+ },
+ {
+  "id": "baby_cry2",
+  "name": "بيبي زعلان وبيلعيط"
+ },
+ {
+  "id": "baby_wow2",
+  "name": "بيبي مندهش"
+ },
+ {
+  "id": "kid_eat2",
+  "name": "طفل لسه بياكل"
+ },
+ {
+  "id": "kid_sleep2",
+  "name": "طفل غرقان في النوم"
+ },
+ {
+  "id": "kid_angry2",
+  "name": "طفل متضايق"
+ },
+ {
+  "id": "kid_laugh2",
+  "name": "طفل بيقهقه"
+ },
+ {
+  "id": "baby_look2",
+  "name": "بيبي بيبص"
+ },
+ {
+  "id": "kid_angry3",
+  "name": "طفل زعلان"
+ },
+ {
+  "id": "kid_angry4",
+  "name": "طفل مكشر"
+ },
+ {
+  "id": "baby_angry",
+  "name": "بيبي مكشر"
+ },
+ {
+  "id": "kid_grumpy",
+  "name": "طفل مكشّر قوي"
+ },
+ {
+  "id": "kid_mock",
+  "name": "طفل بيستظر"
+ },
+ {
+  "id": "kid_tease",
+  "name": "طفل بيهزر"
+ },
+ {
+  "id": "girl_smile",
+  "name": "بنت بتضحك"
+ },
+ {
+  "id": "girl_laugh",
+  "name": "بنت بتقهقه"
+ },
+ {
+  "id": "girl_cute",
+  "name": "بنت كيوت"
+ },
+ {
+  "id": "girl_happy",
+  "name": "بنت مبسوطة"
+ },
+ {
+  "id": "girl_cheese",
+  "name": "بنت بتبتسم"
+ },
+ {
+  "id": "girl_flower",
+  "name": "بنت بالورد"
+ },
+ {
+  "id": "girl_party",
+  "name": "بنت في حفلة"
+ },
+ {
+  "id": "girl_heart",
+  "name": "بنت لطيفة"
+ },
+ {
+  "id": "girl_play",
+  "name": "بنت بتلعب"
+ },
+ {
+  "id": "girl_shine",
+  "name": "بنت مبتسمة"
+ },
+ {
+  "id": "girl_sweet",
+  "name": "بنت بالماية"
+ },
+ {
+  "id": "girl_sunny",
+  "name": "بنت في الجاردن"
+ },
+ {
+  "id": "girl_joy",
+  "name": "بنت فرحانة"
+ },
+ {
+  "id": "girl_peek",
+  "name": "بنت بتفكر"
+ }
+]
