@@ -169,22 +169,49 @@
   <!-- SDK مش على المسار الحرج: بيتحمّل async بعد ما التطبيق يبدأ (مش بيعطّل DOMContentLoaded)،
        والتطبيق بيستناه قبل أول نداء بيانات. المسار بيتبني من مسار app.js نفسه
        عشان النسخة v-<hash> تفضل صح بعد أي بيلد. -->
+  <link rel="preload" as="script" href="/mozakra-live/v-00000000/js/vendor/supabase.js">
   <script>
+    /* محرك سوبا بيز: من نفس الأصل، بيتحمّل بدري، وبيرجع يحاول لوحده من غير أي دوسة */
     window.__seshSdkReady = new Promise(function (res) {
-      if (window.supabase && typeof window.supabase.createClient === 'function') { res(true); return; }
-      function go() {
-        var m = document.querySelector('script[src*="/js/app.js"], script[src*="/js/main.js"]');
-        var src = m ? m.getAttribute('src') : '';
-        var base = src.replace(/js\/(app|main)\.js.*$/, '');
+      function ok() { return !!(window.supabase && typeof window.supabase.createClient === 'function'); }
+      if (ok()) { res(true); return; }
+      var m = document.querySelector('script[src*="/js/app.js"], script[src*="/js/main.js"]');
+      var src = m ? m.getAttribute('src') : '';
+      var base = src.replace(/js\/(app|main)\.js.*$/, '');
+      var tries = 0;
+      var note = null;
+      function showNote() {
+        if (note || !document.body) return;
+        note = document.createElement('div');
+        note.id = 'sdk-note';
+        note.style.cssText = 'position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;background:#0f1b2d;color:#fff;font:700 12.5px/1.6 system-ui,sans-serif;padding:9px 12px;border-radius:12px;text-align:center;opacity:.94';
+        note.textContent = 'بنجهّز المحرك… بنحاول تاني لوحدنا';
+        document.body.appendChild(note);
+      }
+      function hideNote() { if (note && note.parentNode) note.parentNode.removeChild(note); note = null; }
+      function load() {
         var sc = document.createElement('script');
         sc.src = base + 'js/vendor/supabase.js';
         sc.async = true;
-        sc.onload = function () { res(!!window.supabase); };
-        sc.onerror = function () { res(false); };
+        sc.onload = function () {
+          if (ok()) { hideNote(); res(true); return; }
+          retry();
+        };
+        sc.onerror = function () { retry(); };
         document.head.appendChild(sc);
       }
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
-      else go();
+      function retry() {
+        tries++;
+        if (tries <= 4) {
+          setTimeout(load, [300, 800, 1500, 2500][tries - 1] || 2500);
+          return;
+        }
+        /* بعد كل المحاولات: رسالة صغيرة جوه الصفحة + محاولة صامتة كل ٥ ثواني */
+        showNote();
+        setTimeout(load, 5000);
+      }
+      /* بنسيب فرصة لسكربت الـdefer اللي في الترتيب قبل app.js */
+      setTimeout(function () { if (ok()) { res(true); return; } load(); }, 250);
     });
   </script>
 <script defer src="/mozakra-live/v-91944b3b/js/vendor/supabase.js"></script>
