@@ -1,6 +1,6 @@
 {
- "version": "v-273e4056",
- "built_at": "2026-12-20T15:38:20.311515Z",
+ "version": "v-f86d6b9a",
+ "built_at": "2026-12-20T15:54:25.789421Z",
  "assets": [
   "./",
   "./index.html",
@@ -10,12 +10,12 @@
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
-  "./v-273e4056/js/app.js",
-  "./v-273e4056/css/app.css",
-  "./v-273e4056/js/cafe.js",
-  "./v-273e4056/css/cafe.css",
-  "./v-273e4056/js/vendor/supabase.js",
-  "./v-273e4056/fonts/NotoNaskhArabic-arabic.woff2",
-  "./v-273e4056/fonts/NotoNaskhArabic-latin.woff2"
+  "./v-f86d6b9a/js/app.js",
+  "./v-f86d6b9a/css/app.css",
+  "./v-f86d6b9a/js/cafe.js",
+  "./v-f86d6b9a/css/cafe.css",
+  "./v-f86d6b9a/js/vendor/supabase.js",
+  "./v-f86d6b9a/fonts/NotoNaskhArabic-arabic.woff2",
+  "./v-f86d6b9a/fonts/NotoNaskhArabic-latin.woff2"
  ]
 }
