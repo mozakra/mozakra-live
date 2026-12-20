@@ -6,7 +6,7 @@
  * - fetch: التنقل شبكة أولًا وبـno-store مع تخزين آخر نسخة ناجحة؛ أصول النسخة
  *   (v-<hash>/) كاش أولًا فالصفحة بتفتح من غير نت؛ أي حاجة تانية زي ما هي.
  */
-const SW_VERSION = 'sesh-sw-5';
+const SW_VERSION = 'sesh-sw-6';
 const CORE = ['./index.html', './lines.json'];
 const VER = /\/v-[0-9a-f]{8}\//i;
 
@@ -98,5 +98,40 @@ self.addEventListener('fetch', function (event) {
       if (hit) return hit;
       return Response.error();
     }
+  })());
+});
+
+/* ===== إشعارات: الاستقبال والضغط ===== */
+self.addEventListener('push', function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
+  var title = data.title || 'Sesh';
+  var opts = {
+    body: data.body || '',
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    data: { url: data.url || './' }
+  };
+  if (data.tag) { opts.tag = data.tag; opts.renotify = true; }
+  event.waitUntil(self.registration.showNotification(title, opts));
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil((async function () {
+    var list = [];
+    try { list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }); } catch (e) { list = []; }
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.url && c.url.indexOf(self.registration.scope) === 0) {
+        try { await c.focus(); } catch (e) {}
+        if (c.navigate) { try { await c.navigate(target); } catch (e) {} }
+        return;
+      }
+    }
+    if (self.clients.openWindow) { try { await self.clients.openWindow(target); } catch (e) {} }
   })());
 });
