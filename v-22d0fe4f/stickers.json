@@ -1,0 +1,122 @@
+[
+{
+"id": "girl_heart",
+"name": "قلب"
+},
+{
+"id": "baby_laugh",
+"name": "ضحك"
+},
+{
+"id": "kid_laugh",
+"name": "قهقهة"
+},
+{
+"id": "girl_laugh",
+"name": "ضحكة"
+},
+{
+"id": "baby_wow",
+"name": "تعجب"
+},
+{
+"id": "baby_wow2",
+"name": "يا سلام"
+},
+{
+"id": "baby_look2",
+"name": "بصّة"
+},
+{
+"id": "kid_wave",
+"name": "سلام"
+},
+{
+"id": "girl_smile",
+"name": "ابتسامة"
+},
+{
+"id": "girl_cute",
+"name": "لطف"
+},
+{
+"id": "girl_sweet",
+"name": "شكراً"
+},
+{
+"id": "girl_cheese",
+"name": "ضحكة صفراء"
+},
+{
+"id": "baby_think",
+"name": "تفكير"
+},
+{
+"id": "kid_grumpy",
+"name": "زهق"
+},
+{
+"id": "kid_annoyed",
+"name": "مضايق"
+},
+{
+"id": "baby_sleep",
+"name": "نعسان"
+},
+{
+"id": "kid_sleep2",
+"name": "نم"
+},
+{
+"id": "baby_cry",
+"name": "زعل"
+},
+{
+"id": "baby_cry2",
+"name": "عيّاط"
+},
+{
+"id": "kid_angry2",
+"name": "غضب"
+},
+{
+"id": "kid_mock",
+"name": "بستعبط"
+},
+{
+"id": "kid_tease",
+"name": "بحبك يا وحش"
+},
+{
+"id": "girl_party",
+"name": "احتفال"
+},
+{
+"id": "girl_joy",
+"name": "فرحة"
+},
+{
+"id": "girl_shine",
+"name": "لمعة"
+},
+{
+"id": "girl_sunny",
+"name": "شمس"
+},
+{
+"id": "turkish_coffee",
+"name": "قهوة"
+},
+{
+"id": "tea",
+"name": "شاي"
+},
+{
+"id": "book",
+"name": "كتاب"
+},
+{
+"id": "headphones",
+"name": "هيدفونز"
+}
+]
