@@ -6,7 +6,7 @@
  * - fetch: التنقل شبكة أولًا وبـno-store مع تخزين آخر نسخة ناجحة؛ أصول النسخة
  *   (v-<hash>/) كاش أولًا فالصفحة بتفتح من غير نت؛ أي حاجة تانية زي ما هي.
  */
-const SW_VERSION = 'sesh-sw-6';
+const SW_VERSION = 'sesh-v-13037311';
 const CORE = ['./index.html', './lines.json'];
 const VER = /\/v-[0-9a-f]{8}\//i;
 
@@ -58,6 +58,14 @@ self.addEventListener('fetch', function (event) {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
+
+  /* النسخة والمانيفست: دايماً من الشبكة، عمرهم ما بيتخزنوا */
+  if (/\/version\.txt$|\/sw-manifest\.json$/.test(url.pathname)) {
+    event.respondWith(fetch(req, { cache: 'no-store' }).catch(function () {
+      return Response.error();
+    }));
+    return;
+  }
 
   if (req.mode === 'navigate') {
     event.respondWith((async function () {
