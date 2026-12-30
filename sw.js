@@ -6,7 +6,7 @@
  * - fetch: التنقل شبكة أولًا وبـno-store مع تخزين آخر نسخة ناجحة؛ أصول النسخة
  *   (v-<hash>/) كاش أولًا فالصفحة بتفتح من غير نت؛ أي حاجة تانية زي ما هي.
  */
-const SW_VERSION = 'sesh-v-a1de06e1';
+const SW_VERSION = 'sesh-v-dfc9af09';
 const CORE = ['./index.html', './lines.json'];
 const VER = /\/v-[0-9a-f]{8}\//i;
 
